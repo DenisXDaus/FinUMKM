@@ -1,0 +1,430 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Bell,
+  CheckCircle2,
+  FileText,
+  Grid,
+  Info,
+  LayoutGrid,
+  LogOut,
+  PencilLine,
+  Receipt,
+  Search,
+  Settings,
+  Sparkles,
+  TrendingUp,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
+import { useFinance } from "@/context/FinanceContext";
+import Dock from "@/components/reactbits/Dock";
+import FloatingAiCopilot from "@/components/FloatingAiCopilot";
+import {
+  ClayBowlLogo,
+  ClayOwnerAvatar,
+} from "@/components/ClayIllustrations";
+
+export default function AppShell({ children }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const {
+    profile,
+    pendingApprovalsCount,
+    menus,
+    receivables,
+    toasts,
+    dismissToast,
+  } = useFinance();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  const navItems = [
+    {
+      href: "/",
+      label: "Dasbor",
+      shortLabel: "Dasbor",
+      icon: LayoutGrid,
+    },
+    {
+      href: "/catat",
+      label: "Catat Cepat",
+      shortLabel: "Catat",
+      icon: PencilLine,
+    },
+    {
+      href: "/persetujuan",
+      label:
+        pendingApprovalsCount > 0
+          ? `Persetujuan AI (${pendingApprovalsCount})`
+          : "Persetujuan AI",
+      shortLabel: "Persetujuan",
+      icon: Sparkles,
+      badge: pendingApprovalsCount,
+    },
+    {
+      href: "/menu-aplikasi",
+      label: "Menu & Aplikasi",
+      shortLabel: "Menu",
+      icon: UtensilsCrossed,
+    },
+    {
+      href: "/tagihan",
+      label: "Tagihan & Pelunasan",
+      shortLabel: "Tagihan",
+      icon: Receipt,
+    },
+    {
+      href: "/prediksi",
+      label: "Prediksi Kas",
+      shortLabel: "Prediksi",
+      icon: TrendingUp,
+    },
+    {
+      href: "/rekap",
+      label: "Rekap PDF",
+      shortLabel: "Rekap",
+      icon: FileText,
+    },
+  ];
+
+  const mobileDockItems = [
+    navItems[0],
+    navItems[1],
+    navItems[2],
+    navItems[4],
+    {
+      id: "more-menu",
+      label: "Menu Lain",
+      shortLabel: "Lainnya",
+      icon: Grid,
+      isMoreTrigger: true,
+      isActive:
+        ["/menu-aplikasi", "/prediksi", "/rekap", "/profil"].includes(pathname) ||
+        mobileMenuOpen,
+      onClick: () => setMobileMenuOpen((v) => !v),
+    },
+  ];
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const items = [
+      { label: "Dasbor Utama", sub: "Ringkasan usaha", href: "/" },
+      { label: "Catat Cepat & Potongan", sub: "Input rekap harian", href: "/catat" },
+      { label: "Persetujuan AI (HITL)", sub: "Tinjau usulan harga & resep", href: "/persetujuan" },
+      { label: "Menu, HPP & Komisi Aplikasi", sub: "GoFood, GrabFood, ShopeeFood", href: "/menu-aplikasi" },
+      { label: "Tagihan & Pengingat WA", sub: "Bu Sari & Kantor Pak Budi", href: "/tagihan" },
+      { label: "Prediksi Arus Kas 30 Hari", sub: "Jadwal sewa tanggal 25", href: "/prediksi" },
+      { label: "Rekap Laba Rugi & PDF", sub: "Laporan 3 bulan & cicilan aman", href: "/rekap" },
+      { label: "Profil Usaha & Preset Komisi", sub: "Pengaturan warung", href: "/profil" },
+      ...menus.map((m) => ({
+        label: m.name,
+        sub: `Menu • Harga warung Rp${m.basePrice.toLocaleString("id-ID")}`,
+        href: "/menu-aplikasi",
+      })),
+      ...receivables.map((r) => ({
+        label: `Tagihan ${r.customerName}`,
+        sub: `${r.customerType} • Sisa Rp${r.remainingAmount.toLocaleString("id-ID")}`,
+        href: "/tagihan",
+      })),
+    ];
+    return items
+      .filter(
+        (it) =>
+          it.label.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)
+      )
+      .slice(0, 5);
+  }, [searchQuery, menus, receivables]);
+
+  const toastOverlay = (
+    <div
+      aria-live="polite"
+      className="no-print pointer-events-none fixed right-3 top-3 z-[60] flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5"
+    >
+      <AnimatePresence>
+        {toasts.map((t) => (
+          <motion.div
+            key={t.id}
+            initial={{ opacity: 0, y: -12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            className="pointer-events-auto clay-card-sm flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-stone-100"
+          >
+            <div className="flex items-center gap-2">
+              {t.variant === "info" ? (
+                <Info className="h-4 w-4 shrink-0 text-orange-400" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              )}
+              <span>{t.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => dismissToast(t.id)}
+              className="rounded-lg p-1 text-stone-400 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+
+  if (pathname === "/login" || pathname === "/landing") {
+    return (
+      <>
+        {toastOverlay}
+        {children}
+      </>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {toastOverlay}
+
+      <div className="mx-auto flex max-w-[1380px] gap-6 px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-7 lg:pb-10 lg:pt-6">
+        {/* Sidebar Kiri Desktop — Warm Smoked Glass */}
+        <aside className="no-print sticky top-6 hidden h-[calc(100vh-3rem)] w-[238px] shrink-0 lg:block">
+          <div className="clay-card flex h-full flex-col justify-between rounded-[1.75rem] p-4">
+            <div>
+              <Link
+                href="/"
+                className="flex items-center gap-3 rounded-2xl px-1.5 py-1 transition hover:opacity-95"
+              >
+                <ClayBowlLogo className="h-11 w-11 shrink-0 drop-shadow-sm" />
+                <div className="min-w-0">
+                  <span className="block text-[17px] font-bold tracking-tight text-stone-50">
+                    UEMKAEM
+                  </span>
+                  <span className="block text-[11px] font-medium text-stone-400">
+                    Keuangan Kuliner
+                  </span>
+                </div>
+              </Link>
+
+              <nav aria-label="Navigasi Utama" className="mt-6 space-y-1.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href);
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition-all active:scale-[0.98] ${
+                        isActive
+                          ? "bg-orange-500/20 font-semibold text-white ring-1 ring-orange-400/45 shadow-[0_8px_20px_-6px_rgba(249,115,22,0.45)]"
+                          : "font-medium text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
+                      }`}
+                    >
+                      <Icon className="h-[17px] w-[17px] shrink-0 stroke-[2]" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Footer Sidebar: Profil Usaha & Login */}
+            <div className="border-t border-white/10 pt-3">
+              <div className="flex items-center justify-between gap-2 rounded-2xl p-1.5 hover:bg-white/[0.06]">
+                <Link
+                  href="/profil"
+                  className="flex min-w-0 flex-1 items-center gap-2.5"
+                >
+                  <ClayOwnerAvatar className="h-10 w-10 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold leading-snug text-stone-100">
+                      {profile.businessName}
+                    </p>
+                    <p className="truncate text-[11px] font-medium text-stone-400">
+                      Profil & Komisi
+                    </p>
+                  </div>
+                </Link>
+                <Link
+                  href="/login"
+                  title="Ke Halaman Login"
+                  className="rounded-xl p-1.5 text-stone-400 hover:bg-white/10 hover:text-rose-400"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Area Utama */}
+        <div className="min-w-0 flex-1">
+          {/* Top Bar Mobile (Tanpa Demo Juri) */}
+          <header className="no-print mb-4 flex items-center justify-between gap-2 lg:hidden">
+            <Link href="/" className="flex items-center gap-2.5">
+              <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
+              <div>
+                <span className="block text-base font-bold leading-tight text-stone-50">
+                  UEMKAEM
+                </span>
+                <span className="block text-[11px] font-medium text-stone-400">
+                  {profile.businessName}
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              href="/persetujuan"
+              aria-label="Notifikasi Persetujuan AI"
+              className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+            >
+              <Bell className="h-4 w-4 text-stone-200" />
+              {pendingApprovalsCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                  {pendingApprovalsCount}
+                </span>
+              )}
+            </Link>
+          </header>
+
+          {/* Top Bar Desktop (Bersih Tanpa Demo Juri) */}
+          <header className="no-print mb-6 hidden items-center justify-between gap-4 lg:flex">
+          
+
+            <div className="flex items-center gap-3">
+              <div className="relative w-64">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari menu, tagihan..."
+                  className="clay-inset w-full rounded-full py-2 pl-9 pr-3.5 text-xs font-medium text-stone-100 placeholder:text-stone-400"
+                />
+
+                {searchFocused && searchResults.length > 0 && (
+                  <div className="clay-card-sm absolute right-0 top-11 z-50 w-72 overflow-hidden p-1.5">
+                    {searchResults.map((res, idx) => (
+                      <button
+                        key={`${res.href}-${idx}`}
+                        type="button"
+                        onMouseDown={() => {
+                          router.push(res.href);
+                          setSearchQuery("");
+                        }}
+                        className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-white/10"
+                      >
+                        <span className="text-xs font-semibold text-stone-100">
+                          {res.label}
+                        </span>
+                        <span className="text-[11px] text-stone-400">
+                          {res.sub}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Link
+                href="/persetujuan"
+                aria-label="Notifikasi Persetujuan AI"
+                className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+              >
+                <Bell className="h-4 w-4 text-stone-200" />
+                {pendingApprovalsCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                    {pendingApprovalsCount}
+                  </span>
+                )}
+              </Link>
+            </div>
+          </header>
+
+          <main>{children}</main>
+        </div>
+      </div>
+
+      {/* Drawer Navigasi Lengkap Mobile */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="no-print fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] lg:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 30, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.96 }}
+              className="no-print clay-card fixed inset-x-3 bottom-24 z-50 p-4 lg:hidden"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold text-stone-300">
+                  Menu Lengkap FinUMKM
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="clay-button-secondary h-7 w-7 rounded-full p-0"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  ...navItems,
+                  { href: "/profil", label: "Profil Usaha", icon: Settings },
+                  { href: "/login", label: "Halaman Login", icon: LogOut },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold ${
+                        active
+                          ? "clay-button-primary justify-start text-white"
+                          : "clay-button-secondary justify-start"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <Dock
+        items={mobileDockItems}
+        activePath={pathname}
+        onOpenMore={() => setMobileMenuOpen((v) => !v)}
+      />
+
+      <FloatingAiCopilot />
+    </div>
+  );
+}
