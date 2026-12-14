@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/menu-aplikasi/layout,_N_T_/menu-aplikasi/page,_N_T_/menu-aplikasi"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f1fec712dcf411f190de65527820a0b95b3d7112d0bb0dcec9c36496248a2c0e/$/menu-aplikasi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/menu-aplikasi/page"
+    },
+    "isFallback": false
+  }
+}

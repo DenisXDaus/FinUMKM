@@ -47,7 +47,7 @@ export default function AppShell({ children }) {
 
   const navItems = [
     {
-      href: "/",
+      href: "/dashboard",
       label: "Dasbor",
       shortLabel: "Dasbor",
       icon: LayoutGrid,
@@ -116,7 +116,7 @@ export default function AppShell({ children }) {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     const items = [
-      { label: "Dasbor Utama", sub: "Ringkasan usaha", href: "/" },
+      { label: "Dasbor Utama", sub: "Ringkasan usaha", href: "/dashboard" },
       { label: "Catat Cepat & Potongan", sub: "Input rekap harian", href: "/catat" },
       { label: "Persetujuan AI (HITL)", sub: "Tinjau usulan harga & resep", href: "/persetujuan" },
       { label: "Menu, HPP & Komisi Aplikasi", sub: "GoFood, GrabFood, ShopeeFood", href: "/menu-aplikasi" },
@@ -178,7 +178,7 @@ export default function AppShell({ children }) {
     </div>
   );
 
-  if (pathname === "/login" || pathname === "/landing") {
+  if (pathname === "/login" || pathname === "/" || pathname === "/landing") {
     return (
       <>
         {toastOverlay}
@@ -197,7 +197,7 @@ export default function AppShell({ children }) {
           <div className="clay-card flex h-full flex-col justify-between rounded-[1.75rem] p-4">
             <div>
               <Link
-                href="/"
+                href="/dashboard"
                 className="flex items-center gap-3 rounded-2xl px-1.5 py-1 transition hover:opacity-95"
               >
                 <ClayBowlLogo className="h-11 w-11 shrink-0 drop-shadow-sm" />
@@ -215,8 +215,8 @@ export default function AppShell({ children }) {
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive =
-                    item.href === "/"
-                      ? pathname === "/"
+                    item.href === "/dashboard"
+                      ? pathname === "/dashboard"
                       : pathname.startsWith(item.href);
 
                   return (
@@ -270,7 +270,7 @@ export default function AppShell({ children }) {
         <div className="min-w-0 flex-1">
           {/* Top Bar Mobile (Tanpa Demo Juri) */}
           <header className="no-print mb-4 flex items-center justify-between gap-2 lg:hidden">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/dashboard" className="flex items-center gap-2.5">
               <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
               <div>
                 <span className="block text-base font-bold leading-tight text-stone-50">
@@ -393,8 +393,8 @@ export default function AppShell({ children }) {
                 ].map((item) => {
                   const Icon = item.icon;
                   const active =
-                    item.href === "/"
-                      ? pathname === "/"
+                    item.href === "/dashboard"
+                      ? pathname === "/dashboard"
                       : pathname.startsWith(item.href);
                   return (
                     <Link

@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/persetujuan/layout,_N_T_/persetujuan/page,_N_T_/persetujuan"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/3afa2044970f2fdd7afe9951c685e895f1a377dfbc159c48b7c50c293762655c/$/persetujuan",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/persetujuan/page"
+    },
+    "isFallback": false
+  }
+}

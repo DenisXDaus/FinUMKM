@@ -24,7 +24,7 @@ export default function LoginPage() {
     } else {
       showToast(`Selamat datang, ${profile.ownerName}!`);
     }
-    router.push("/");
+    router.push("/dashboard");
   };
 
   return (
@@ -127,7 +127,7 @@ export default function LoginPage() {
             <span>
               Simulasi: <strong className="text-stone-200">{profile.businessName}</strong>
             </span>
-            <a href="/landing" className="font-semibold text-orange-300 hover:underline">
+            <a href="/" className="font-semibold text-orange-300 hover:underline">
               ← Landing Page
             </a>
           </div>

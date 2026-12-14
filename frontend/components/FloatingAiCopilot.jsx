@@ -11,7 +11,7 @@ import { ClayRobotMascot } from "@/components/ClayIllustrations";
 import InteractiveClayRobot from "@/components/InteractiveClayRobot";
 
 const PAGE_CONTEXT_MAP = {
-  "/": {
+  "/dashboard": {
     label: "Membaca: Dasbor",
     chips: ["Cek menu boncos GoFood", "Prediksi Kas", "Pengingat WA Bu Sari"],
   },
@@ -67,7 +67,7 @@ export default function FloatingAiCopilot() {
   const scrollRef = useRef(null);
 
   const pageMeta = useMemo(
-    () => PAGE_CONTEXT_MAP[pathname] || PAGE_CONTEXT_MAP["/"],
+    () => PAGE_CONTEXT_MAP[pathname] || PAGE_CONTEXT_MAP["/dashboard"],
     [pathname]
   );
 
@@ -77,7 +77,7 @@ export default function FloatingAiCopilot() {
     }
   }, [copilotMessages, isTyping, copilotOpen]);
 
-  if (pathname === "/login" || pathname === "/landing") return null;
+  if (pathname === "/login" || pathname === "/" || pathname === "/landing") return null;
 
   const triggerHappyCelebration = () => {
     setCelebrating(true);

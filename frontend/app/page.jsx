@@ -1,680 +1,789 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  AlertTriangle,
   ArrowRight,
-  Banknote,
-  CheckCircle2,
+  BarChart3,
+  Bell,
+  Clock,
   FileText,
-  PenSquare,
+  LogIn,
+  MessageCircle,
   Receipt,
-  Send,
+  Share2,
   ShieldCheck,
-  TrendingDown,
-  Wallet,
+  Sparkles,
+  Store,
+  TrendingUp,
+  UtensilsCrossed,
+  Zap,
 } from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceArea,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { useFinance } from "@/context/FinanceContext";
-import CountUp from "@/components/reactbits/CountUp";
+import InteractiveClayRobot from "@/components/InteractiveClayRobot";
 import ClickSpark from "@/components/reactbits/ClickSpark";
-import { ClayOwnerAvatar } from "@/components/ClayIllustrations";
+import Magnet from "@/components/reactbits/Magnet";
 import { formatRupiah } from "@/utils/format";
 
-export default function DashboardPage() {
-  const {
-    profile,
-    kpis,
-    trend7Days,
-    approvals,
-    approveProposal,
-    rejectProposal,
-    selectProposalMenuOption,
-    cashProjection30Days,
-    receivables,
-    parseQuickNoteToDrafts,
-    addTransaction,
-  } = useFinance();
+export default function LandingPage() {
+  const prefersReducedMotion = useReducedMotion();
+  const { kpis, pendingApprovalsCount, receivables } = useFinance();
 
-  const [chartMounted, setChartMounted] = useState(false);
-  const [chartMode, setChartMode] = useState("30H");
-  const [quickText, setQuickText] = useState("");
-  const [quickDraft, setQuickDraft] = useState(null);
+  const unpaidTotal = receivables
+    .filter((r) => r.status !== "LUNAS")
+    .reduce((sum, r) => sum + r.remainingAmount, 0);
 
-  useEffect(() => {
-    setChartMounted(true);
-  }, []);
+  const letters = [
+    { char: "U", color: "text-stone-50", offset: "z-10" },
+    { char: "E", color: "text-orange-400", offset: "-ml-1.5 sm:-ml-2 z-20" },
+    { char: "M", color: "text-stone-50", offset: "-ml-1.5 sm:-ml-2 z-10" },
+    {
+      char: "K",
+      color: "text-stone-50",
+      offset: "-ml-2 sm:-ml-3 translate-y-4 sm:translate-y-6 z-30",
+    },
+    { char: "A", color: "text-orange-400", offset: "-ml-2 sm:-ml-3 z-20" },
+    { char: "E", color: "text-stone-50", offset: "-ml-1.5 sm:-ml-2 z-10" },
+    { char: "M", color: "text-orange-400", offset: "-ml-2 sm:-ml-3 z-20" },
+  ];
 
-  const deficit = cashProjection30Days.firstDeficit;
-  const unpaidReceivables = receivables.filter((r) => r.status !== "LUNAS");
-  const primaryReceivable = unpaidReceivables[0];
+  const liveLogs = [
+    {
+      title: "GoFood_Rekap_Siang.trx",
+      desc: "15 Nasi Goreng • Komisi 20% + Rp1.000 otomatis dipotong.",
+    },
+    {
+      title: "DP_BuSari_Katering.json",
+      desc: "Masuk Rp500.000 • Sisa Rp500.000 tercatat ke Tagihan.",
+    },
+    {
+      title: "Telur_5kg_Pasar.log",
+      desc: "Belanja Rp170.000 • Kenaikan +21,4% terdeteksi otomatis.",
+    },
+  ];
 
-  const pendingApprovals = approvals.filter((a) => a.status === "MENUNGGU");
-  const activeProposal = pendingApprovals[0] || null;
-  const firstAffectedMenu = activeProposal?.affectedMenus?.[0] || null;
-  const selectedOptId =
-    (firstAffectedMenu &&
-      activeProposal?.selectedOptions?.[firstAffectedMenu.menuId]) ||
-    "OPSI_1";
-
-  const marginPercentNum =
-    kpis.grossRevenue > 0
-      ? Math.max(0, Math.min(100, Math.round((kpis.netProfit / kpis.grossRevenue) * 100)))
-      : 0;
-  const marginPercentText =
-    kpis.grossRevenue > 0
-      ? ((kpis.netProfit / kpis.grossRevenue) * 100).toFixed(1).replace(".", ",")
-      : "0";
-
-  const commissionPercentNum =
-    kpis.grossRevenue > 0
-      ? Math.max(0, Math.min(100, Math.round((kpis.totalCommissionCut / kpis.grossRevenue) * 100)))
-      : 0;
-
-  const dangerZoneRange = useMemo(() => {
-    const minusDays = cashProjection30Days.days.filter((d) => d.saldo < 0);
-    if (minusDays.length === 0) return null;
-    const firstIdx = Math.max(0, minusDays[0].index - 1);
-    const lastIdx = Math.min(
-      cashProjection30Days.days.length - 1,
-      minusDays[minusDays.length - 1].index + 1
-    );
-    return {
-      x1: cashProjection30Days.days[firstIdx].dateLabel,
-      x2: cashProjection30Days.days[lastIdx].dateLabel,
-    };
-  }, [cashProjection30Days.days]);
-
-  const handleQuickSubmit = (e) => {
-    e.preventDefault();
-    if (!quickText.trim()) return;
-    const parsed = parseQuickNoteToDrafts(quickText);
-    if (parsed[0]) setQuickDraft(parsed[0]);
-  };
+  const hitlAlerts = [
+    {
+      icon: Zap,
+      title: "Kenaikan Harga Telur (+21,4%)",
+      time: "2m lalu",
+      desc: "3 opsi solusi HPP siap ditinjau untuk Nasi Goreng & Nasi Kotak.",
+      tone: "text-orange-300 bg-orange-500/20",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Margin GoFood Terdeteksi Tipis",
+      time: "5m lalu",
+      desc: "Usulan penyesuaian harga Es Teh Manis ke Rp8.000 siap disetujui.",
+      tone: "text-emerald-300 bg-emerald-500/20",
+    },
+    {
+      icon: Bell,
+      title: "Peringatan Sewa Tempat Tgl 25",
+      time: "10m lalu",
+      desc: "Kas diprediksi kurang Rp800.000 — bisa ditutup dari DP Bu Sari.",
+      tone: "text-amber-300 bg-amber-500/20",
+    },
+  ];
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* ==================== KOLOM KIRI (8 KOLOM) ==================== */}
-      <div className="space-y-5 lg:col-span-8">
-        {/* Sapaan Mobile */}
-
-        {/* Strip 3 KPI Utama dalam 1 Bar Kaca (Persis Total Balance | Earnings | Expenses) */}
-        <section className="clay-card grid grid-cols-1 divide-y divide-white/10 p-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center gap-3 pb-3 sm:pb-0 sm:pr-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-100">
-              <Wallet className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-[11px] font-medium text-stone-300">
-                Saldo Kas Saat Iniaa
-              </span>
-              <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.currentCash} prefix="Rp" separator="." />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 py-3 sm:px-4 sm:py-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-orange-300">
-              <Banknote className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-[11px] font-medium text-stone-300">
-                Omzet Kotor
-              </span>
-              <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.grossRevenue} prefix="Rp" separator="." />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 pt-3 sm:pl-4 sm:pt-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-rose-300">
-              <TrendingDown className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-[11px] font-medium text-stone-300">
-                Pengeluaran
-              </span>
-              <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.totalExpenses} prefix="Rp" separator="." />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Bagian Statistik & Grafik Arus Kas (Kurva Oranye + Putih Putus-putus) */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-base font-bold text-stone-100">
-              Statistik Arus Kas
-            </h2>
-            <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => setChartMode("30H")}
-                className={`rounded-full px-3 py-0.5 transition ${
-                  chartMode === "30H"
-                    ? "bg-orange-500 text-white"
-                    : "text-stone-300 hover:text-white"
-                }`}
-              >
-                Prediksi 30 Hari
-              </button>
-              <button
-                type="button"
-                onClick={() => setChartMode("7H")}
-                className={`rounded-full px-3 py-0.5 transition ${
-                  chartMode === "7H"
-                    ? "bg-orange-500 text-white"
-                    : "text-stone-300 hover:text-white"
-                }`}
-              >
-                Tren 7 Hari
-              </button>
-            </div>
-          </div>
-
-          <div className="clay-card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-stone-100">
-                  {chartMode === "30H"
-                    ? "Proyeksi Saldo Kas Desember 2026"
-                    : "Pergerakan Kas 7 Hari Terakhir"}
-                </h3>
-                <p className="text-[11px] font-medium text-stone-400">
-                  Perbandingan arus kas dasar vs proyeksi setelah tagihan lunas
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-300">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-orange-400" />
-                  Arus Kas Dasar
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-stone-100" />
-                  Jika Tagihan Lunas
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 h-56 w-full sm:h-64">
-              {chartMounted ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  {chartMode === "30H" ? (
-                    <LineChart
-                      data={cashProjection30Days.days}
-                      margin={{ top: 10, right: 12, left: -12, bottom: 2 }}
-                    >
-                      <CartesianGrid
-                        vertical={false}
-                        stroke="rgba(255,245,235,0.07)"
-                        strokeDasharray="3 5"
-                      />
-                      <XAxis
-                        dataKey="dateLabel"
-                        interval={5}
-                        tick={{ fontSize: 11, fill: "#B8AEA5" }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tickFormatter={(v) =>
-                          `${v < 0 ? "-" : ""}${Math.abs(
-                            Math.round(v / 1000000)
-                          )}jt`
-                        }
-                        tick={{ fontSize: 11, fill: "#B8AEA5" }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <ReferenceLine
-                        y={0}
-                        stroke="rgba(255,240,224,0.22)"
-                        strokeWidth={1}
-                      />
-                      {dangerZoneRange && (
-                        <ReferenceArea
-                          x1={dangerZoneRange.x1}
-                          x2={dangerZoneRange.x2}
-                          fill="rgba(239, 68, 68, 0.18)"
-                        />
-                      )}
-                      <Tooltip
-                        formatter={(val, name) => [
-                          formatRupiah(val),
-                          name === "saldo"
-                            ? "Proyeksi Kas"
-                            : "Jika Tagihan Lunas",
-                        ]}
-                        contentStyle={{
-                          backgroundColor: "rgba(22, 17, 14, 0.94)",
-                          borderRadius: "12px",
-                          border: "1px solid rgba(255,240,224,0.18)",
-                          color: "#FAF7F2",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                        }}
-                      />
-                      {/* Kurva Oranye Hangat Utama */}
-                      <Line
-                        type="monotone"
-                        dataKey="saldo"
-                        stroke="#F97316"
-                        strokeWidth={2.6}
-                        dot={false}
-                        activeDot={{ r: 5, fill: "#F97316", stroke: "#FFF", strokeWidth: 2 }}
-                      />
-                      {/* Kurva Putih Putus-putus Pembanding */}
-                      <Line
-                        type="monotone"
-                        dataKey="saldoDenganTagihan"
-                        stroke="#F5EFEA"
-                        strokeWidth={2}
-                        strokeDasharray="5 5"
-                        dot={false}
-                      />
-                    </LineChart>
-                  ) : (
-                    <LineChart
-                      data={trend7Days}
-                      margin={{ top: 10, right: 12, left: -12, bottom: 2 }}
-                    >
-                      <CartesianGrid
-                        vertical={false}
-                        stroke="rgba(255,245,235,0.07)"
-                        strokeDasharray="3 5"
-                      />
-                      <XAxis
-                        dataKey="day"
-                        tick={{ fontSize: 11, fill: "#B8AEA5" }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tickFormatter={(v) => `${Math.round(v / 1000000)}jt`}
-                        tick={{ fontSize: 11, fill: "#B8AEA5" }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        formatter={(val) => [formatRupiah(val), "Saldo Kas"]}
-                        contentStyle={{
-                          backgroundColor: "rgba(22, 17, 14, 0.94)",
-                          borderRadius: "12px",
-                          border: "1px solid rgba(255,240,224,0.18)",
-                          color: "#FAF7F2",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                        }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="kasAkhir"
-                        stroke="#F97316"
-                        strokeWidth={2.6}
-                        dot={{ r: 3.5, fill: "#F97316", strokeWidth: 0 }}
-                      />
-                    </LineChart>
-                  )}
-                </ResponsiveContainer>
-              ) : (
-                <div className="clay-inset flex h-full items-center justify-center text-xs text-stone-400">
-                  Memuat grafik...
-                </div>
-              )}
-            </div>
-
-            {/* Peringatan Kas Minus Tanggal 25 */}
-            <div className="mt-3.5 flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-              {deficit ? (
-                <>
-                  <div className="clay-alert-rose flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-200 tabular-nums">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
-                    <span>
-                      Tanggal {deficit.dayOfMonth} kas kurang{" "}
-                      <strong className="text-white">
-                        {formatRupiah(deficit.saldo)}
-                      </strong>{" "}
-                      ({deficit.dueNames[0] || "Sewa Tempat"})
-                    </span>
-                  </div>
-                  {primaryReceivable && (
-                    <Link
-                      href="/tagihan"
-                      className="clay-button-secondary shrink-0 rounded-full px-3.5 py-1.5 text-xs"
-                    >
-                      Tagih DP {primaryReceivable.customerName} →
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Arus kas 30 hari aman tanpa saldo minus.</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Baris Bawah Kiri: Rasio Usaha (ala My Goals) + Persetujuan AI (HITL) */}
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {/* Kartu Rasio Untung Bersih & Potongan Aplikasi (Persis My Goals / Business di Foto) */}
-          <div className="space-y-3">
-            <h2 className="px-0.5 text-base font-bold text-stone-100">
-              Rasio Keuangan
-            </h2>
-            <div className="clay-card p-4">
-              <div className="grid grid-cols-2 gap-3">
-                {/* Sub-tile 1: Margin Untung Bersih */}
-                <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 tabular-nums">
-                  <p className="text-2xl font-bold text-white">
-                    {marginPercentNum}%
-                  </p>
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50">
-                    <div
-                      className="h-full rounded-full bg-orange-400"
-                      style={{ width: `${marginPercentNum}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[11px] font-semibold text-stone-200">
-                    Untung Bersih
-                  </p>
-                  <p className="text-[11px] font-bold text-orange-300">
-                    {formatRupiah(kpis.netProfit)}
-                  </p>
-                </div>
-
-                {/* Sub-tile 2: Potongan Aplikasi */}
-                <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 tabular-nums">
-                  <p className="text-2xl font-bold text-white">
-                    {commissionPercentNum}%
-                  </p>
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50">
-                    <div
-                      className="h-full rounded-full bg-amber-400"
-                      style={{ width: `${Math.max(12, commissionPercentNum)}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[11px] font-semibold text-stone-200">
-                    Potongan Aplikasi
-                  </p>
-                  <p className="text-[11px] font-bold text-amber-300">
-                    {formatRupiah(kpis.totalCommissionCut)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Catat Cepat Ringkas di Bawah Rasio */}
-              <form
-                onSubmit={handleQuickSubmit}
-                className="mt-3.5 flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={quickText}
-                  onChange={(e) => setQuickText(e.target.value)}
-                  placeholder='Catat cepat: "Beli telur 5 kg 170rb"'
-                  className="clay-inset flex-1 px-3 py-2 text-xs text-white"
-                />
-                <button
-                  type="submit"
-                  className="clay-button-primary shrink-0 px-3.5 py-2 text-xs"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-
-              {quickDraft && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-[11px] tabular-nums">
-                  <span className="truncate font-semibold text-stone-100">
-                    {quickDraft.title} ({formatRupiah(quickDraft.netAmount)})
-                  </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setQuickDraft(null)}
-                      className="rounded-lg bg-white/10 px-2 py-1 text-stone-300"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addTransaction(quickDraft);
-                        setQuickDraft(null);
-                        setQuickText("");
-                      }}
-                      className="rounded-lg bg-emerald-500 px-2.5 py-1 font-bold text-white"
-                    >
-                      Simpan
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Kartu Persetujuan AI (HITL) */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="text-base font-bold text-stone-100">
-                Persetujuan AI (HITL)
-              </h2>
-              <Link
-                href="/persetujuan"
-                className="text-xs font-semibold text-orange-300 hover:underline"
-              >
-                Semua ({pendingApprovals.length})
-              </Link>
-            </div>
-
-            <div className="clay-card p-4">
-              {activeProposal ? (
-                <>
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold leading-snug text-white">
-                      {activeProposal.title}
-                    </p>
-                    <span className="shrink-0 rounded-full border border-orange-400/35 bg-orange-500/20 px-2 py-0.5 text-[10px] font-bold text-orange-300">
-                      MENUNGGU
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-stone-400">
-                    {activeProposal.shortImpact || activeProposal.afterLabel}
-                  </p>
-
-                  {firstAffectedMenu && (
-                    <div className="mt-3 space-y-1.5">
-                      {firstAffectedMenu.options.map((opt) => {
-                        const isSelected = selectedOptId === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() =>
-                              selectProposalMenuOption(
-                                activeProposal.id,
-                                firstAffectedMenu.menuId,
-                                opt.id
-                              )
-                            }
-                            className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-[11px] transition ${
-                              isSelected
-                                ? "border-orange-400/60 bg-orange-500/20 font-semibold text-white"
-                                : "border-white/10 bg-white/[0.04] text-stone-300 hover:bg-white/[0.08]"
-                            }`}
-                          >
-                            <span className="truncate">
-                              {opt.shortTitle || opt.title}
-                            </span>
-                            {opt.highlightTag && (
-                              <span className="ml-2 shrink-0 text-[10px] font-bold text-orange-300">
-                                {opt.highlightTag}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-                    <ClickSpark sparkColor="#22C55E">
-                      <button
-                        type="button"
-                        onClick={() => approveProposal(activeProposal.id)}
-                        className="clay-button-mint w-full py-2 text-xs"
-                      >
-                        Setujui
-                      </button>
-                    </ClickSpark>
-                    <button
-                      type="button"
-                      onClick={() => rejectProposal(activeProposal.id)}
-                      className="clay-button-coral w-full py-2 text-xs"
-                    >
-                      Tolak
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="py-6 text-center text-xs text-stone-300">
-                  Semua usulan AI sudah ditinjau.
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+    <div className="relative min-h-screen overflow-x-hidden px-3 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      {/* Dekorasi Bokeh Hangat Tepi Luar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-orange-500/20 blur-[90px]" />
+        <div className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-amber-500/15 blur-[110px]" />
+        <div className="absolute bottom-0 left-1/3 h-72 w-96 rounded-full bg-orange-700/20 blur-[100px]" />
       </div>
 
-      {/* ==================== KOLOM KANAN (4 KOLOM — PANEL PROFIL, KARTU SALDO EMAS-ORANYE & TAGIHAN) ==================== */}
-      <div className="space-y-5 lg:col-span-4">
-        <section className="clay-card flex flex-col items-center p-5 text-center">
-          <ClayOwnerAvatar className="h-14 w-14 shadow-md" />
-          <span className="mt-2 rounded-full border border-white/15 bg-black/35 px-2.5 py-0.5 text-[10px] font-semibold text-stone-300">
-            Usaha Kuliner Aktif
-          </span>
-          <h2 className="mt-1.5 text-sm font-bold text-white">
-            {profile.businessName}
-          </h2>
+      <div className="relative mx-auto max-w-6xl space-y-20 sm:space-y-24">
+        {/* ==================== 1. HERO STAGE (GLASSMORPHISM + ROBOT 3D SETENGAH BADAN) ==================== */}
+        <section className="clay-card rounded-[2rem] px-5 py-6 sm:px-10 sm:py-8 lg:px-12 lg:py-10">
+          {/* Header Navigasi Minimalis */}
+          <header className="flex items-center justify-between gap-4">
+            <Link
+              href="/"
+              className="text-sm font-bold tracking-[0.28em] text-stone-100 sm:text-base"
+            >
+              UEMKAEM
+            </Link>
 
-          {/* 4 Tombol Aksi Bulat Kaca (Persis Transfer | Receive | Bill | Top up) */}
-          <div className="mt-4 grid w-full grid-cols-4 gap-2">
-            {[
-              { href: "/catat", label: "Catat", icon: PenSquare },
-              { href: "/persetujuan", label: "HITL", icon: ShieldCheck },
-              { href: "/tagihan", label: "Tagihan", icon: Receipt },
-              { href: "/rekap", label: "Rekap", icon: FileText },
-            ].map((act) => {
-              const Icon = act.icon;
-              return (
+            <nav className="hidden items-center gap-7 text-xs font-semibold tracking-wider text-stone-300 md:flex">
+              <a href="#beranda" className="text-white transition hover:text-orange-300">
+                BERANDA
+              </a>
+              <a href="#ekosistem" className="transition hover:text-orange-300">
+                FITUR
+              </a>
+              <a href="#kendali" className="transition hover:text-orange-300">
+                TENTANG
+              </a>
+              <Link href="/dashboard" className="transition hover:text-orange-300">
+                DASBOR
+              </Link>
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href="/login"
+                className="clay-button-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-100"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Masuk</span>
+              </Link>
+            </div>
+          </header>
+
+          {/* Hero Split 2 Kolom */}
+          <div
+            id="beranda"
+            className="mt-8 grid grid-cols-1 items-center gap-10 pb-4 lg:mt-12 lg:grid-cols-12 lg:gap-6 lg:pb-6"
+          >
+            {/* Kiri: Tipografi Bertumpuk Oversized */}
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-stone-300 sm:text-sm">
+                KELOLA USAHA KULINER
+              </p>
+
+              <h1
+                aria-label="UEMKAEM"
+                className="mt-2 flex flex-wrap items-baseline select-none leading-none"
+              >
+                {letters.map((item, idx) => (
+                  <span
+                    key={`${item.char}-${idx}`}
+                    className={`relative inline-block text-5xl font-bold tracking-tight sm:text-7xl lg:text-[84px] ${item.color} ${item.offset}`}
+                    style={{
+                      textShadow:
+                        "0 12px 26px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35)",
+                    }}
+                  >
+                    {item.char}
+                  </span>
+                ))}
+              </h1>
+
+              <p className="mt-8 max-w-md text-xs leading-relaxed text-stone-300 sm:mt-10 sm:text-sm">
+                Asisten keuangan harian yang ramah pemilik warung &amp; katering.
+                Catat penjualan pakai bahasa sehari-hari, pantau potongan GoFood,
+                GrabFood &amp; ShopeeFood, serta jaga arus kas 30 hari tetap aman.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <ClickSpark sparkColor="#FDBA74">
+                  <Magnet padding={24} magnetStrength={4}>
+                    <Link
+                      href="/dashboard"
+                      className="clay-button-primary rounded-full px-7 py-3 text-xs font-bold uppercase tracking-wider sm:text-sm"
+                    >
+                      <span>Mulai Sekarang</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Magnet>
+                </ClickSpark>
+
                 <Link
-                  key={act.href}
-                  href={act.href}
-                  className="group flex flex-col items-center gap-1.5"
+                  href="/login"
+                  className="clay-button-secondary rounded-full px-5 py-3 text-xs font-semibold text-stone-200"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-100 transition group-hover:border-orange-400/50 group-hover:bg-orange-500/20">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="text-[11px] font-medium text-stone-300">
-                    {act.label}
-                  </span>
+                  Coba Halaman Login
                 </Link>
-              );
-            })}
-          </div>
-
-          {/* Kartu Saldo Kas Ringkas — Kaca Gelap + Grain Seragam dengan Kartu Lain */}
-          <div className="clay-card-sm mt-5 w-full p-4 text-left">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone-300">
-                {profile.ownerName}
-              </span>
-              <span className="text-xs font-bold tracking-wide text-stone-400">
-                UEMKAEM
-              </span>
+              </div>
             </div>
 
-            <div className="mt-5 flex items-end justify-between gap-2 tabular-nums">
-              <div>
-                <span className="block text-[10px] font-medium text-stone-400">
-                  Margin Bersih
-                </span>
-                <span className="text-sm font-bold text-orange-300">
-                  {marginPercentText}%
-                </span>
+            {/* Kanan: Podium Miring Kaca + Robot Barista 3D Setengah Badan */}
+            <div className="relative flex flex-col items-center justify-center pt-2 lg:col-span-5">
+              <div className="relative flex items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-orange-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
+                  style={{
+                    transform: "skewY(-6deg) rotate(-1deg)",
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-orange-400/20 blur-3xl"
+                />
+                <div
+                  title="Klik robot untuk melihat ekspresinya!"
+                  className="relative z-10"
+                >
+                  <InteractiveClayRobot
+                    size="xl"
+                    halfBody
+                    interactivePoke
+                  />
+                </div>
               </div>
 
-              <div className="text-right">
-                <span className="block text-[10px] font-medium text-stone-400">
-                  Saldo Kas Saat Iniaa
-                </span>
-                <span className="text-lg font-bold tracking-tight text-white">
-                  {formatRupiah(kpis.currentCash)}
-                </span>
-              </div>
+              <p className="mt-4 text-center text-[11px] font-medium text-stone-400">
+                Gerakkan kursor atau klik robot barista untuk menyapa
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Daftar Tagihan Belum Lunas (Persis Month Transaction dengan Pill Oranye) */}
-        <section className="space-y-3">
-          <h2 className="px-0.5 text-base font-bold text-stone-100">
-            Tagihan Belum Lunas
-          </h2>
+        {/* ==================== 2. BENTO GRID 4 PILAR ("EKOSISTEM CERDAS") ==================== */}
+        <section id="ekosistem" className="space-y-10">
+          {/* Judul Bagian (Gaya "Intelligent Infrastructure" dengan aksen italic + garis bawah) */}
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight text-stone-50 sm:text-4xl lg:text-[42px]">
+              Ekosistem Cerdas
+            </h2>
+            <p className="mt-4 text-xs leading-relaxed text-stone-400 sm:text-sm">
+              Jelajahi pilar utama yang membuat pengelolaan keuangan UMKM kuliner
+              lebih rapi, transparan, dan aman dari kebocoran margin.
+            </p>
+          </div>
 
-          <div className="space-y-2.5">
-            {unpaidReceivables.length > 0 ? (
-              unpaidReceivables.slice(0, 2).map((item) => (
+          {/* Grid Bento Asimetris 2 Baris (4 + 8, lalu 8 + 4 — persis referensi!) */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* KARTU 1 (4 Kolom): Catat Cepat AI (Stacked Log Cards seperti Smart Mobility) */}
+            <div className="clay-card flex min-h-[310px] flex-col justify-between p-5 lg:col-span-4">
+              <div className="relative space-y-2.5 overflow-hidden pb-6">
+                {liveLogs.map((log, idx) => (
+                  <motion.div
+                    key={log.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx * 0.1 }}
+                    className={`rounded-xl border border-white/10 bg-black/35 px-3.5 py-2.5 ${
+                      idx === 2 ? "opacity-45" : idx === 1 ? "opacity-80" : "opacity-100"
+                    }`}
+                  >
+                    <p className="text-[11px] font-bold text-stone-100">
+                      {log.title}
+                    </p>
+                    <p className="mt-0.5 text-[10px] leading-snug text-stone-400">
+                      {log.desc}
+                    </p>
+                  </motion.div>
+                ))}
                 <div
-                  key={item.id}
-                  className="clay-card-sm flex items-center justify-between gap-3 p-3.5 tabular-nums"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#241D18] to-transparent"
+                />
+              </div>
+
+              <div>
+                <FileText className="h-6 w-6 text-orange-300" />
+                <h3 className="mt-2.5 text-base font-bold text-stone-50">
+                  Catat Cepat Harian
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                  Tulis rekap bahasa sehari-hari, potongan komisi aplikasi dan sisa
+                  DP otomatis terpilah rapi.
+                </p>
+              </div>
+            </div>
+
+            {/* KARTU 2 (8 Kolom): Persetujuan AI & Alert Feed (seperti Public Safety) */}
+            <div className="clay-card flex min-h-[310px] flex-col justify-between p-5 lg:col-span-8">
+              <div className="relative mx-auto w-full max-w-lg space-y-2.5 overflow-hidden pb-6">
+                {hitlAlerts.map((al, idx) => {
+                  const Icon = al.icon;
+                  return (
+                    <motion.div
+                      key={al.title}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: idx * 0.12 }}
+                      className={`flex items-center gap-3 rounded-xl border border-white/10 bg-black/35 px-3.5 py-2.5 ${
+                        idx === 2 ? "opacity-55" : idx === 1 ? "opacity-85" : "opacity-100"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${al.tone}`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-xs font-bold text-stone-100">
+                            {al.title}
+                          </p>
+                          <span className="shrink-0 text-[10px] text-stone-400">
+                            {al.time}
+                          </span>
+                        </div>
+                        <p className="truncate text-[11px] text-stone-400">
+                          {al.desc}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#241D18] to-transparent"
+                />
+              </div>
+
+              <div>
+                <Bell className="h-6 w-6 text-orange-300" />
+                <h3 className="mt-2.5 text-base font-bold text-stone-50">
+                  Persetujuan AI &amp; Deteksi Risiko
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                  Peringatan kenaikan harga bahan baku, margin aplikasi tipis, dan
+                  prediksi kas minus lengkap dengan tombol Setujui / Edit / Tolak.
+                </p>
+              </div>
+            </div>
+
+            {/* KARTU 3 (8 Kolom): Hub Multi-Kanal dengan Garis Lengkung Bercahaya (seperti Eco Management) */}
+            <div className="clay-card flex min-h-[320px] flex-col justify-between p-5 lg:col-span-8">
+              <div className="relative flex flex-1 items-center justify-center py-4">
+                <svg
+                  viewBox="0 0 560 190"
+                  fill="none"
+                  className="h-44 w-full max-w-xl"
+                  aria-hidden="true"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-white">
-                      {item.customerName}
-                    </p>
-                    <p className="truncate text-[11px] text-stone-400">
-                      {item.customerType} • {item.daysInfo}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-gradient-to-r from-orange-400 to-orange-500 px-3 py-1 text-xs font-bold text-white shadow">
-                    {formatRupiah(item.remainingAmount)}
+                  {/* Jalur melengkung dari Kiri -> Hub Tengah -> 4 Kanal Kanan */}
+                  <path
+                    d="M92 95 H265"
+                    stroke="rgba(255,240,224,0.22)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 28, 455 28"
+                    stroke="rgba(255,240,224,0.2)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 72, 455 72"
+                    stroke="rgba(255,240,224,0.2)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 118, 455 118"
+                    stroke="rgba(255,240,224,0.2)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 162, 455 162"
+                    stroke="rgba(255,240,224,0.2)"
+                    strokeWidth="2"
+                  />
+
+                  {/* Garis Pulsa Cahaya Oranye Mengalir */}
+                  <path
+                    d="M92 95 H265"
+                    stroke="#FB923C"
+                    strokeWidth="2.5"
+                    strokeDasharray="16 80"
+                    className={prefersReducedMotion ? "" : "animate-pulse"}
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 28, 455 28"
+                    stroke="#FB923C"
+                    strokeWidth="2.2"
+                    strokeDasharray="14 70"
+                    className={prefersReducedMotion ? "" : "animate-pulse"}
+                  />
+                  <path
+                    d="M265 95 C330 95, 365 72, 455 72"
+                    stroke="#34D399"
+                    strokeWidth="2.2"
+                    strokeDasharray="14 70"
+                    className={prefersReducedMotion ? "" : "animate-pulse"}
+                  />
+
+                  {/* Node Kiri: Pemilik Warung */}
+                  <circle
+                    cx="78"
+                    cy="95"
+                    r="24"
+                    fill="rgba(249,115,22,0.16)"
+                    stroke="rgba(251,146,60,0.55)"
+                    strokeWidth="1.6"
+                  />
+                  <text
+                    x="78"
+                    y="99"
+                    textAnchor="middle"
+                    fill="#FAF7F2"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
+                    Kasir
+                  </text>
+
+                  {/* Node Hub Tengah: UEMKAEM AI */}
+                  <circle
+                    cx="265"
+                    cy="95"
+                    r="30"
+                    fill="rgba(249,115,22,0.28)"
+                    stroke="#FB923C"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="265"
+                    y="99"
+                    textAnchor="middle"
+                    fill="#FFFFFF"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
+                    UEMKAEM
+                  </text>
+
+                  {/* 4 Node Kanan: GoFood, GrabFood, ShopeeFood, WA Tagihan */}
+                  {[
+                    { y: 28, label: "GoFood", stroke: "#34D399" },
+                    { y: 72, label: "GrabFood", stroke: "#FB923C" },
+                    { y: 118, label: "Shopee", stroke: "#FBBF24" },
+                    { y: 162, label: "WA DP", stroke: "#60A5FA" },
+                  ].map((node) => (
+                    <g key={node.label}>
+                      <rect
+                        x="452"
+                        y={node.y - 16}
+                        width="88"
+                        height="32"
+                        rx="16"
+                        fill="rgba(24,19,16,0.75)"
+                        stroke={node.stroke}
+                        strokeOpacity="0.65"
+                        strokeWidth="1.5"
+                      />
+                      <text
+                        x="496"
+                        y={node.y + 4}
+                        textAnchor="middle"
+                        fill="#FAF7F2"
+                        fontSize="11"
+                        fontWeight="600"
+                      >
+                        {node.label}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+              </div>
+
+              <div>
+                <Share2 className="h-6 w-6 text-orange-300" />
+                <h3 className="mt-2.5 text-base font-bold text-stone-50">
+                  Integrasi Multi-Kanal Pesan-Antar
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                  Bandingkan untung bersih per porsi di makan langsung, GoFood,
+                  GrabFood, dan ShopeeFood dengan saran harga khusus aplikasi.
+                </p>
+              </div>
+            </div>
+
+            {/* KARTU 4 (4 Kolom): Aktivitas & Progress Bar (seperti Digital Governance) */}
+            <div className="clay-card flex min-h-[320px] flex-col justify-between p-5 lg:col-span-4">
+              <div className="rounded-2xl border border-white/10 bg-black/35 p-4 tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-stone-100">
+                    Kesehatan Warung
+                  </span>
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    +46,7% Margin
                   </span>
                 </div>
-              ))
-            ) : (
-              <div className="clay-card-sm p-4 text-xs font-semibold text-emerald-300">
-                Semua tagihan pelanggan sudah lunas.
-              </div>
-            )}
 
-            <Link
-              href="/tagihan"
-              className="clay-card-sm flex items-center justify-between px-4 py-3 text-xs font-semibold text-stone-100 transition hover:border-orange-400/40"
-            >
-              <span>Kelola & Kirim Pengingat WA</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-stone-900">
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+                <div className="mt-4 space-y-3.5">
+                  <div>
+                    <div className="flex justify-between text-[11px] text-stone-300">
+                      <span>Margin Untung Bersih</span>
+                      <span className="font-bold text-white">88%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full w-[88%] rounded-full bg-orange-400" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] text-stone-300">
+                      <span>Kesiapan Kas 30 Hari</span>
+                      <span className="font-bold text-white">76%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full w-[76%] rounded-full bg-emerald-400" />
+                    </div>
+                  </div>
+
+                  <div className="opacity-65">
+                    <div className="flex justify-between text-[11px] text-stone-400">
+                      <span>Rekap Siap Cetak PDF</span>
+                      <span>100%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full w-full rounded-full bg-amber-300" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <BarChart3 className="h-6 w-6 text-orange-300" />
+                <h3 className="mt-2.5 text-base font-bold text-stone-50">
+                  Rekap 3 Bulan &amp; PDF
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-stone-400">
+                  Laporan Laba Rugi rapi lengkap dengan estimasi cicilan aman 30%
+                  siap cetak untuk pengajuan modal usaha.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
+
+        {/* ==================== 3. PUSAT KENDALI SHOWCASE (GAYA "REPORT A PROBLEM / COMMAND CENTER") ==================== */}
+        <section id="kendali" className="space-y-10">
+          {/* Judul Tengah */}
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-stone-400">
+              PUSAT KENDALI KEUANGAN KULINER
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-stone-50 sm:text-4xl lg:text-[42px]">
+              Cegah kas bocor di usaha Anda
+            </h2>
+            <p className="mt-3 text-xs leading-relaxed text-stone-400 sm:text-sm">
+              Dari pencatatan harian hingga pelunasan DP pelanggan, seluruh alur
+              uang warung dapat dipantau tanpa perlu paham istilah akuntansi rumit.
+            </p>
+          </div>
+
+          {/* Kartu Showcase Besar 2 Kolom (Kiri Editorial Kaca + Kanan Pratinjau Command Center) */}
+          <div className="clay-card grid grid-cols-1 gap-8 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:p-10">
+            {/* Panel Kiri */}
+            <div className="space-y-5 lg:col-span-5">
+              {/* 7 Titik Aksen Hangat seperti di Referensi */}
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {Array.from({ length: 7 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      i < 4 ? "bg-orange-400" : "bg-orange-400/35"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <h3 className="text-2xl font-bold leading-tight text-stone-50 sm:text-3xl">
+                Pantau seluruh siklus kas warung dalam satu layar
+              </h3>
+
+              <p className="text-xs leading-relaxed text-stone-300 sm:text-sm">
+                Bangun kebiasaan pencatatan yang ringan setiap tutup warung.
+                UEMKAEM merangkum riwayat transaksi, menandai bahan yang naik
+                harga, dan mengingatkan tagihan pelanggan sebelum sewa jatuh tempo.
+              </p>
+
+              <div className="grid grid-cols-2 gap-4 pt-1">
+                <div>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-orange-400/30 bg-orange-500/15 text-orange-300">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <h4 className="mt-2 text-xs font-bold text-stone-100">
+                    Riwayat 3 Bulan
+                  </h4>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-stone-400">
+                    Laba rugi terpisah antara omzet kotor, potongan aplikasi, dan
+                    belanja bahan.
+                  </p>
+                </div>
+
+                <div>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+                    <TrendingUp className="h-4 w-4" />
+                  </span>
+                  <h4 className="mt-2 text-xs font-bold text-stone-100">
+                    Prediksi 30 Hari
+                  </h4>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-stone-400">
+                    Saran tagihan DP otomatis saat saldo kas diperkirakan turun
+                    sebelum tanggal 25.
+                  </p>
+                </div>
+              </div>
+
+              {/* Tombol Pill ala "Open a Support Ticket" */}
+              <div className="pt-2">
+                <Link
+                  href="/dashboard"
+                  className="clay-button-secondary inline-flex items-center gap-3 rounded-full py-2 pl-2 pr-5 text-xs font-bold text-stone-100"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 text-white">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <span>Buka Dasbor Warung</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Panel Kanan: Pratinjau Live Command Center */}
+            <div className="lg:col-span-7">
+              <div className="clay-card-sm border border-white/15 bg-black/35 p-5 sm:p-6">
+                {/* Header Mini Dashboard */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/20 text-orange-300">
+                      <Store className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-stone-100">
+                        Pusat Kendali UEMKAEM
+                      </p>
+                      <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Pemantauan Langsung Warung Nusantara Berkah
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300">
+                    Sistem Aktif
+                  </span>
+                </div>
+
+                {/* 2 Kartu Metrik Mini */}
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 tabular-nums">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                      USULAN MENUNGGU HITL
+                    </span>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <span className="text-lg font-bold text-white">
+                        {pendingApprovalsCount} Usulan
+                      </span>
+                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                        Perlu Dicek
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                      TAGIHAN BELUM LUNAS
+                    </span>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <span className="text-lg font-bold text-white">
+                        {formatRupiah(unpaidTotal)}
+                      </span>
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        Siap Ditagih
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Kurva Performa Halus */}
+                <div className="mt-5 tabular-nums">
+                  <span className="text-[11px] font-medium text-stone-400">
+                    Untung Bersih Bulan Berjalan
+                  </span>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <span className="text-xl font-bold text-white">
+                      {formatRupiah(kpis.netProfit)}
+                    </span>
+                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      ↑ 46,7% Margin Sehat
+                    </span>
+                  </div>
+
+                  <svg
+                    viewBox="0 0 420 74"
+                    fill="none"
+                    className="mt-3 h-20 w-full"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="cmdCurveGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#F97316" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#F97316" stopOpacity="0.01" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M0 54 C55 58, 95 26, 155 34 C215 42, 245 58, 295 36 C345 14, 380 12, 420 26 L420 74 L0 74 Z"
+                      fill="url(#cmdCurveGrad)"
+                    />
+                    <path
+                      d="M0 54 C55 58, 95 26, 155 34 C215 42, 245 58, 295 36 C345 14, 380 12, 420 26"
+                      stroke="#FB923C"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <p className="text-[10px] text-stone-500">Desember 2026</p>
+                </div>
+
+                {/* Baris Aksi Cepat ala Tiket */}
+                <div className="mt-4 space-y-2 border-t border-white/10 pt-3.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-stone-200">
+                        Usulan #HITL-01 (Telur Naik +21,4%)
+                      </span>
+                      <span className="rounded-md bg-orange-500/20 px-2 py-0.5 text-[10px] font-semibold text-orange-300">
+                        3 Opsi Solusi
+                      </span>
+                    </div>
+                    <Link
+                      href="/persetujuan"
+                      className="text-[11px] font-semibold text-orange-300 hover:underline"
+                    >
+                      Tinjau →
+                    </Link>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-stone-400">
+                    <span>
+                      Tagihan #DP-02 (Nasi Kotak Bu Sari • Sisa Rp500.000)
+                    </span>
+                    <Link
+                      href="/tagihan"
+                      className="text-[11px] font-semibold text-emerald-300 hover:underline"
+                    >
+                      Pengingat WA →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== 4. PENUTUP MINIMALIS (GAYA "YOU'RE FINISHED") ==================== */}
+        <footer className="flex flex-col items-center pb-10 pt-4 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-stone-400">
+            SIAP MENGELOLA WARUNG ANDA
+          </p>
+          <div
+            aria-hidden="true"
+            className="my-4 h-12 w-px bg-gradient-to-b from-orange-400/60 to-transparent"
+          />
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/dashboard"
+              className="clay-button-primary rounded-full px-6 py-2.5 text-xs font-bold"
+            >
+              Masuk ke Dasbor
+            </Link>
+            <Link
+              href="/catat"
+              className="clay-button-secondary rounded-full px-5 py-2.5 text-xs"
+            >
+              Coba Catat Cepat
+            </Link>
+          </div>
+
+          <p className="mt-6 text-[11px] text-stone-500">
+            UEMKAEM v0.3 • Pengelola Keuangan UMKM Kuliner • Tech League 2026
+          </p>
+        </footer>
       </div>
     </div>
   );

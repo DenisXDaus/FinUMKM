@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/prediksi/layout,_N_T_/prediksi/page,_N_T_/prediksi"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e205eac93b48d0e1b04b9db429d0abb6a7cd545136b2265325a2f9b5dbe88220/$/prediksi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/prediksi/page"
+    },
+    "isFallback": false
+  }
+}

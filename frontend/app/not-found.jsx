@@ -11,7 +11,7 @@ export default function NotFoundPage() {
           Halaman yang Anda cari belum tersedia. Kembali ke Dasbor utama warung.
         </p>
         <Link
-          href="/"
+          href="/dashboard"
           className="clay-button-primary mt-4 inline-flex px-5 py-2.5 text-xs"
         >
           Kembali ke Dasbor

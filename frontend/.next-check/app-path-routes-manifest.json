@@ -1,0 +1,14 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/dashboard/page": "/dashboard",
+  "/landing/page": "/landing",
+  "/login/page": "/login",
+  "/page": "/",
+  "/catat/page": "/catat",
+  "/menu-aplikasi/page": "/menu-aplikasi",
+  "/persetujuan/page": "/persetujuan",
+  "/prediksi/page": "/prediksi",
+  "/rekap/page": "/rekap",
+  "/profil/page": "/profil",
+  "/tagihan/page": "/tagihan"
+}
