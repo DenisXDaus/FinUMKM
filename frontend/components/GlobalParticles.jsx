@@ -20,8 +20,8 @@ export default function GlobalParticles() {
       <Particles
         particleColors={
           isLight
-            ? ["#6B12FF", "#8B5CF6", "#64748B"]
-            : ["#ffffff", "#ddd6fe", "#a78bfa"]
+            ? ["#2563EB", "#3B82F6", "#64748B"]
+            : ["#ffffff", "#bfdbfe", "#60a5fa"]
         }
         particleCount={200}
         particleSpread={10}

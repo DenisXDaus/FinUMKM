@@ -8,7 +8,7 @@ import { useRef } from "react";
 export default function SpotlightCard({
   children,
   className = "",
-  spotlightColor = "rgba(139, 92, 246, 0.14)",
+  spotlightColor = "rgba(59, 130, 246, 0.14)",
   onClick,
 }) {
   const divRef = useRef(null);

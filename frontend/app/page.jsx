@@ -105,7 +105,7 @@ export default function LandingPage() {
       title: "Kenaikan Harga Telur (+21,4%)",
       time: "2m lalu",
       desc: "3 opsi solusi HPP siap ditinjau untuk Nasi Goreng & Nasi Kotak.",
-      tone: "text-violet-300 bg-violet-500/20",
+      tone: "text-blue-300 bg-blue-500/20",
     },
     {
       icon: ShieldCheck,
@@ -119,7 +119,7 @@ export default function LandingPage() {
       title: "Peringatan Sewa Tempat Tgl 25",
       time: "10m lalu",
       desc: "Kas diprediksi kurang Rp800.000 — bisa ditutup dari DP Bu Sari.",
-      tone: "text-fuchsia-300 bg-fuchsia-500/20",
+      tone: "text-sky-300 bg-sky-500/20",
     },
   ];
 
@@ -371,7 +371,7 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <ClickSpark sparkColor="#F3EEFF">
+                <ClickSpark sparkColor="#EFF6FF">
                   <Magnet padding={24} magnetStrength={4}>
                     <Link
                       href="/dashboard"
@@ -392,14 +392,14 @@ export default function LandingPage() {
               <div className="relative flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-violet-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
+                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-blue-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
                   style={{
                     transform: "skewY(-6deg) rotate(-1deg)",
                   }}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-violet-400/20 blur-3xl"
+                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-blue-400/20 blur-3xl"
                 />
                 <div
                   title="Klik robot untuk melihat ekspresinya!"
@@ -414,7 +414,7 @@ export default function LandingPage() {
               </div>
 
               <p className="mt-4 text-center text-[11px] font-medium text-stone-400">
-                Gerakkan kursor atau klik robot barista untuk menyapa
+                Gerakkan kursor atau klik robot untuk menyapa
               </p>
             </div>
           </div>
@@ -460,7 +460,7 @@ export default function LandingPage() {
               </div>
 
               <div>
-                <FileText className="h-6 w-6 text-violet-300" />
+                <FileText className="h-6 w-6 text-blue-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Catat Cepat Harian
                 </h3>
@@ -511,7 +511,7 @@ export default function LandingPage() {
               </div>
 
               <div>
-                <Bell className="h-6 w-6 text-violet-300" />
+                <Bell className="h-6 w-6 text-blue-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Persetujuan AI &amp; Deteksi Risiko
                 </h3>
@@ -534,41 +534,41 @@ export default function LandingPage() {
                   {/* Jalur melengkung dari Kiri -> Hub Tengah -> 4 Kanal Kanan */}
                   <path
                     d="M92 95 H265"
-                    stroke={isLight ? "rgba(109,40,217,0.25)" : "rgba(224,212,255,0.22)"}
+                    stroke={isLight ? "rgba(37, 99, 235,0.25)" : "rgba(191,219,254,0.22)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 28, 455 28"
-                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
+                    stroke={isLight ? "rgba(37, 99, 235,0.22)" : "rgba(191,219,254,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 72, 455 72"
-                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
+                    stroke={isLight ? "rgba(37, 99, 235,0.22)" : "rgba(191,219,254,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 118, 455 118"
-                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
+                    stroke={isLight ? "rgba(37, 99, 235,0.22)" : "rgba(191,219,254,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 162, 455 162"
-                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
+                    stroke={isLight ? "rgba(37, 99, 235,0.22)" : "rgba(191,219,254,0.2)"}
                     strokeWidth="2"
                   />
 
                   {/* Garis Pulsa Cahaya Violet Mengalir */}
                   <path
                     d="M92 95 H265"
-                    stroke={isLight ? "#7C3AED" : "#A78BFA"}
+                    stroke={isLight ? "#2563EB" : "#60A5FA"}
                     strokeWidth="2.5"
                     strokeDasharray="16 80"
                     className={prefersReducedMotion ? "" : "animate-pulse"}
                   />
                   <path
                     d="M265 95 C330 95, 365 28, 455 28"
-                    stroke={isLight ? "#7C3AED" : "#A78BFA"}
+                    stroke={isLight ? "#2563EB" : "#60A5FA"}
                     strokeWidth="2.2"
                     strokeDasharray="14 70"
                     className={prefersReducedMotion ? "" : "animate-pulse"}
@@ -586,15 +586,15 @@ export default function LandingPage() {
                     cx="78"
                     cy="95"
                     r="24"
-                    fill={isLight ? "rgba(139,92,246,0.16)" : "rgba(139,92,246,0.16)"}
-                    stroke={isLight ? "#7C3AED" : "rgba(167,139,250,0.65)"}
+                    fill={isLight ? "rgba(59, 130, 246,0.16)" : "rgba(59, 130, 246,0.16)"}
+                    stroke={isLight ? "#2563EB" : "rgba(96, 165, 250,0.65)"}
                     strokeWidth="1.8"
                   />
                   <text
                     x="78"
                     y="99"
                     textAnchor="middle"
-                    fill={isLight ? "#3B0764" : "#F8F7FC"}
+                    fill={isLight ? "#1E3A8A" : "#F8F7FC"}
                     fontSize="11"
                     fontWeight="700"
                   >
@@ -606,8 +606,8 @@ export default function LandingPage() {
                     cx="265"
                     cy="95"
                     r="30"
-                    fill={isLight ? "#7C3AED" : "rgba(139,92,246,0.28)"}
-                    stroke={isLight ? "#6D28D9" : "#A78BFA"}
+                    fill={isLight ? "#2563EB" : "rgba(59, 130, 246,0.28)"}
+                    stroke={isLight ? "#1D4ED8" : "#60A5FA"}
                     strokeWidth="2"
                   />
                   <text
@@ -624,7 +624,7 @@ export default function LandingPage() {
                   {/* 4 Node Kanan: GoFood, GrabFood, ShopeeFood, WA Tagihan */}
                   {[
                     { y: 28, label: "GoFood", stroke: "#10B981" },
-                    { y: 72, label: "GrabFood", stroke: "#8B5CF6" },
+                    { y: 72, label: "GrabFood", stroke: "#3B82F6" },
                     { y: 118, label: "Shopee", stroke: "#F59E0B" },
                     { y: 162, label: "WA DP", stroke: "#3B82F6" },
                   ].map((node) => (
@@ -656,7 +656,7 @@ export default function LandingPage() {
               </div>
 
               <div>
-                <Share2 className="h-6 w-6 text-violet-300" />
+                <Share2 className="h-6 w-6 text-blue-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Integrasi Multi-Kanal Pesan-Antar
                 </h3>
@@ -686,7 +686,7 @@ export default function LandingPage() {
                       <span className="font-bold text-stone-50">88%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full w-[88%] rounded-full bg-violet-500" />
+                      <div className="h-full w-[88%] rounded-full bg-blue-500" />
                     </div>
                   </div>
 
@@ -706,14 +706,14 @@ export default function LandingPage() {
                       <span>100%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full w-full rounded-full bg-fuchsia-300" />
+                      <div className="h-full w-full rounded-full bg-sky-300" />
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="mt-4">
-                <BarChart3 className="h-6 w-6 text-violet-300" />
+                <BarChart3 className="h-6 w-6 text-blue-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Rekap 3 Bulan &amp; PDF
                 </h3>
@@ -752,7 +752,7 @@ export default function LandingPage() {
                   <span
                     key={i}
                     className={`h-1.5 w-1.5 rounded-full ${
-                      i < 4 ? "bg-violet-500" : "bg-violet-500/35"
+                      i < 4 ? "bg-blue-500" : "bg-blue-500/35"
                     }`}
                   />
                 ))}
@@ -770,7 +770,7 @@ export default function LandingPage() {
 
               <div className="grid grid-cols-2 gap-4 pt-1">
                 <div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/20 text-violet-300">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/20 text-blue-300">
                     <Clock className="h-4 w-4" />
                   </span>
                   <h4 className="mt-2 text-xs font-bold text-stone-100">
@@ -802,7 +802,7 @@ export default function LandingPage() {
                   href="/dashboard"
                   className="clay-button-secondary inline-flex items-center gap-3 rounded-full py-2 pl-2 pr-5 text-xs font-bold text-stone-100"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500 text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
                     <Sparkles className="h-4 w-4" />
                   </span>
                   <span>Buka Dasbor Warung</span>
@@ -816,7 +816,7 @@ export default function LandingPage() {
                 {/* Header Mini Dashboard */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-blue-300">
                       <Store className="h-4 w-4" />
                     </span>
                     <div>
@@ -844,7 +844,7 @@ export default function LandingPage() {
                       <span className="text-lg font-bold text-stone-50">
                         {pendingApprovalsCount} Usulan
                       </span>
-                      <span className="rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300">
+                      <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                         Perlu Dicek
                       </span>
                     </div>
@@ -887,8 +887,8 @@ export default function LandingPage() {
                   >
                     <defs>
                       <linearGradient id="cmdCurveGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.34" />
-                        <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.01" />
+                        <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.01" />
                       </linearGradient>
                     </defs>
                     <path
@@ -897,7 +897,7 @@ export default function LandingPage() {
                     />
                     <path
                       d="M0 54 C55 58, 95 26, 155 34 C215 42, 245 58, 295 36 C345 14, 380 12, 420 26"
-                      stroke="#A78BFA"
+                      stroke="#60A5FA"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />
@@ -912,13 +912,13 @@ export default function LandingPage() {
                       <span className="font-semibold text-stone-200">
                         Usulan #HITL-01 (Telur Naik +21,4%)
                       </span>
-                      <span className="rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                      <span className="rounded-md bg-blue-500/20 px-2 py-0.5 text-[10px] font-semibold text-blue-300">
                         3 Opsi Solusi
                       </span>
                     </div>
                     <Link
                       href="/persetujuan"
-                      className="text-[11px] font-semibold text-violet-300 hover:underline"
+                      className="text-[11px] font-semibold text-blue-300 hover:underline"
                     >
                       Tinjau →
                     </Link>
@@ -948,12 +948,12 @@ export default function LandingPage() {
             {/* Kolom 1: Brand + Garis Vertikal + Deskripsi */}
             <div className="flex items-start gap-3.5 md:col-span-5">
               <div className="flex flex-col items-center pt-0.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500 text-white shadow-sm">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500 text-white shadow-sm">
                   <Sparkles className="h-3.5 w-3.5" />
                 </span>
                 <span
                   aria-hidden="true"
-                  className="mt-2 h-16 w-px bg-gradient-to-b from-violet-400/80 to-transparent"
+                  className="mt-2 h-16 w-px bg-gradient-to-b from-blue-400/80 to-transparent"
                 />
               </div>
 
@@ -976,17 +976,17 @@ export default function LandingPage() {
               </h3>
               <ul className="space-y-2 text-xs text-stone-400">
                 <li>
-                  <a href="#beranda" className="transition hover:text-violet-300">
+                  <a href="#beranda" className="transition hover:text-blue-300">
                     Beranda
                   </a>
                 </li>
                 <li>
-                  <a href="#ekosistem" className="transition hover:text-violet-300">
+                  <a href="#ekosistem" className="transition hover:text-blue-300">
                     Fitur
                   </a>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="transition hover:text-violet-300">
+                  <Link href="/dashboard" className="transition hover:text-blue-300">
                     Dasbor
                   </Link>
                 </li>
@@ -1000,17 +1000,17 @@ export default function LandingPage() {
               </h3>
               <ul className="space-y-2 text-xs text-stone-400">
                 <li>
-                  <Link href="/catat" className="transition hover:text-violet-300">
+                  <Link href="/catat" className="transition hover:text-blue-300">
                     Catat Cepat
                   </Link>
                 </li>
                 <li>
-                  <Link href="/persetujuan" className="transition hover:text-violet-300">
+                  <Link href="/persetujuan" className="transition hover:text-blue-300">
                     Persetujuan AI
                   </Link>
                 </li>
                 <li>
-                  <Link href="/prediksi" className="transition hover:text-violet-300">
+                  <Link href="/prediksi" className="transition hover:text-blue-300">
                     Prediksi Kas
                   </Link>
                 </li>
@@ -1026,13 +1026,13 @@ export default function LandingPage() {
                 <li>
                   <a
                     href="mailto:halo@finumkm.id"
-                    className="transition hover:text-violet-300"
+                    className="transition hover:text-blue-300"
                   >
                     Email
                   </a>
                 </li>
                 <li>
-                  <Link href="/tagihan" className="transition hover:text-violet-300">
+                  <Link href="/tagihan" className="transition hover:text-blue-300">
                     WhatsApp
                   </Link>
                 </li>
@@ -1048,7 +1048,7 @@ export default function LandingPage() {
             <div
               aria-hidden="true"
               className={`h-px flex-1 ${
-                isLight ? "bg-violet-950/15" : "bg-white/15"
+                isLight ? "bg-blue-950/15" : "bg-white/15"
               }`}
             />
 
@@ -1056,35 +1056,35 @@ export default function LandingPage() {
               <a
                 href="#beranda"
                 aria-label="Website finUMKM"
-                className="transition hover:text-violet-300"
+                className="transition hover:text-blue-300"
               >
                 <Globe className="h-4 w-4" />
               </a>
               <a
                 href="mailto:halo@finumkm.id"
                 aria-label="Email finUMKM"
-                className="transition hover:text-violet-300"
+                className="transition hover:text-blue-300"
               >
                 <Mail className="h-4 w-4" />
               </a>
               <Link
                 href="/tagihan"
                 aria-label="WhatsApp finUMKM"
-                className="transition hover:text-violet-300"
+                className="transition hover:text-blue-300"
               >
                 <MessageCircle className="h-4 w-4" />
               </Link>
               <a
                 href="#ekosistem"
                 aria-label="LinkedIn finUMKM"
-                className="transition hover:text-violet-300"
+                className="transition hover:text-blue-300"
               >
                 <Linkedin className="h-4 w-4" />
               </a>
               <a
                 href="#kendali"
                 aria-label="Instagram finUMKM"
-                className="transition hover:text-violet-300"
+                className="transition hover:text-blue-300"
               >
                 <Instagram className="h-4 w-4" />
               </a>

@@ -190,7 +190,7 @@ export default function RekapKeuanganPdfPage() {
                   />
                   <YAxis
                     tickFormatter={(v) => `${(v / 1000000).toFixed(0)}jt`}
-                    tick={{ fontSize: 11, fill: "#B2AAC8", fontWeight: 500 }}
+                    tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
                     axisLine={false}
                     tickLine={false}
                     width={44}
@@ -201,7 +201,7 @@ export default function RekapKeuanganPdfPage() {
                     contentStyle={{
                       backgroundColor: "rgba(22, 17, 14, 0.95)",
                       borderRadius: "14px",
-                      border: "1px solid rgba(224,212,255,0.2)",
+                      border: "1px solid rgba(191,219,254,0.2)",
                       color: "#F8F7FC",
                       fontSize: "12px",
                       fontWeight: 600,
@@ -211,13 +211,13 @@ export default function RekapKeuanganPdfPage() {
                   <Bar
                     dataKey="grossRevenue"
                     name="Omzet Kotor"
-                    fill="#8B5CF6"
+                    fill="#3B82F6"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar
                     dataKey="appCommissionCut"
                     name="Potongan Aplikasi"
-                    fill="#F3EEFF"
+                    fill="#EFF6FF"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar

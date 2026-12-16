@@ -304,21 +304,21 @@ export default function InteractiveClayRobot({
                     <stop offset="100%" stopColor="#141C2B" />
                   </radialGradient>
                   <linearGradient id={`violet-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#C084FC" />
-                    <stop offset="55%" stopColor="#8B5CF6" />
-                    <stop offset="100%" stopColor="#6B12FF" />
+                    <stop offset="0%" stopColor="#60A5FA" />
+                    <stop offset="55%" stopColor="#3B82F6" />
+                    <stop offset="100%" stopColor="#1D4ED8" />
                   </linearGradient>
                   <linearGradient id={`shirt-${uid}`} x1="0%" y1="30%" x2="100%" y2="70%">
-                    <stop offset="0%" stopColor="#8E86A8" />
-                    <stop offset="28%" stopColor="#E4E0F2" />
-                    <stop offset="68%" stopColor="#C1BBD8" />
-                    <stop offset="100%" stopColor="#726A8D" />
+                    <stop offset="0%" stopColor="#94A3B8" />
+                    <stop offset="28%" stopColor="#E2E8F0" />
+                    <stop offset="68%" stopColor="#CBD5E1" />
+                    <stop offset="100%" stopColor="#64748B" />
                   </linearGradient>
                   <linearGradient id={`apron-${uid}`} x1="0%" y1="25%" x2="100%" y2="75%">
-                    <stop offset="0%" stopColor="#3B2E52" />
-                    <stop offset="30%" stopColor="#756194" />
-                    <stop offset="68%" stopColor="#554470" />
-                    <stop offset="100%" stopColor="#2B2040" />
+                    <stop offset="0%" stopColor="#172A4A" />
+                    <stop offset="30%" stopColor="#2F5287" />
+                    <stop offset="68%" stopColor="#213B66" />
+                    <stop offset="100%" stopColor="#12213B" />
                   </linearGradient>
                 </defs>
 
@@ -363,9 +363,9 @@ export default function InteractiveClayRobot({
                   strokeLinecap="round"
                 />
 
-                {/* Celemek (Apron) Smoked Violet */}
-                <path d="M68 97L64 113" stroke="#4C3B66" strokeWidth="4.2" strokeLinecap="round" />
-                <path d="M112 97L116 113" stroke="#4C3B66" strokeWidth="4.2" strokeLinecap="round" />
+                {/* Celemek (Apron) Deep Blue */}
+                <path d="M68 97L64 113" stroke="#1E3A66" strokeWidth="4.2" strokeLinecap="round" />
+                <path d="M112 97L116 113" stroke="#1E3A66" strokeWidth="4.2" strokeLinecap="round" />
                 <path
                   d="M64 111H116L122 166C122 168 120 170 118 170H62C60 170 58 168 58 166L64 111Z"
                   fill={`url(#apron-${uid})`}
@@ -376,26 +376,26 @@ export default function InteractiveClayRobot({
                   width="36"
                   height="21"
                   rx="3.5"
-                  fill="#4C3C68"
-                  stroke="#3B2E52"
+                  fill="#1E3A66"
+                  stroke="#12213B"
                   strokeWidth="1.2"
                 />
                 <path
                   d="M60 135C74 139 106 139 120 135"
-                  stroke="#8A74AD"
+                  stroke="#60A5FA"
                   strokeWidth="4.2"
                   strokeLinecap="round"
                 />
-                <circle cx="90" cy="137" r="4" fill="#776299" stroke="#3B2E52" strokeWidth="1" />
+                <circle cx="90" cy="137" r="4" fill="#3B82F6" stroke="#12213B" strokeWidth="1" />
                 <path
                   d="M87 137C79 135 76 142 81 146M93 137C101 135 104 142 99 146"
-                  stroke="#8A74AD"
+                  stroke="#60A5FA"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                 />
                 <path
                   d="M88 139L83 153M92 139L97 153"
-                  stroke="#7D68A1"
+                  stroke="#3B82F6"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -412,8 +412,8 @@ export default function InteractiveClayRobot({
                     <stop offset="100%" stopColor="#141C2B" />
                   </radialGradient>
                   <linearGradient id={`lArmOrange-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#C084FC" />
-                    <stop offset="100%" stopColor="#6B12FF" />
+                    <stop offset="0%" stopColor="#60A5FA" />
+                    <stop offset="100%" stopColor="#2563EB" />
                   </linearGradient>
                 </defs>
                 <g transform="translate(128, 116)">
@@ -471,9 +471,9 @@ export default function InteractiveClayRobot({
                     <stop offset="100%" stopColor="#141C2B" />
                   </radialGradient>
                   <linearGradient id={`rArmOrange-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#C084FC" />
-                    <stop offset="55%" stopColor="#8B5CF6" />
-                    <stop offset="100%" stopColor="#6B12FF" />
+                    <stop offset="0%" stopColor="#60A5FA" />
+                    <stop offset="55%" stopColor="#3B82F6" />
+                    <stop offset="100%" stopColor="#1D4ED8" />
                   </linearGradient>
                 </defs>
                 <g transform="translate(49, 117)">
@@ -581,7 +581,7 @@ export default function InteractiveClayRobot({
                 height="78"
                 rx="37"
                 fill={`url(#backShell-${uid})`}
-                stroke="#A78BFA"
+                stroke="#60A5FA"
                 strokeOpacity="0.28"
                 strokeWidth="1.2"
               />
@@ -601,9 +601,9 @@ export default function InteractiveClayRobot({
                   <stop offset="100%" stopColor="#101624" />
                 </radialGradient>
                 <linearGradient id={`earOrange-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#D8B4FE" />
-                  <stop offset="50%" stopColor="#A855F7" />
-                  <stop offset="100%" stopColor="#6B12FF" />
+                  <stop offset="0%" stopColor="#93C5FD" />
+                  <stop offset="50%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#1D4ED8" />
                 </linearGradient>
               </defs>
               <rect x="33" y="45" width="14" height="30" rx="7" fill={`url(#earNavy-${uid})`} />
@@ -632,14 +632,14 @@ export default function InteractiveClayRobot({
                   <stop offset="100%" stopColor="#0F1422" />
                 </radialGradient>
                 <radialGradient id={`rimBounce-${uid}`} cx="80%" cy="88%" r="55%">
-                  <stop offset="0%" stopColor="#C084FC" stopOpacity="0.48" />
-                  <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.46" />
+                  <stop offset="55%" stopColor="#3B82F6" stopOpacity="0.14" />
+                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
                 </radialGradient>
                 <linearGradient id={`helmetEdge-${uid}`} x1="15%" y1="0%" x2="85%" y2="100%">
-                  <stop offset="0%" stopColor="#D6E4FF" stopOpacity="0.52" />
+                  <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.52" />
                   <stop offset="50%" stopColor="#7A90B5" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#C084FC" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.45" />
                 </linearGradient>
               </defs>
               <rect x="43" y="18" width="94" height="76" rx="36" fill={`url(#helmet-${uid})`} />
@@ -681,7 +681,7 @@ export default function InteractiveClayRobot({
               <defs>
                 <radialGradient id={`domeSpecular-${uid}`} cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
-                  <stop offset="60%" stopColor="#E9D5FF" stopOpacity="0.18" />
+                  <stop offset="60%" stopColor="#BAE6FD" stopOpacity="0.18" />
                   <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
                 </radialGradient>
               </defs>
@@ -716,7 +716,7 @@ export default function InteractiveClayRobot({
                 <linearGradient id={`visorRim-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#94A8CC" stopOpacity="0.85" />
                   <stop offset="50%" stopColor="#435270" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#C084FC" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.65" />
                 </linearGradient>
                 <linearGradient id={`glassGlare-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
@@ -747,7 +747,7 @@ export default function InteractiveClayRobot({
               {/* Pantulan halus violet di tepi bawah kaca visor */}
               <path
                 d="M68 77C80 79.5 100 79.5 112 77"
-                stroke="#C084FC"
+                stroke="#38BDF8"
                 strokeOpacity="0.38"
                 strokeWidth="1.5"
                 strokeLinecap="round"
@@ -778,7 +778,7 @@ export default function InteractiveClayRobot({
                       cx="73"
                       cy="57"
                       r="5.5"
-                      stroke="#DDD6FE"
+                      stroke="#E0F2FE"
                       strokeWidth="3.2"
                       strokeDasharray="12 6"
                     />
@@ -786,7 +786,7 @@ export default function InteractiveClayRobot({
                       cx="107"
                       cy="57"
                       r="5.5"
-                      stroke="#DDD6FE"
+                      stroke="#E0F2FE"
                       strokeWidth="3.2"
                       strokeDasharray="12 6"
                     />
@@ -795,20 +795,20 @@ export default function InteractiveClayRobot({
                   <g>
                     <path
                       d="M65 59C66.5 49.5 79.5 49.5 81 59"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="4.4"
                       strokeLinecap="round"
                     />
                     <path
                       d="M100 52L112 57.5L100 63"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M84 67.5C87 71 93 71 96 67.5"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="3"
                       strokeLinecap="round"
                     />
@@ -819,15 +819,15 @@ export default function InteractiveClayRobot({
                   <g>
                     <path
                       d="M73 48L75.4 54.6L82 57L75.4 59.4L73 66L70.6 59.4L64 57L70.6 54.6L73 48Z"
-                      fill="#E9D5FF"
+                      fill="#BAE6FD"
                     />
                     <path
                       d="M107 48L109.4 54.6L116 57L109.4 59.4L107 66L104.6 59.4L98 57L104.6 54.6L107 48Z"
-                      fill="#E9D5FF"
+                      fill="#BAE6FD"
                     />
                     <path
                       d="M82 67C85.5 72.5 94.5 72.5 98 67"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="3.2"
                       strokeLinecap="round"
                     />
@@ -844,23 +844,23 @@ export default function InteractiveClayRobot({
                     />
                     <path
                       d="M84 68.5C87.2 72 92.8 72 96 68.5"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="3"
                       strokeLinecap="round"
                     />
                   </g>
                 ) : pokedExpression === "surprised" ? (
                   <g>
-                    <circle cx="73" cy="55" r="7" fill="#E9D5FF" />
+                    <circle cx="73" cy="55" r="7" fill="#BAE6FD" />
                     <circle cx="70.8" cy="52.5" r="2.2" fill="#FFFFFF" />
-                    <circle cx="107" cy="55" r="7" fill="#E9D5FF" />
+                    <circle cx="107" cy="55" r="7" fill="#BAE6FD" />
                     <circle cx="104.8" cy="52.5" r="2.2" fill="#FFFFFF" />
                     <ellipse
                       cx="90"
                       cy="68.5"
                       rx="4.2"
                       ry="5"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="2.8"
                     />
                   </g>
@@ -868,21 +868,21 @@ export default function InteractiveClayRobot({
                   <g>
                     <path
                       d="M66 51.5L78 57L66 62.5"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="4.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M114 51.5L102 57L114 62.5"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="4.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M81 65.5H99C98.5 72 81.5 72 81 65.5Z"
-                      fill="#E9D5FF"
+                      fill="#BAE6FD"
                     />
                     <ellipse cx="63" cy="66" rx="4.5" ry="2.2" fill="#FF8FA3" opacity="0.78" />
                     <ellipse cx="117" cy="66" rx="4.5" ry="2.2" fill="#FF8FA3" opacity="0.78" />
@@ -891,13 +891,13 @@ export default function InteractiveClayRobot({
                   <g>
                     <path
                       d="M65 59H81"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="3.8"
                       strokeLinecap="round"
                     />
                     <path
                       d="M99 59H115"
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth="3.8"
                       strokeLinecap="round"
                     />
@@ -910,7 +910,7 @@ export default function InteractiveClayRobot({
                           ? "M64 61C65.5 49.5 80.5 49.5 82 61"
                           : "M65 60.5C66.5 51 79.5 51 81 60.5"
                       }
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth={activeMood === "happy" ? "4.6" : "4.2"}
                       strokeLinecap="round"
                     />
@@ -920,7 +920,7 @@ export default function InteractiveClayRobot({
                           ? "M98 61C99.5 49.5 114.5 49.5 116 61"
                           : "M99 60.5C100.5 51 113.5 51 115 60.5"
                       }
-                      stroke="#E9D5FF"
+                      stroke="#BAE6FD"
                       strokeWidth={activeMood === "happy" ? "4.6" : "4.2"}
                       strokeLinecap="round"
                     />

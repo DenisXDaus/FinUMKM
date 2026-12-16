@@ -125,7 +125,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-3 py-3 sm:px-4 sm:py-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-violet-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-blue-300">
               <Banknote className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -165,7 +165,7 @@ export default function DashboardPage() {
                 onClick={() => setChartMode("30H")}
                 className={`rounded-full px-3 py-0.5 transition ${
                   chartMode === "30H"
-                    ? "bg-violet-500 text-white"
+                    ? "bg-blue-500 text-white"
                     : "text-stone-300 hover:text-white"
                 }`}
               >
@@ -176,7 +176,7 @@ export default function DashboardPage() {
                 onClick={() => setChartMode("7H")}
                 className={`rounded-full px-3 py-0.5 transition ${
                   chartMode === "7H"
-                    ? "bg-violet-500 text-white"
+                    ? "bg-blue-500 text-white"
                     : "text-stone-300 hover:text-white"
                 }`}
               >
@@ -200,7 +200,7 @@ export default function DashboardPage() {
 
               <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-300">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-violet-400" />
+                  <span className="h-2 w-2 rounded-full bg-blue-400" />
                   Arus Kas Dasar
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -220,13 +220,13 @@ export default function DashboardPage() {
                     >
                       <CartesianGrid
                         vertical={false}
-                        stroke="rgba(224,212,255,0.08)"
+                        stroke="rgba(191,219,254,0.08)"
                         strokeDasharray="3 5"
                       />
                       <XAxis
                         dataKey="dateLabel"
                         interval={5}
-                        tick={{ fontSize: 11, fill: "#B2AAC8" }}
+                        tick={{ fontSize: 11, fill: "#94A3B8" }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -236,13 +236,13 @@ export default function DashboardPage() {
                             Math.round(v / 1000000)
                           )}jt`
                         }
-                        tick={{ fontSize: 11, fill: "#B2AAC8" }}
+                        tick={{ fontSize: 11, fill: "#94A3B8" }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <ReferenceLine
                         y={0}
-                        stroke="rgba(224,212,255,0.22)"
+                        stroke="rgba(191,219,254,0.22)"
                         strokeWidth={1}
                       />
                       {dangerZoneRange && (
@@ -260,9 +260,9 @@ export default function DashboardPage() {
                             : "Jika Tagihan Lunas",
                         ]}
                         contentStyle={{
-                          backgroundColor: "rgba(18, 12, 30, 0.94)",
+                          backgroundColor: "rgba(15, 23, 42, 0.94)",
                           borderRadius: "12px",
-                          border: "1px solid rgba(224,212,255,0.2)",
+                          border: "1px solid rgba(191,219,254,0.2)",
                           color: "#F8F7FC",
                           fontSize: "12px",
                           fontWeight: 600,
@@ -272,16 +272,16 @@ export default function DashboardPage() {
                       <Line
                         type="monotone"
                         dataKey="saldo"
-                        stroke="#8B5CF6"
+                        stroke="#3B82F6"
                         strokeWidth={2.6}
                         dot={false}
-                        activeDot={{ r: 5, fill: "#8B5CF6", stroke: "#FFF", strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: "#3B82F6", stroke: "#FFF", strokeWidth: 2 }}
                       />
                       {/* Kurva Putih Putus-putus Pembanding */}
                       <Line
                         type="monotone"
                         dataKey="saldoDenganTagihan"
-                        stroke="#F3EEFF"
+                        stroke="#EFF6FF"
                         strokeWidth={2}
                         strokeDasharray="5 5"
                         dot={false}
@@ -294,27 +294,27 @@ export default function DashboardPage() {
                     >
                       <CartesianGrid
                         vertical={false}
-                        stroke="rgba(224,212,255,0.08)"
+                        stroke="rgba(191,219,254,0.08)"
                         strokeDasharray="3 5"
                       />
                       <XAxis
                         dataKey="day"
-                        tick={{ fontSize: 11, fill: "#B2AAC8" }}
+                        tick={{ fontSize: 11, fill: "#94A3B8" }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <YAxis
                         tickFormatter={(v) => `${Math.round(v / 1000000)}jt`}
-                        tick={{ fontSize: 11, fill: "#B2AAC8" }}
+                        tick={{ fontSize: 11, fill: "#94A3B8" }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
                         formatter={(val) => [formatRupiah(val), "Saldo Kas"]}
                         contentStyle={{
-                          backgroundColor: "rgba(18, 12, 30, 0.94)",
+                          backgroundColor: "rgba(15, 23, 42, 0.94)",
                           borderRadius: "12px",
-                          border: "1px solid rgba(224,212,255,0.2)",
+                          border: "1px solid rgba(191,219,254,0.2)",
                           color: "#F8F7FC",
                           fontSize: "12px",
                           fontWeight: 600,
@@ -323,9 +323,9 @@ export default function DashboardPage() {
                       <Line
                         type="monotone"
                         dataKey="kasAkhir"
-                        stroke="#8B5CF6"
+                        stroke="#3B82F6"
                         strokeWidth={2.6}
-                        dot={{ r: 3.5, fill: "#8B5CF6", strokeWidth: 0 }}
+                        dot={{ r: 3.5, fill: "#3B82F6", strokeWidth: 0 }}
                       />
                     </LineChart>
                   )}
@@ -386,14 +386,14 @@ export default function DashboardPage() {
                   </p>
                   <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50">
                     <div
-                      className="h-full rounded-full bg-violet-500"
+                      className="h-full rounded-full bg-blue-500"
                       style={{ width: `${marginPercentNum}%` }}
                     />
                   </div>
                   <p className="mt-2 text-[11px] font-semibold text-stone-200">
                     Untung Bersih
                   </p>
-                  <p className="text-[11px] font-bold text-violet-300">
+                  <p className="text-[11px] font-bold text-blue-300">
                     {formatRupiah(kpis.netProfit)}
                   </p>
                 </div>
@@ -405,14 +405,14 @@ export default function DashboardPage() {
                   </p>
                   <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/50">
                     <div
-                      className="h-full rounded-full bg-fuchsia-400"
+                      className="h-full rounded-full bg-sky-400"
                       style={{ width: `${Math.max(12, commissionPercentNum)}%` }}
                     />
                   </div>
                   <p className="mt-2 text-[11px] font-semibold text-stone-200">
                     Potongan Aplikasi
                   </p>
-                  <p className="text-[11px] font-bold text-fuchsia-300">
+                  <p className="text-[11px] font-bold text-sky-300">
                     {formatRupiah(kpis.totalCommissionCut)}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export default function DashboardPage() {
               </h2>
               <Link
                 href="/persetujuan"
-                className="text-xs font-semibold text-violet-300 hover:underline"
+                className="text-xs font-semibold text-blue-300 hover:underline"
               >
                 Semua ({pendingApprovals.length})
               </Link>
@@ -489,7 +489,7 @@ export default function DashboardPage() {
                     <p className="text-xs font-bold leading-snug text-white">
                       {activeProposal.title}
                     </p>
-                    <span className="shrink-0 rounded-full border border-violet-400/35 bg-violet-500/20 px-2 py-0.5 text-[10px] font-bold text-violet-300">
+                    <span className="shrink-0 rounded-full border border-blue-400/35 bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">
                       MENUNGGU
                     </span>
                   </div>
@@ -514,7 +514,7 @@ export default function DashboardPage() {
                             }
                             className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-[11px] transition ${
                               isSelected
-                                ? "border-violet-400/60 bg-violet-500/20 font-semibold text-white"
+                                ? "border-blue-400/60 bg-blue-500/20 font-semibold text-white"
                                 : "border-white/10 bg-white/[0.04] text-stone-300 hover:bg-white/[0.08]"
                             }`}
                           >
@@ -522,7 +522,7 @@ export default function DashboardPage() {
                               {opt.shortTitle || opt.title}
                             </span>
                             {opt.highlightTag && (
-                              <span className="ml-2 shrink-0 text-[10px] font-bold text-violet-300">
+                              <span className="ml-2 shrink-0 text-[10px] font-bold text-blue-300">
                                 {opt.highlightTag}
                               </span>
                             )}
@@ -587,7 +587,7 @@ export default function DashboardPage() {
                   href={act.href}
                   className="group flex flex-col items-center gap-1.5"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-100 transition group-hover:border-violet-400/50 group-hover:bg-violet-500/20">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-stone-100 transition group-hover:border-blue-400/50 group-hover:bg-blue-500/20">
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="text-[11px] font-medium text-stone-300">
@@ -614,7 +614,7 @@ export default function DashboardPage() {
                 <span className="block text-[10px] font-medium text-stone-400">
                   Margin Bersih
                 </span>
-                <span className="text-sm font-bold text-violet-300">
+                <span className="text-sm font-bold text-blue-300">
                   {marginPercentText}%
                 </span>
               </div>
@@ -652,7 +652,7 @@ export default function DashboardPage() {
                       {item.customerType} • {item.daysInfo}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-gradient-to-r from-violet-400 to-violet-500 px-3 py-1 text-xs font-bold text-white shadow">
+                  <span className="shrink-0 rounded-full bg-gradient-to-r from-blue-400 to-blue-500 px-3 py-1 text-xs font-bold text-white shadow">
                     {formatRupiah(item.remainingAmount)}
                   </span>
                 </div>
@@ -665,7 +665,7 @@ export default function DashboardPage() {
 
             <Link
               href="/tagihan"
-              className="clay-card-sm flex items-center justify-between px-4 py-3 text-xs font-semibold text-stone-100 transition hover:border-violet-400/40"
+              className="clay-card-sm flex items-center justify-between px-4 py-3 text-xs font-semibold text-stone-100 transition hover:border-blue-400/40"
             >
               <span>Kelola & Kirim Pengingat WA</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-stone-900">

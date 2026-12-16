@@ -51,7 +51,7 @@ export default function LoginPage() {
               onClick={() => setMode("MASUK")}
               className={`rounded-xl py-2 text-xs font-semibold transition ${
                 mode === "MASUK"
-                  ? "bg-violet-500/25 text-white ring-1 ring-violet-400/45"
+                  ? "bg-blue-500/25 text-white ring-1 ring-blue-400/45"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -62,7 +62,7 @@ export default function LoginPage() {
               onClick={() => setMode("DAFTAR")}
               className={`rounded-xl py-2 text-xs font-semibold transition ${
                 mode === "DAFTAR"
-                  ? "bg-violet-500/25 text-white ring-1 ring-violet-400/45"
+                  ? "bg-blue-500/25 text-white ring-1 ring-blue-400/45"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -131,7 +131,7 @@ export default function LoginPage() {
             <span>
               Simulasi: <strong className="text-stone-200">{profile.businessName}</strong>
             </span>
-            <a href="/" className="font-semibold text-violet-300 hover:underline">
+            <a href="/" className="font-semibold text-blue-300 hover:underline">
               ← Landing Page
             </a>
           </div>

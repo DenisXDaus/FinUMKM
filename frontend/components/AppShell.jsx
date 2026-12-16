@@ -160,7 +160,7 @@ export default function AppShell({ children }) {
           >
             <div className="flex items-center gap-2">
               {t.variant === "info" ? (
-                <Info className="h-4 w-4 shrink-0 text-violet-300" />
+                <Info className="h-4 w-4 shrink-0 text-blue-300" />
               ) : (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               )}
@@ -226,7 +226,7 @@ export default function AppShell({ children }) {
                       href={item.href}
                       className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition-all active:scale-[0.98] ${
                         isActive
-                          ? "bg-violet-500/20 font-semibold text-white ring-1 ring-violet-400/45 shadow-[0_8px_20px_-6px_rgba(139,92,246,0.45)]"
+                          ? "bg-blue-500/20 font-semibold text-white ring-1 ring-blue-400/45 shadow-[0_8px_20px_-6px_rgba(59, 130, 246,0.45)]"
                           : "font-medium text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
                       }`}
                     >
@@ -292,7 +292,7 @@ export default function AppShell({ children }) {
               >
                 <Bell className="h-4 w-4 text-stone-200" />
                 {pendingApprovalsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
                     {pendingApprovalsCount}
                   </span>
                 )}
@@ -350,7 +350,7 @@ export default function AppShell({ children }) {
               >
                 <Bell className="h-4 w-4 text-stone-200" />
                 {pendingApprovalsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
                     {pendingApprovalsCount}
                   </span>
                 )}

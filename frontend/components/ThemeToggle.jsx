@@ -16,7 +16,7 @@ export default function ThemeToggle({ compact = false, className = "" }) {
         className={`clay-button-secondary h-9 w-9 rounded-full p-0 ${className}`}
       >
         {isLight ? (
-          <Moon className="h-4 w-4 text-violet-600" />
+          <Moon className="h-4 w-4 text-blue-600" />
         ) : (
           <Sun className="h-4 w-4 text-amber-300" />
         )}
@@ -34,7 +34,7 @@ export default function ThemeToggle({ compact = false, className = "" }) {
     >
       {isLight ? (
         <>
-          <Moon className="h-3.5 w-3.5 text-violet-600" />
+          <Moon className="h-3.5 w-3.5 text-blue-600" />
           <span>Dark</span>
         </>
       ) : (

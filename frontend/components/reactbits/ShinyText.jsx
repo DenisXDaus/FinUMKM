@@ -12,7 +12,7 @@ export default function ShinyText({ text = "", disabled = false, className = "" 
       } ${className}`}
       style={{
         backgroundImage:
-          "linear-gradient(115deg, #4F46E5 0%, #6C63FF 38%, #C084FC 50%, #6C63FF 62%, #4338CA 100%)",
+          "linear-gradient(115deg, #1D4ED8 0%, #3B82F6 38%, #7DD3FC 50%, #3B82F6 62%, #1E40AF 100%)",
       }}
     >
       {text}

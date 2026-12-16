@@ -94,14 +94,14 @@ export default function PrediksiKasPage() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E68A00]" />
               <div>
-                <h3 className="text-sm font-bold text-fuchsia-100 tabular-nums sm:text-base">
+                <h3 className="text-sm font-bold text-sky-100 tabular-nums sm:text-base">
                   Tanggal {firstDeficit.dayOfMonth} Desember kas diperkirakan kurang{" "}
                   <span className="text-red-400">
                     -{formatRupiah(Math.abs(firstDeficit.saldo))}
                   </span>{" "}
                   karena {(firstDeficit.dueNames.join(", ") || "sewa tempat").toLowerCase()}
                 </h3>
-                <p className="mt-1 text-xs font-medium text-fuchsia-200/80 tabular-nums">
+                <p className="mt-1 text-xs font-medium text-sky-200/80 tabular-nums">
                   Titik terendah pada {worstDeficit.dateLabel}:{" "}
                   {formatRupiah(worstDeficit.saldo)}. Tagihan belum lunas pelanggan ({formatRupiah(unpaidTotal)}) cukup menutup kekurangan ini.
                 </p>
@@ -164,8 +164,8 @@ export default function PrediksiKasPage() {
               >
                 <defs>
                   <linearGradient id="projGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.34} />
-                    <stop offset="70%" stopColor="#8B5CF6" stopOpacity={0.07} />
+                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.34} />
+                    <stop offset="70%" stopColor="#3B82F6" stopOpacity={0.07} />
                     <stop offset="98%" stopColor="#EF4444" stopOpacity={0.22} />
                   </linearGradient>
                 </defs>
@@ -173,7 +173,7 @@ export default function PrediksiKasPage() {
                 <XAxis
                   dataKey="dateLabel"
                   interval={2}
-                  tick={{ fontSize: 11, fill: "#B2AAC8", fontWeight: 500 }}
+                  tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -181,7 +181,7 @@ export default function PrediksiKasPage() {
                   tickFormatter={(v) =>
                     `${v < 0 ? "-" : ""}${Math.abs(Math.round(v / 1000))}rb`
                   }
-                  tick={{ fontSize: 11, fill: "#B2AAC8", fontWeight: 500 }}
+                  tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
                   axisLine={false}
                   tickLine={false}
                   width={58}
@@ -203,7 +203,7 @@ export default function PrediksiKasPage() {
                         </p>
                         <p
                           className={`mt-1 text-sm font-bold ${
-                            pt.saldo < 0 ? "text-rose-400" : "text-violet-300"
+                            pt.saldo < 0 ? "text-rose-400" : "text-blue-300"
                           }`}
                         >
                           Proyeksi Saldo: {formatRupiah(pt.saldo)}
@@ -221,7 +221,7 @@ export default function PrediksiKasPage() {
                 <Area
                   type="monotone"
                   dataKey="saldo"
-                  stroke="#8B5CF6"
+                  stroke="#3B82F6"
                   strokeWidth={2.6}
                   fill="url(#projGrad)"
                 />

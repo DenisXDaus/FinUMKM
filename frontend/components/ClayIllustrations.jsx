@@ -24,8 +24,8 @@ export function ClayRobotMascot({ className = "h-16 w-16" }) {
           <stop offset="100%" stopColor="#141C2B" />
         </radialGradient>
         <linearGradient id="baristaOrangeMini" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#C084FC" />
-          <stop offset="100%" stopColor="#6B12FF" />
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="100%" stopColor="#2563EB" />
         </linearGradient>
         <linearGradient id="baristaVisorMini" x1="15%" y1="5%" x2="85%" y2="95%">
           <stop offset="0%" stopColor="#262C36" />
@@ -46,9 +46,9 @@ export function ClayRobotMascot({ className = "h-16 w-16" }) {
       {/* Visor Gelap */}
       <rect x="23" y="29" width="74" height="46" rx="20" fill="url(#baristaVisorMini)" stroke="#4D6182" strokeWidth="1.6" />
 
-      {/* Mata Lengkung Lavender-Violet */}
-      <path d="M36 55C37.5 46 50.5 46 52 55" stroke="#E9D5FF" strokeWidth="4.2" strokeLinecap="round" />
-      <path d="M68 55C69.5 46 82.5 46 84 55" stroke="#E9D5FF" strokeWidth="4.2" strokeLinecap="round" />
+      {/* Mata Lengkung Biru Cerah */}
+      <path d="M36 55C37.5 46 50.5 46 52 55" stroke="#BAE6FD" strokeWidth="4.2" strokeLinecap="round" />
+      <path d="M68 55C69.5 46 82.5 46 84 55" stroke="#BAE6FD" strokeWidth="4.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -64,8 +64,8 @@ export function ClayBowlLogo({ className = "h-11 w-11" }) {
     >
       <defs>
         <linearGradient id="logoTileBg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#9D94FF" />
-          <stop offset="100%" stopColor="#6C63FF" />
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="100%" stopColor="#2563EB" />
         </linearGradient>
         <linearGradient id="bowlBody" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" />
@@ -107,7 +107,7 @@ export function ClayBowlLogo({ className = "h-11 w-11" }) {
       {/* Isi Mi & Telur */}
       <ellipse cx="30" cy="30" rx="16" ry="6.5" fill="#FBBF24" />
       <ellipse cx="25" cy="29.5" rx="5.5" ry="3.5" fill="#FFFFFF" />
-      <circle cx="25" cy="29.5" r="2" fill="#8B5CF6" />
+      <circle cx="25" cy="29.5" r="2" fill="#F97316" />
       <circle cx="36" cy="29" r="3" fill="#22C55E" />
 
       {/* Mangkuk Putih 3D */}
@@ -117,7 +117,7 @@ export function ClayBowlLogo({ className = "h-11 w-11" }) {
       />
       <path
         d="M17 35H43"
-        stroke="#6C63FF"
+        stroke="#2563EB"
         strokeWidth="2.2"
         strokeLinecap="round"
         opacity="0.45"
@@ -149,7 +149,7 @@ export function ClayOwnerAvatar({ className = "h-10 w-10" }) {
       {/* Hijab / Rambut Hangat */}
       <path
         d="M13 26C13 18 17.5 14 24 14C30.5 14 35 18 35 26V36H13V26Z"
-        fill="#8B5CF6"
+        fill="#3B82F6"
       />
       {/* Wajah */}
       <circle cx="24" cy="25.5" r="7.5" fill="#FDBA8C" />

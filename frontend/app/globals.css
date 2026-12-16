@@ -1,20 +1,20 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --glass-bg: #09070D;
-  --glass-surface: rgba(42, 30, 66, 0.42);
-  --glass-border: rgba(224, 212, 255, 0.16);
-  --glass-ink: #F8F7FC;
-  --glass-muted: #B2AAC8;
-  --glass-accent: #8B5CF6;
+  --glass-bg: #070B14;
+  --glass-surface: rgba(30, 41, 59, 0.42);
+  --glass-border: rgba(219, 234, 254, 0.16);
+  --glass-ink: #F8FAFC;
+  --glass-muted: #94A3B8;
+  --glass-accent: #3B82F6;
 }
 
 @layer base {
   html {
-    background-color: #09070D;
-    color: #F8F7FC;
+    background-color: #070B14;
+    color: #F8FAFC;
     color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
@@ -22,53 +22,53 @@
 
   body {
     min-height: 100vh;
-    color: #F8F7FC;
+    color: #F8FAFC;
     overflow-x: hidden;
-    background-color: #09070D;
+    background-color: #070B14;
   }
 }
 
 @layer components {
-  /* Kartu Utama Smoked Violet Frosted Glass (Ringan untuk GPU) */
+  /* Kartu Utama White Frosted Glassmorphism (ringan GPU) */
   .clay-card,
   .glass-card {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(48, 34, 74, 0.48) 0%,
-      rgba(18, 13, 30, 0.68) 100%
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.07) 100%
     );
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: 1.5rem;
-    border: 1px solid rgba(224, 212, 255, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.26);
     box-shadow:
-      0 18px 36px -12px rgba(4, 2, 12, 0.58),
-      inset 0 1px 0 rgba(235, 226, 255, 0.22),
-      inset 0 -1px 0 rgba(196, 181, 253, 0.06);
+      0 18px 38px -12px rgba(0, 0, 0, 0.55),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
     transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   }
 
   .clay-card:hover,
   .glass-card:hover {
-    border-color: rgba(224, 212, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.38);
   }
 
-  /* Kartu Kecil (tanpa nested backdrop-filter agar scroll 60fps) */
+  /* Kartu Kecil White Frosted Glass (tanpa nested blur agar scroll 60fps) */
   .clay-card-sm {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(44, 32, 68, 0.56) 0%,
-      rgba(16, 12, 28, 0.74) 100%
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.06) 100%
     );
     border-radius: 1.15rem;
-    border: 1px solid rgba(224, 212, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow:
-      0 10px 22px -8px rgba(4, 2, 12, 0.48),
-      inset 0 1px 0 rgba(235, 226, 255, 0.16);
+      0 10px 22px -8px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.30);
     transition: border-color 0.16s ease, transform 0.16s ease;
   }
 
@@ -78,12 +78,12 @@
     overflow: hidden;
     border-radius: 1.35rem;
     background:
-      radial-gradient(circle at 74% 58%, rgba(192, 132, 252, 0.65), transparent 52%),
-      radial-gradient(circle at 22% 22%, rgba(167, 139, 250, 0.85), transparent 62%),
-      linear-gradient(135deg, #A855F7 0%, #7C3AED 55%, #6B12FF 100%);
+      radial-gradient(circle at 74% 58%, rgba(56, 189, 248, 0.65), transparent 52%),
+      radial-gradient(circle at 22% 22%, rgba(96, 165, 250, 0.85), transparent 62%),
+      linear-gradient(135deg, #38BDF8 0%, #2563EB 55%, #2563EB 100%);
     border: 1px solid rgba(255, 255, 255, 0.32);
     box-shadow:
-      0 18px 34px -10px rgba(107, 18, 255, 0.5),
+      0 18px 34px -10px rgba(37, 99, 235, 0.5),
       inset 0 1px 1px rgba(255, 255, 255, 0.48);
   }
   .glass-amber-card::after {
@@ -98,20 +98,18 @@
     background-size: 160px 160px;
   }
 
-  /* Banner Peringatan Kaca Violet */
+  /* Banner Peringatan Kaca Biru */
   .clay-alert-warm {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       135deg,
-      rgba(139, 92, 246, 0.24) 0%,
-      rgba(76, 29, 149, 0.36) 100%
+      rgba(59, 130, 246, 0.24) 0%,
+      rgba(30, 58, 138, 0.36) 100%
     );
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     border-radius: 1.25rem;
-    border: 1px solid rgba(167, 139, 250, 0.36);
-    box-shadow: inset 0 1px 0 rgba(237, 233, 254, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.36);
+    box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.18);
   }
 
   /* Banner Peringatan Kaca Merah */
@@ -123,26 +121,24 @@
       rgba(239, 68, 68, 0.22) 0%,
       rgba(127, 29, 29, 0.34) 100%
     );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border-radius: 1rem;
     border: 1px solid rgba(248, 113, 113, 0.36);
     box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.16);
   }
 
-  /* Tombol Utama Violet Glass */
+  /* Tombol Utama Blue Glass */
   .clay-button-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: linear-gradient(180deg, #8B5CF6 0%, #6B12FF 100%);
+    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
     color: #FFFFFF;
     font-weight: 600;
     border-radius: 0.95rem;
-    border: 1px solid rgba(221, 214, 254, 0.42);
+    border: 1px solid rgba(191, 219, 254, 0.42);
     box-shadow:
-      0 10px 24px -6px rgba(107, 18, 255, 0.55),
+      0 10px 24px -6px rgba(37, 99, 235, 0.55),
       inset 0 1px 0 rgba(255, 255, 255, 0.35);
     transition: transform 0.14s ease, filter 0.14s ease;
   }
@@ -158,23 +154,23 @@
     transform: none;
   }
 
-  /* Tombol Sekunder Smoked Glass (tanpa nested blur agar ringan di dalam list) */
+  /* Tombol Sekunder White Glass */
   .clay-button-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: rgba(224, 212, 255, 0.09);
-    color: #F5EFEA;
+    background: rgba(255, 255, 255, 0.11);
+    color: #FFFFFF;
     font-weight: 600;
     border-radius: 0.95rem;
-    border: 1px solid rgba(224, 212, 255, 0.16);
-    box-shadow: inset 0 1px 0 rgba(238, 232, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
   }
   .clay-button-secondary:hover {
-    background: rgba(224, 212, 255, 0.14);
-    border-color: rgba(224, 212, 255, 0.28);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.38);
   }
   .clay-button-secondary:active {
     transform: scale(0.96);
@@ -226,31 +222,31 @@
     transform: scale(0.96);
   }
 
-  /* Input Kaca Cekung Gelap Violet */
+  /* Input Kaca Cekung Gelap */
   .clay-inset {
-    background: rgba(13, 9, 22, 0.58);
-    color: #F8F7FC;
+    background: rgba(15, 23, 42, 0.58);
+    color: #F8FAFC;
     border-radius: 0.95rem;
-    border: 1px solid rgba(224, 212, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
   .clay-inset::placeholder {
-    color: #9389A8;
+    color: #94A3B8;
   }
   .clay-inset:focus-within,
   .clay-inset:focus {
     outline: none;
-    background: rgba(20, 14, 34, 0.8);
-    border-color: rgba(167, 139, 250, 0.58);
+    background: rgba(15, 23, 42, 0.8);
+    border-color: rgba(96, 165, 250, 0.58);
     box-shadow:
       inset 0 2px 6px rgba(0, 0, 0, 0.35),
-      0 0 0 3px rgba(107, 18, 255, 0.26);
+      0 0 0 3px rgba(37, 99, 235, 0.26);
   }
 
   select.clay-inset option {
-    background-color: #161024;
-    color: #F8F7FC;
+    background-color: #0F172A;
+    color: #F8FAFC;
   }
 
   /* Pill Kaca */
@@ -261,8 +257,8 @@
     border-radius: 9999px;
     padding: 0.3rem 0.8rem;
     font-weight: 600;
-    background: rgba(224, 212, 255, 0.09);
-    border: 1px solid rgba(224, 212, 255, 0.16);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
     transition: transform 0.14s ease;
   }
   .clay-pill:active {
@@ -278,7 +274,7 @@
 .text-\[\#3A4258\],
 .text-\[\#4A526A\],
 .text-\[\#374151\] {
-  color: #F8F7FC;
+  color: #F8FAFC;
 }
 
 .text-clay-muted,
@@ -287,14 +283,14 @@
 .text-\[\#858FA8\],
 .text-\[\#8A93AC\],
 .text-\[\#8C95AD\] {
-  color: #B2AAC8;
+  color: #94A3B8;
 }
 
 .text-clay-indigo,
 .text-clay-indigoDark,
 .text-\[\#6C63FF\],
 .text-\[\#5750E8\] {
-  color: #C4B5FD;
+  color: #93C5FD;
 }
 
 .text-clay-mintDark,
@@ -314,7 +310,7 @@
 .text-clay-amberDark,
 .text-\[\#C97B10\],
 .text-\[\#E09112\] {
-  color: #DDD6FE;
+  color: #BAE6FD;
 }
 
 .bg-\[\#F6F8FD\],
@@ -330,12 +326,12 @@
 .bg-\[\#EFF2FA\],
 .bg-\[\#F2F4FC\],
 .bg-\[\#F3F5FD\] {
-  background-color: rgba(18, 13, 30, 0.56);
-  border-color: rgba(224, 212, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .bg-clay-indigoSoft {
-  background-color: rgba(139, 92, 246, 0.22);
+  background-color: rgba(59, 130, 246, 0.22);
 }
 
 .bg-clay-mintSoft,
@@ -351,7 +347,7 @@
 .bg-clay-amberSoft\/65,
 .bg-clay-amberSoft\/50,
 .bg-\[\#FFF5E2\] {
-  background-color: rgba(139, 92, 246, 0.2);
+  background-color: rgba(59, 130, 246, 0.2);
 }
 
 .bg-clay-coralSoft,
@@ -361,11 +357,11 @@
 
 .bg-slate-100,
 .bg-slate-200 {
-  background-color: rgba(224, 212, 255, 0.1);
+  background-color: rgba(219, 234, 254, 0.1);
 }
 
 .bg-clay-indigo {
-  background-color: #7C3AED;
+  background-color: #2563EB;
 }
 
 /* Lembutkan semua garis pembatas slate/terang lama agar menyatu di kaca gelap */
@@ -373,15 +369,15 @@
 .border-slate-200,
 .border-slate-200\/70,
 .border-slate-200\/80 {
-  border-color: rgba(224, 212, 255, 0.12);
+  border-color: rgba(219, 234, 254, 0.12);
 }
 
 .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(224, 212, 255, 0.1);
+  border-color: rgba(219, 234, 254, 0.1);
 }
 
 .hover\:bg-slate-50\/70:hover {
-  background-color: rgba(224, 212, 255, 0.06);
+  background-color: rgba(219, 234, 254, 0.06);
 }
 
 .tabular-nums {
@@ -432,26 +428,26 @@
 
 /* ==================== LIGHT MODE (FROSTED VIOLET GLASSMORPHISM) ==================== */
 html[data-theme="light"] {
-  --glass-bg: #F4F2FA;
+  --glass-bg: #F4F7FC;
   --glass-surface: rgba(255, 255, 255, 0.62);
   --glass-border: rgba(255, 255, 255, 0.8);
-  --glass-ink: #141126;
-  --glass-muted: #5E5875;
-  --glass-accent: #7C3AED;
-  background-color: #F4F2FA;
-  color: #141126;
+  --glass-ink: #0F172A;
+  --glass-muted: #64748B;
+  --glass-accent: #2563EB;
+  background-color: #F4F7FC;
+  color: #0F172A;
   color-scheme: light;
 }
 
 html[data-theme="light"] body {
-  color: #141126;
-  background-color: #F4F2FA;
+  color: #0F172A;
+  background-color: #F4F7FC;
   background-image:
-    radial-gradient(circle 480px at 8% 12%, rgba(139, 92, 246, 0.16), transparent 70%),
-    radial-gradient(circle 440px at 92% 16%, rgba(192, 132, 252, 0.14), transparent 72%),
-    radial-gradient(circle 500px at 78% 84%, rgba(107, 18, 255, 0.10), transparent 72%),
-    radial-gradient(circle 400px at 18% 88%, rgba(167, 139, 250, 0.12), transparent 74%),
-    linear-gradient(160deg, #F8F7FC 0%, #F1EEFA 52%, #F6F4FC 100%);
+    radial-gradient(circle 480px at 8% 12%, rgba(59, 130, 246, 0.16), transparent 70%),
+    radial-gradient(circle 440px at 92% 16%, rgba(56, 189, 248, 0.14), transparent 72%),
+    radial-gradient(circle 500px at 78% 84%, rgba(37, 99, 235, 0.10), transparent 72%),
+    radial-gradient(circle 400px at 18% 88%, rgba(96, 165, 250, 0.12), transparent 74%),
+    linear-gradient(160deg, #F8FAFC 0%, #EDF2FA 52%, #F1F5FC 100%);
   background-attachment: fixed;
 }
 
@@ -459,84 +455,84 @@ html[data-theme="light"] .clay-card,
 html[data-theme="light"] .glass-card {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.56) 100%
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.64) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 14px 32px -12px rgba(107, 18, 255, 0.11),
-    0 4px 10px -2px rgba(20, 17, 38, 0.05),
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(124, 58, 237, 0.08);
+    0 14px 32px -12px rgba(15, 23, 42, 0.10),
+    0 2px 8px -2px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6);
 }
 
 html[data-theme="light"] .clay-card:hover,
 html[data-theme="light"] .glass-card:hover {
-  border-color: rgba(139, 92, 246, 0.34);
+  border-color: rgba(255, 255, 255, 1);
 }
 
 html[data-theme="light"] .clay-card-sm {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(248, 246, 255, 0.66) 100%
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.70) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 8px 20px -8px rgba(107, 18, 255, 0.09),
-    inset 0 1px 1px rgba(255, 255, 255, 0.92);
+    0 8px 20px -8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.98);
 }
 
 html[data-theme="light"] .clay-button-secondary {
-  background: rgba(255, 255, 255, 0.65);
-  color: #3B2766;
-  border: 1px solid rgba(139, 92, 246, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1E3A8A;
+  border: 1px solid rgba(59, 130, 246, 0.22);
   box-shadow:
-    0 2px 8px rgba(107, 18, 255, 0.07),
+    0 2px 8px rgba(37, 99, 235, 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 html[data-theme="light"] .clay-button-secondary:hover {
-  background: rgba(237, 233, 254, 0.85);
-  border-color: rgba(139, 92, 246, 0.4);
-  color: #5B21B6;
+  background: rgba(219, 234, 254, 0.85);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #1D4ED8;
 }
 
 html[data-theme="light"] .clay-inset {
   background: rgba(255, 255, 255, 0.68);
-  color: #141126;
-  border: 1px solid rgba(139, 92, 246, 0.20);
-  box-shadow: inset 0 2px 5px rgba(20, 17, 38, 0.05);
+  color: #0F172A;
+  border: 1px solid rgba(59, 130, 246, 0.20);
+  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 html[data-theme="light"] .clay-inset::placeholder {
-  color: #7B7494;
+  color: #64748B;
 }
 html[data-theme="light"] .clay-inset:focus-within,
 html[data-theme="light"] .clay-inset:focus {
   background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(124, 58, 237, 0.55);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 html[data-theme="light"] select.clay-inset option {
   background-color: #FFFFFF;
-  color: #141126;
+  color: #0F172A;
 }
 
 html[data-theme="light"] .clay-pill {
-  background: rgba(237, 233, 254, 0.68);
-  color: #5B21B6;
-  border: 1px solid rgba(196, 181, 253, 0.65);
+  background: rgba(219, 234, 254, 0.68);
+  color: #1D4ED8;
+  border: 1px solid rgba(147, 197, 253, 0.65);
 }
 
 html[data-theme="light"] .clay-alert-warm {
   background: linear-gradient(
     135deg,
-    rgba(237, 233, 254, 0.78) 0%,
-    rgba(221, 214, 254, 0.58) 100%
+    rgba(219, 234, 254, 0.78) 0%,
+    rgba(191, 219, 254, 0.58) 100%
   );
-  border: 1px solid rgba(167, 139, 250, 0.55);
-  color: #4C1D95;
+  border: 1px solid rgba(96, 165, 250, 0.55);
+  color: #1E40AF;
 }
 
 html[data-theme="light"] .clay-alert-rose {
@@ -560,12 +556,12 @@ html[data-theme="light"] .text-\[\#374151\],
 html[data-theme="light"] .text-stone-50,
 html[data-theme="light"] .text-stone-100,
 html[data-theme="light"] .text-slate-100 {
-  color: #141126 !important;
+  color: #0F172A !important;
 }
 
 html[data-theme="light"] .text-stone-200,
 html[data-theme="light"] .text-slate-200 {
-  color: #312B48 !important;
+  color: #334155 !important;
 }
 
 html[data-theme="light"] .text-clay-muted,
@@ -579,23 +575,23 @@ html[data-theme="light"] .text-stone-400,
 html[data-theme="light"] .text-stone-500,
 html[data-theme="light"] .text-slate-300,
 html[data-theme="light"] .text-slate-400 {
-  color: #5E5875 !important;
+  color: #64748B !important;
 }
 
 html[data-theme="light"] .text-clay-indigo,
 html[data-theme="light"] .text-clay-indigoDark,
 html[data-theme="light"] .text-\[\#6C63FF\],
 html[data-theme="light"] .text-\[\#5750E8\],
-html[data-theme="light"] .text-violet-300,
-html[data-theme="light"] .text-violet-400 {
-  color: #6D28D9 !important;
+html[data-theme="light"] .text-blue-300,
+html[data-theme="light"] .text-blue-400 {
+  color: #1D4ED8 !important;
 }
 
-html[data-theme="light"] .text-fuchsia-300,
-html[data-theme="light"] .text-fuchsia-200\/80,
-html[data-theme="light"] .text-fuchsia-100,
+html[data-theme="light"] .text-sky-300,
+html[data-theme="light"] .text-sky-200\/80,
+html[data-theme="light"] .text-sky-100,
 html[data-theme="light"] .text-clay-amberDark {
-  color: #9333EA !important;
+  color: #0284C7 !important;
 }
 
 html[data-theme="light"] .text-emerald-300,
@@ -613,9 +609,9 @@ html[data-theme="light"] .text-clay-coralDark {
 }
 
 /* Teks putih di atas kartu kaca terang jadi gelap, kecuali di tombol/badge berwarna */
-html[data-theme="light"] .clay-card .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-violet-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-violet-"]),
-html[data-theme="light"] .clay-card-sm .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-violet-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-violet-"]) {
-  color: #141126 !important;
+html[data-theme="light"] .clay-card .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-blue-"]),
+html[data-theme="light"] .clay-card-sm .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-blue-"]) {
+  color: #0F172A !important;
 }
 
 html[data-theme="light"] .clay-button-primary,
@@ -624,10 +620,10 @@ html[data-theme="light"] .clay-button-mint,
 html[data-theme="light"] .clay-button-mint *,
 html[data-theme="light"] .clay-button-coral,
 html[data-theme="light"] .clay-button-coral *,
-html[data-theme="light"] .bg-violet-500,
+html[data-theme="light"] .bg-blue-500,
 html[data-theme="light"] .bg-emerald-500,
 html[data-theme="light"] .bg-red-500,
-html[data-theme="light"] [class*="from-violet-"] {
+html[data-theme="light"] [class*="from-blue-"] {
   color: #FFFFFF !important;
 }
 
@@ -661,12 +657,12 @@ html[data-theme="light"] .bg-slate-800\/70,
 html[data-theme="light"] .bg-stone-900\/75,
 html[data-theme="light"] .bg-stone-950\/95 {
   background-color: rgba(255, 255, 255, 0.66) !important;
-  border-color: rgba(139, 92, 246, 0.16) !important;
+  border-color: rgba(59, 130, 246, 0.16) !important;
 }
 
-html[data-theme="light"] .bg-violet-500\/20,
-html[data-theme="light"] .bg-violet-500\/25 {
-  background-color: rgba(139, 92, 246, 0.14) !important;
+html[data-theme="light"] .bg-blue-500\/20,
+html[data-theme="light"] .bg-blue-500\/25 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
 }
 
 html[data-theme="light"] .border-white\/10,
@@ -676,36 +672,36 @@ html[data-theme="light"] .border-slate-100,
 html[data-theme="light"] .border-slate-200,
 html[data-theme="light"] .border-slate-200\/70,
 html[data-theme="light"] .border-slate-200\/80 {
-  border-color: rgba(139, 92, 246, 0.18) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
 }
 
 html[data-theme="light"] .divide-white\/10 > :not([hidden]) ~ :not([hidden]),
 html[data-theme="light"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(139, 92, 246, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.14) !important;
 }
 
 html[data-theme="light"] .hover\:bg-white\/10:hover,
 html[data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover,
 html[data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover {
-  background-color: rgba(139, 92, 246, 0.10) !important;
+  background-color: rgba(59, 130, 246, 0.10) !important;
 }
 
 html[data-theme="light"] .hover\:text-white:hover,
 html[data-theme="light"] .hover\:text-stone-100:hover,
 html[data-theme="light"] .hover\:text-stone-200:hover {
-  color: #6D28D9 !important;
+  color: #1D4ED8 !important;
 }
 
 /* Fade bawah kartu bento menyesuaikan tema Dark & Light */
 .from-\[\#241D18\] {
-  --tw-gradient-from: rgba(20, 14, 34, 0.88) var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(20, 14, 34, 0) var(--tw-gradient-to-position);
+  --tw-gradient-from: rgba(15, 23, 42, 0.88) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(15, 23, 42, 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
 
 html[data-theme="light"] .from-\[\#241D18\] {
-  --tw-gradient-from: rgba(250, 248, 255, 0.92) var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgba(250, 248, 255, 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-from: rgba(244, 247, 252, 0.92) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(244, 247, 252, 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
