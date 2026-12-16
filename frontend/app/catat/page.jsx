@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,8 +12,6 @@ import {
   X,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
-import BlurText from "@/components/reactbits/BlurText";
-import AnimatedList from "@/components/reactbits/AnimatedList";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import {
   formatRupiah,
@@ -28,6 +26,110 @@ const QUICK_EXAMPLES = [
   "Beli telur 5 kg 170rb",
   "ShopeeFood sore laku 10 ayam geprek 270rb",
 ];
+
+const TransactionHistoryList = memo(function TransactionHistoryList({
+  items,
+  onEdit,
+  onDelete,
+}) {
+  if (!items || items.length === 0) {
+    return (
+      <div className="clay-inset p-6 text-center text-xs font-bold text-clay-muted">
+        Tidak ada transaksi yang cocok dengan filter ini.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {items.map((trx) => (
+        <div
+          key={trx.id}
+          className="clay-card-sm flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center"
+        >
+          <div className="flex min-w-0 items-start gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                trx.type === "PEMASUKAN"
+                  ? "bg-clay-mintSoft text-clay-mintDark"
+                  : "bg-clay-coralSoft text-clay-coral"
+              }`}
+            >
+              {trx.type === "PEMASUKAN" ? (
+                <ArrowUpRight className="h-5 w-5" />
+              ) : (
+                <ArrowDownRight className="h-5 w-5" />
+              )}
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="text-xs font-extrabold text-clay-ink sm:text-sm">
+                  {trx.title}
+                </h3>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    trx.channel === "LANGSUNG"
+                      ? "bg-slate-100 text-clay-muted"
+                      : "bg-clay-indigoSoft text-clay-indigo"
+                  }`}
+                >
+                  {trx.channel}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] font-medium text-clay-muted">
+                {formatTanggalIndo(trx.date)}
+                {trx.notes ? ` • ${trx.notes}` : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+            <div className="text-left tabular-nums sm:text-right">
+              <p
+                className={`text-sm font-extrabold ${
+                  trx.type === "PEMASUKAN"
+                    ? "text-clay-mintDark"
+                    : "text-clay-coralDark"
+                }`}
+              >
+                {trx.type === "PEMASUKAN" ? "+" : "-"}
+                {formatRupiah(trx.netAmount)}
+              </p>
+              {trx.commissionCut > 0 && (
+                <p className="text-[10px] font-bold text-clay-amberDark">
+                  Kotor {formatRupiah(trx.grossAmount)} • Potongan{" "}
+                  {formatRupiah(trx.commissionCut)}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onEdit(trx)}
+                aria-label={`Ubah ${trx.title}`}
+                className="clay-button-secondary px-2.5 py-1.5 text-xs"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Ubah
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(trx.id)}
+                aria-label={`Hapus ${trx.title}`}
+                className="clay-button-secondary px-2.5 py-1.5 text-xs text-clay-coralDark"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+});
 
 export default function CatatCepatPage() {
   const {
@@ -118,6 +220,10 @@ export default function CatatCepatPage() {
     setDrafts([]);
     setRawNote("");
   };
+
+  const handleOpenEdit = useCallback((trx) => {
+    setEditingTrx({ ...trx });
+  }, []);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
@@ -443,96 +549,10 @@ export default function CatatCepatPage() {
         </div>
 
         <div className="mt-4">
-          <AnimatedList
+          <TransactionHistoryList
             items={filteredTransactions}
-            keyExtractor={(item) => item.id}
-            emptyState={
-              <div className="clay-inset p-6 text-center text-xs font-bold text-clay-muted">
-                Tidak ada transaksi yang cocok dengan filter ini.
-              </div>
-            }
-            renderItem={(trx) => (
-              <div className="clay-card-sm flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 items-start gap-3">
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                      trx.type === "PEMASUKAN"
-                        ? "bg-clay-mintSoft text-clay-mintDark"
-                        : "bg-clay-coralSoft text-clay-coral"
-                    }`}
-                  >
-                    {trx.type === "PEMASUKAN" ? (
-                      <ArrowUpRight className="h-5 w-5" />
-                    ) : (
-                      <ArrowDownRight className="h-5 w-5" />
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="text-xs font-extrabold text-clay-ink sm:text-sm">
-                        {trx.title}
-                      </h3>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                          trx.channel === "LANGSUNG"
-                            ? "bg-slate-100 text-clay-muted"
-                            : "bg-clay-indigoSoft text-clay-indigo"
-                        }`}
-                      >
-                        {trx.channel}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] font-medium text-clay-muted">
-                      {formatTanggalIndo(trx.date)}
-                      {trx.notes ? ` • ${trx.notes}` : ""}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                  <div className="text-left tabular-nums sm:text-right">
-                    <p
-                      className={`text-sm font-extrabold ${
-                        trx.type === "PEMASUKAN"
-                          ? "text-clay-mintDark"
-                          : "text-clay-coralDark"
-                      }`}
-                    >
-                      {trx.type === "PEMASUKAN" ? "+" : "-"}
-                      {formatRupiah(trx.netAmount)}
-                    </p>
-                    {trx.commissionCut > 0 && (
-                      <p className="text-[10px] font-bold text-clay-amberDark">
-                        Kotor {formatRupiah(trx.grossAmount)} • Potongan{" "}
-                        {formatRupiah(trx.commissionCut)}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setEditingTrx({ ...trx })}
-                      aria-label={`Ubah ${trx.title}`}
-                      className="clay-button-secondary px-2.5 py-1.5 text-xs"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      Ubah
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteTransaction(trx.id)}
-                      aria-label={`Hapus ${trx.title}`}
-                      className="clay-button-secondary px-2.5 py-1.5 text-xs text-clay-coralDark"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            onEdit={handleOpenEdit}
+            onDelete={deleteTransaction}
           />
         </div>
       </section>

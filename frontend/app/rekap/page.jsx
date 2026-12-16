@@ -22,7 +22,6 @@ import {
 } from "recharts";
 import { useFinance } from "@/context/FinanceContext";
 import BlurText from "@/components/reactbits/BlurText";
-import CountUp from "@/components/reactbits/CountUp";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import {
@@ -138,7 +137,7 @@ export default function RekapKeuanganPdfPage() {
               Estimasi Cicilan Aman per Bulan
             </h2>
             <div className="mt-1 text-2xl font-extrabold text-clay-mintDark sm:text-3xl">
-              <CountUp to={safeInstallmentLimit} prefix="Rp" separator="." />
+              {formatRupiah(safeInstallmentLimit)}
             </div>
             <p className="mt-1.5 text-xs font-medium leading-relaxed text-clay-muted tabular-nums">
               Dihitung {ratio}% dari rata-rata Untung Bersih bulanan (

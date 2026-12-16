@@ -27,7 +27,6 @@ import {
   YAxis,
 } from "recharts";
 import { useFinance } from "@/context/FinanceContext";
-import CountUp from "@/components/reactbits/CountUp";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import { ClayOwnerAvatar } from "@/components/ClayIllustrations";
 import { formatRupiah } from "@/utils/format";
@@ -120,7 +119,7 @@ export default function DashboardPage() {
                 Saldo Kas Saat Iniaa
               </span>
               <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.currentCash} prefix="Rp" separator="." />
+                {formatRupiah(kpis.currentCash)}
               </div>
             </div>
           </div>
@@ -134,7 +133,7 @@ export default function DashboardPage() {
                 Omzet Kotor
               </span>
               <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.grossRevenue} prefix="Rp" separator="." />
+                {formatRupiah(kpis.grossRevenue)}
               </div>
             </div>
           </div>
@@ -148,7 +147,7 @@ export default function DashboardPage() {
                 Pengeluaran
               </span>
               <div className="truncate text-base font-bold text-white sm:text-lg">
-                <CountUp to={kpis.totalExpenses} prefix="Rp" separator="." />
+                {formatRupiah(kpis.totalExpenses)}
               </div>
             </div>
           </div>

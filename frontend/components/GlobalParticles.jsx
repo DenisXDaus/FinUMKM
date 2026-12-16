@@ -1,10 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import Particles from "@/components/reactbits/Particles";
 
 export default function GlobalParticles() {
+  const pathname = usePathname();
   const { isLight } = useTheme();
+
+  if (pathname !== "/") {
+    return null;
+  }
 
   return (
     <div

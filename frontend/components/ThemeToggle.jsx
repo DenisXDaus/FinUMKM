@@ -10,7 +10,7 @@ export default function ThemeToggle({ compact = false, className = "" }) {
     return (
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => toggleTheme(e)}
         aria-label={isLight ? "Ganti ke Dark Mode" : "Ganti ke Light Mode"}
         title={isLight ? "Ganti ke Dark Mode" : "Ganti ke Light Mode"}
         className={`clay-button-secondary h-9 w-9 rounded-full p-0 ${className}`}
@@ -27,7 +27,7 @@ export default function ThemeToggle({ compact = false, className = "" }) {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => toggleTheme(e)}
       aria-label={isLight ? "Ganti ke Dark Mode" : "Ganti ke Light Mode"}
       title={isLight ? "Ganti ke Dark Mode" : "Ganti ke Light Mode"}
       className={`clay-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold ${className}`}

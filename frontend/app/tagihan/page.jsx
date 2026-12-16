@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import BlurText from "@/components/reactbits/BlurText";
-import CountUp from "@/components/reactbits/CountUp";
 import AnimatedList from "@/components/reactbits/AnimatedList";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import { formatRupiah, formatTanggalIndo } from "@/utils/format";
@@ -119,7 +118,7 @@ export default function TagihanPelunasanPage() {
               Total Uang Tertahan (Belum Lunas)
             </span>
             <div className="mt-1 text-2xl font-extrabold text-clay-coralDark">
-              <CountUp to={totalTertahan} prefix="Rp" separator="." />
+              {formatRupiah(totalTertahan)}
             </div>
             <span className="text-[11px] font-bold text-clay-muted tabular-nums">
               Dari {unpaidItems.length} pesanan aktif • {paidItems.length} sudah lunas

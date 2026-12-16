@@ -29,22 +29,22 @@
 }
 
 @layer components {
-  /* Kartu Utama Smoked Violet Frosted Glass + Grain Texture */
+  /* Kartu Utama Smoked Violet Frosted Glass (Ringan untuk GPU) */
   .clay-card,
   .glass-card {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(48, 34, 74, 0.40) 0%,
-      rgba(18, 13, 30, 0.60) 100%
+      rgba(48, 34, 74, 0.48) 0%,
+      rgba(18, 13, 30, 0.68) 100%
     );
-    backdrop-filter: blur(24px) saturate(140%);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 1.5rem;
     border: 1px solid rgba(224, 212, 255, 0.17);
     box-shadow:
-      0 22px 48px -12px rgba(4, 2, 12, 0.62),
+      0 18px 36px -12px rgba(4, 2, 12, 0.58),
       inset 0 1px 0 rgba(235, 226, 255, 0.22),
       inset 0 -1px 0 rgba(196, 181, 253, 0.06);
     transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
@@ -55,47 +55,19 @@
     border-color: rgba(224, 212, 255, 0.26);
   }
 
-  /* Efek Film Grain Texture halus pada setiap kartu */
-  .clay-card::after,
-  .glass-card::after,
-  .clay-card-sm::after,
-  .clay-alert-warm::after,
-  .clay-alert-rose::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.075;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
-  }
-
-  /* Pastikan konten di dalam kartu berada di atas lapisan grain */
-  .clay-card > *,
-  .glass-card > *,
-  .clay-card-sm > * {
-    position: relative;
-    z-index: 2;
-  }
-
-  /* Kartu Kecil Frosted Glass + Grain */
+  /* Kartu Kecil (tanpa nested backdrop-filter agar scroll 60fps) */
   .clay-card-sm {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       145deg,
-      rgba(44, 32, 68, 0.42) 0%,
-      rgba(16, 12, 28, 0.64) 100%
+      rgba(44, 32, 68, 0.56) 0%,
+      rgba(16, 12, 28, 0.74) 100%
     );
-    backdrop-filter: blur(18px) saturate(135%);
-    -webkit-backdrop-filter: blur(18px) saturate(135%);
     border-radius: 1.15rem;
     border: 1px solid rgba(224, 212, 255, 0.14);
     box-shadow:
-      0 12px 26px -8px rgba(4, 2, 12, 0.5),
+      0 10px 22px -8px rgba(4, 2, 12, 0.48),
       inset 0 1px 0 rgba(235, 226, 255, 0.16);
     transition: border-color 0.16s ease, transform 0.16s ease;
   }
@@ -186,15 +158,13 @@
     transform: none;
   }
 
-  /* Tombol Sekunder Smoked Glass */
+  /* Tombol Sekunder Smoked Glass (tanpa nested blur agar ringan di dalam list) */
   .clay-button-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: rgba(224, 212, 255, 0.08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(224, 212, 255, 0.09);
     color: #F5EFEA;
     font-weight: 600;
     border-radius: 0.95rem;
@@ -291,10 +261,8 @@
     border-radius: 9999px;
     padding: 0.3rem 0.8rem;
     font-weight: 600;
-    background: rgba(224, 212, 255, 0.08);
+    background: rgba(224, 212, 255, 0.09);
     border: 1px solid rgba(224, 212, 255, 0.16);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition: transform 0.14s ease;
   }
   .clay-pill:active {
@@ -491,15 +459,15 @@ html[data-theme="light"] .clay-card,
 html[data-theme="light"] .glass-card {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.66) 0%,
-    rgba(255, 255, 255, 0.44) 100%
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.56) 100%
   );
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.84);
   box-shadow:
-    0 18px 42px -14px rgba(107, 18, 255, 0.13),
-    0 4px 12px -2px rgba(20, 17, 38, 0.06),
+    0 14px 32px -12px rgba(107, 18, 255, 0.11),
+    0 4px 10px -2px rgba(20, 17, 38, 0.05),
     inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(124, 58, 237, 0.08);
 }
@@ -509,26 +477,15 @@ html[data-theme="light"] .glass-card:hover {
   border-color: rgba(139, 92, 246, 0.34);
 }
 
-html[data-theme="light"] .clay-card::after,
-html[data-theme="light"] .glass-card::after,
-html[data-theme="light"] .clay-card-sm::after,
-html[data-theme="light"] .clay-alert-warm::after,
-html[data-theme="light"] .clay-alert-rose::after {
-  opacity: 0.02;
-  mix-blend-mode: multiply;
-}
-
 html[data-theme="light"] .clay-card-sm {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.70) 0%,
-    rgba(248, 246, 255, 0.48) 100%
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(248, 246, 255, 0.66) 100%
   );
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 10px 24px -8px rgba(107, 18, 255, 0.10),
+    0 8px 20px -8px rgba(107, 18, 255, 0.09),
     inset 0 1px 1px rgba(255, 255, 255, 0.92);
 }
 
@@ -547,9 +504,7 @@ html[data-theme="light"] .clay-button-secondary:hover {
 }
 
 html[data-theme="light"] .clay-inset {
-  background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.68);
   color: #141126;
   border: 1px solid rgba(139, 92, 246, 0.20);
   box-shadow: inset 0 2px 5px rgba(20, 17, 38, 0.05);
@@ -705,9 +660,7 @@ html[data-theme="light"] .bg-slate-900\/75,
 html[data-theme="light"] .bg-slate-800\/70,
 html[data-theme="light"] .bg-stone-900\/75,
 html[data-theme="light"] .bg-stone-950\/95 {
-  background-color: rgba(255, 255, 255, 0.56) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: rgba(255, 255, 255, 0.66) !important;
   border-color: rgba(139, 92, 246, 0.16) !important;
 }
 
@@ -754,6 +707,21 @@ html[data-theme="light"] .from-\[\#241D18\] {
   --tw-gradient-from: rgba(250, 248, 255, 0.92) var(--tw-gradient-from-position) !important;
   --tw-gradient-to: rgba(250, 248, 255, 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+/* Animasi radial spread View Transition saat ganti Dark <-> Light Mode */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 @media (prefers-reduced-motion: reduce) {

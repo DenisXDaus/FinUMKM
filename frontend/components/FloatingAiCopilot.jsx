@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pencil, Send, X } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
-import Magnet from "@/components/reactbits/Magnet";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import { ClayRobotMascot } from "@/components/ClayIllustrations";
 import InteractiveClayRobot from "@/components/InteractiveClayRobot";
@@ -124,37 +123,32 @@ export default function FloatingAiCopilot() {
 
   return (
     <>
-      {/* Tombol Pemicu Maskot Robot 3D Interaktif (Melirik Kursor secara Real-time) */}
+      {/* Tombol Pemicu Maskot Ringan (Robot 3D penuh aktif saat jendela chat dibuka) */}
       {!copilotOpen && (
         <div className="no-print fixed bottom-[84px] right-3 z-40 lg:bottom-5 lg:right-6">
-          <Magnet padding={40} magnetStrength={3.5}>
-            <motion.button
-              type="button"
-              aria-label="Buka AI Copilot FinUMKM"
-              onClick={() => setCopilotOpen(true)}
-              whileTap={{ scale: 0.93 }}
-              className="clay-card group relative flex items-center gap-1.5 overflow-visible rounded-full px-2.5 py-1.5 focus:outline-none lg:pl-2 lg:pr-4"
-            >
-              <div className="-my-1 overflow-hidden rounded-b-2xl">
-                <InteractiveClayRobot size="md" halfBody />
-              </div>
-              <div className="hidden text-left lg:block">
-                <span className="block text-xs font-bold text-slate-100">
-                  AI Copilot
-                </span>
-                <span className="flex items-center gap-1 text-[10px] font-medium text-slate-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  Tanya saya
-                </span>
-              </div>
+          <button
+            type="button"
+            aria-label="Buka AI Copilot FinUMKM"
+            onClick={() => setCopilotOpen(true)}
+            className="clay-card group relative flex items-center gap-2 overflow-visible rounded-full px-2.5 py-1.5 transition-transform duration-150 hover:scale-[1.03] active:scale-95 focus:outline-none lg:pl-2.5 lg:pr-4"
+          >
+            <ClayRobotMascot className="h-10 w-10 shrink-0" />
+            <div className="hidden text-left lg:block">
+              <span className="block text-xs font-bold text-slate-100">
+                AI Copilot
+              </span>
+              <span className="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Tanya saya
+              </span>
+            </div>
 
-              {pendingApprovalsCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border border-slate-900 bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums shadow">
-                  {pendingApprovalsCount}
-                </span>
-              )}
-            </motion.button>
-          </Magnet>
+            {pendingApprovalsCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border border-slate-900 bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums shadow">
+                {pendingApprovalsCount}
+              </span>
+            )}
+          </button>
         </div>
       )}
 
