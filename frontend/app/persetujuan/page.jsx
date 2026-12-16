@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -251,14 +251,14 @@ export default function PersetujuanHitlPage() {
                                     <span
                                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                         isChosen
-                                          ? "bg-orange-500/25 text-orange-300 ring-1 ring-orange-400/40"
+                                          ? "bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/45"
                                           : "bg-white/10 text-stone-300"
                                       }`}
                                     >
                                       {opt.badge}
                                     </span>
                                     {isChosen && (
-                                      <Check className="h-4 w-4 text-orange-400" />
+                                      <Check className="h-4 w-4 text-violet-300" />
                                     )}
                                   </div>
 

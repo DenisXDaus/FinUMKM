@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import Magnet from "@/components/reactbits/Magnet";
 import ClickSpark from "@/components/reactbits/ClickSpark";
+import ThemeToggle from "@/components/ThemeToggle";
 import { ClayBowlLogo } from "@/components/ClayIllustrations";
 
 export default function LoginPage() {
@@ -28,7 +29,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8">
+    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8">
+      <div className="fixed right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-[400px]">
         <div className="mb-6 flex flex-col items-center text-center">
           <ClayBowlLogo className="mb-3 h-16 w-16 drop-shadow-md" />
@@ -47,7 +51,7 @@ export default function LoginPage() {
               onClick={() => setMode("MASUK")}
               className={`rounded-xl py-2 text-xs font-semibold transition ${
                 mode === "MASUK"
-                  ? "bg-orange-500/25 text-white ring-1 ring-orange-400/45"
+                  ? "bg-violet-500/25 text-white ring-1 ring-violet-400/45"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -58,7 +62,7 @@ export default function LoginPage() {
               onClick={() => setMode("DAFTAR")}
               className={`rounded-xl py-2 text-xs font-semibold transition ${
                 mode === "DAFTAR"
-                  ? "bg-orange-500/25 text-white ring-1 ring-orange-400/45"
+                  ? "bg-violet-500/25 text-white ring-1 ring-violet-400/45"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -127,7 +131,7 @@ export default function LoginPage() {
             <span>
               Simulasi: <strong className="text-stone-200">{profile.businessName}</strong>
             </span>
-            <a href="/" className="font-semibold text-orange-300 hover:underline">
+            <a href="/" className="font-semibold text-violet-300 hover:underline">
               ← Landing Page
             </a>
           </div>

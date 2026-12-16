@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import {
@@ -185,13 +185,13 @@ export default function RekapKeuanganPdfPage() {
                   <CartesianGrid strokeDasharray="3 5" stroke="rgba(255,245,235,0.08)" vertical={false} />
                   <XAxis
                     dataKey="shortLabel"
-                    tick={{ fontSize: 12, fill: "#FAF7F2", fontWeight: 600 }}
+                    tick={{ fontSize: 12, fill: "#F8F7FC", fontWeight: 600 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     tickFormatter={(v) => `${(v / 1000000).toFixed(0)}jt`}
-                    tick={{ fontSize: 11, fill: "#B8AEA5", fontWeight: 500 }}
+                    tick={{ fontSize: 11, fill: "#B2AAC8", fontWeight: 500 }}
                     axisLine={false}
                     tickLine={false}
                     width={44}
@@ -202,8 +202,8 @@ export default function RekapKeuanganPdfPage() {
                     contentStyle={{
                       backgroundColor: "rgba(22, 17, 14, 0.95)",
                       borderRadius: "14px",
-                      border: "1px solid rgba(255,240,224,0.18)",
-                      color: "#FAF7F2",
+                      border: "1px solid rgba(224,212,255,0.2)",
+                      color: "#F8F7FC",
                       fontSize: "12px",
                       fontWeight: 600,
                     }}
@@ -212,13 +212,13 @@ export default function RekapKeuanganPdfPage() {
                   <Bar
                     dataKey="grossRevenue"
                     name="Omzet Kotor"
-                    fill="#F97316"
+                    fill="#8B5CF6"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar
                     dataKey="appCommissionCut"
                     name="Potongan Aplikasi"
-                    fill="#FDBA74"
+                    fill="#F3EEFF"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar

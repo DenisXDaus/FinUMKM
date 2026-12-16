@@ -2,13 +2,13 @@
   "/_not-found/page": "/_not-found",
   "/dashboard/page": "/dashboard",
   "/landing/page": "/landing",
-  "/login/page": "/login",
-  "/page": "/",
-  "/catat/page": "/catat",
   "/menu-aplikasi/page": "/menu-aplikasi",
+  "/catat/page": "/catat",
+  "/login/page": "/login",
   "/persetujuan/page": "/persetujuan",
-  "/prediksi/page": "/prediksi",
-  "/rekap/page": "/rekap",
+  "/page": "/",
   "/profil/page": "/profil",
-  "/tagihan/page": "/tagihan"
+  "/prediksi/page": "/prediksi",
+  "/tagihan/page": "/tagihan",
+  "/rekap/page": "/rekap"
 }

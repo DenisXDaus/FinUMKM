@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -20,31 +20,35 @@ import {
   Zap,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
+import { useTheme } from "@/context/ThemeContext";
 import InteractiveClayRobot from "@/components/InteractiveClayRobot";
+import ThemeToggle from "@/components/ThemeToggle";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import Magnet from "@/components/reactbits/Magnet";
 import { formatRupiah } from "@/utils/format";
 
 export default function LandingPage() {
   const prefersReducedMotion = useReducedMotion();
+  const { isLight } = useTheme();
   const { kpis, pendingApprovalsCount, receivables } = useFinance();
 
   const unpaidTotal = receivables
     .filter((r) => r.status !== "LUNAS")
     .reduce((sum, r) => sum + r.remainingAmount, 0);
 
+  const letterColor = isLight ? "text-black" : "text-white";
   const letters = [
-    { char: "U", color: "text-stone-50", offset: "z-10" },
-    { char: "E", color: "text-orange-400", offset: "-ml-1.5 sm:-ml-2 z-20" },
-    { char: "M", color: "text-stone-50", offset: "-ml-1.5 sm:-ml-2 z-10" },
+    { char: "U", color: letterColor, offset: "z-10" },
+    { char: "E", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-20" },
+    { char: "M", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-10" },
     {
       char: "K",
-      color: "text-stone-50",
+      color: letterColor,
       offset: "-ml-2 sm:-ml-3 translate-y-4 sm:translate-y-6 z-30",
     },
-    { char: "A", color: "text-orange-400", offset: "-ml-2 sm:-ml-3 z-20" },
-    { char: "E", color: "text-stone-50", offset: "-ml-1.5 sm:-ml-2 z-10" },
-    { char: "M", color: "text-orange-400", offset: "-ml-2 sm:-ml-3 z-20" },
+    { char: "A", color: letterColor, offset: "-ml-2 sm:-ml-3 z-20" },
+    { char: "E", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-10" },
+    { char: "M", color: letterColor, offset: "-ml-2 sm:-ml-3 z-20" },
   ];
 
   const liveLogs = [
@@ -68,7 +72,7 @@ export default function LandingPage() {
       title: "Kenaikan Harga Telur (+21,4%)",
       time: "2m lalu",
       desc: "3 opsi solusi HPP siap ditinjau untuk Nasi Goreng & Nasi Kotak.",
-      tone: "text-orange-300 bg-orange-500/20",
+      tone: "text-violet-300 bg-violet-500/20",
     },
     {
       icon: ShieldCheck,
@@ -82,25 +86,15 @@ export default function LandingPage() {
       title: "Peringatan Sewa Tempat Tgl 25",
       time: "10m lalu",
       desc: "Kas diprediksi kurang Rp800.000 — bisa ditutup dari DP Bu Sari.",
-      tone: "text-amber-300 bg-amber-500/20",
+      tone: "text-fuchsia-300 bg-fuchsia-500/20",
     },
   ];
 
   return (
     <div className="relative min-h-screen overflow-x-hidden px-3 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-      {/* Dekorasi Bokeh Hangat Tepi Luar */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-orange-500/20 blur-[90px]" />
-        <div className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-amber-500/15 blur-[110px]" />
-        <div className="absolute bottom-0 left-1/3 h-72 w-96 rounded-full bg-orange-700/20 blur-[100px]" />
-      </div>
-
       <div className="relative mx-auto max-w-6xl space-y-20 sm:space-y-24">
         {/* ==================== 1. HERO STAGE (GLASSMORPHISM + ROBOT 3D SETENGAH BADAN) ==================== */}
-        <section className="clay-card rounded-[2rem] px-5 py-6 sm:px-10 sm:py-8 lg:px-12 lg:py-10">
+        <section className="px-2 py-6 sm:px-4 sm:py-8 lg:px-6 lg:py-10">
           {/* Header Navigasi Minimalis */}
           <header className="flex items-center justify-between gap-4">
             <Link
@@ -111,21 +105,22 @@ export default function LandingPage() {
             </Link>
 
             <nav className="hidden items-center gap-7 text-xs font-semibold tracking-wider text-stone-300 md:flex">
-              <a href="#beranda" className="text-white transition hover:text-orange-300">
+              <a href="#beranda" className="text-stone-50 transition hover:text-violet-300">
                 BERANDA
               </a>
-              <a href="#ekosistem" className="transition hover:text-orange-300">
+              <a href="#ekosistem" className="transition hover:text-violet-300">
                 FITUR
               </a>
-              <a href="#kendali" className="transition hover:text-orange-300">
+              <a href="#kendali" className="transition hover:text-violet-300">
                 TENTANG
               </a>
-              <Link href="/dashboard" className="transition hover:text-orange-300">
+              <Link href="/dashboard" className="transition hover:text-violet-300">
                 DASBOR
               </Link>
             </nav>
 
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <Link
                 href="/login"
                 className="clay-button-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-100"
@@ -156,8 +151,9 @@ export default function LandingPage() {
                     key={`${item.char}-${idx}`}
                     className={`relative inline-block text-5xl font-bold tracking-tight sm:text-7xl lg:text-[84px] ${item.color} ${item.offset}`}
                     style={{
-                      textShadow:
-                        "0 12px 26px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35)",
+                      textShadow: isLight
+                        ? "0 8px 18px rgba(0, 0, 0, 0.14), 0 2px 4px rgba(0, 0, 0, 0.08)"
+                        : "0 12px 26px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35)",
                     }}
                   >
                     {item.char}
@@ -172,7 +168,7 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <ClickSpark sparkColor="#FDBA74">
+                <ClickSpark sparkColor="#F3EEFF">
                   <Magnet padding={24} magnetStrength={4}>
                     <Link
                       href="/dashboard"
@@ -184,12 +180,7 @@ export default function LandingPage() {
                   </Magnet>
                 </ClickSpark>
 
-                <Link
-                  href="/login"
-                  className="clay-button-secondary rounded-full px-5 py-3 text-xs font-semibold text-stone-200"
-                >
-                  Coba Halaman Login
-                </Link>
+                
               </div>
             </div>
 
@@ -198,14 +189,14 @@ export default function LandingPage() {
               <div className="relative flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-orange-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
+                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-violet-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
                   style={{
                     transform: "skewY(-6deg) rotate(-1deg)",
                   }}
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-orange-400/20 blur-3xl"
+                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-violet-400/20 blur-3xl"
                 />
                 <div
                   title="Klik robot untuk melihat ekspresinya!"
@@ -242,7 +233,7 @@ export default function LandingPage() {
           {/* Grid Bento Asimetris 2 Baris (4 + 8, lalu 8 + 4 — persis referensi!) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* KARTU 1 (4 Kolom): Catat Cepat AI (Stacked Log Cards seperti Smart Mobility) */}
-            <div className="clay-card flex min-h-[310px] flex-col justify-between p-5 lg:col-span-4">
+            <div className="flex min-h-[310px] flex-col justify-between p-5 lg:col-span-4">
               <div className="relative space-y-2.5 overflow-hidden pb-6">
                 {liveLogs.map((log, idx) => (
                   <motion.div
@@ -263,14 +254,10 @@ export default function LandingPage() {
                     </p>
                   </motion.div>
                 ))}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#241D18] to-transparent"
-                />
               </div>
 
               <div>
-                <FileText className="h-6 w-6 text-orange-300" />
+                <FileText className="h-6 w-6 text-violet-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Catat Cepat Harian
                 </h3>
@@ -282,7 +269,7 @@ export default function LandingPage() {
             </div>
 
             {/* KARTU 2 (8 Kolom): Persetujuan AI & Alert Feed (seperti Public Safety) */}
-            <div className="clay-card flex min-h-[310px] flex-col justify-between p-5 lg:col-span-8">
+            <div className="flex min-h-[310px] flex-col justify-between p-5 lg:col-span-8">
               <div className="relative mx-auto w-full max-w-lg space-y-2.5 overflow-hidden pb-6">
                 {hitlAlerts.map((al, idx) => {
                   const Icon = al.icon;
@@ -318,14 +305,10 @@ export default function LandingPage() {
                     </motion.div>
                   );
                 })}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#241D18] to-transparent"
-                />
               </div>
 
               <div>
-                <Bell className="h-6 w-6 text-orange-300" />
+                <Bell className="h-6 w-6 text-violet-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Persetujuan AI &amp; Deteksi Risiko
                 </h3>
@@ -337,7 +320,7 @@ export default function LandingPage() {
             </div>
 
             {/* KARTU 3 (8 Kolom): Hub Multi-Kanal dengan Garis Lengkung Bercahaya (seperti Eco Management) */}
-            <div className="clay-card flex min-h-[320px] flex-col justify-between p-5 lg:col-span-8">
+            <div className="flex min-h-[320px] flex-col justify-between p-5 lg:col-span-8">
               <div className="relative flex flex-1 items-center justify-center py-4">
                 <svg
                   viewBox="0 0 560 190"
@@ -348,48 +331,48 @@ export default function LandingPage() {
                   {/* Jalur melengkung dari Kiri -> Hub Tengah -> 4 Kanal Kanan */}
                   <path
                     d="M92 95 H265"
-                    stroke="rgba(255,240,224,0.22)"
+                    stroke={isLight ? "rgba(109,40,217,0.25)" : "rgba(224,212,255,0.22)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 28, 455 28"
-                    stroke="rgba(255,240,224,0.2)"
+                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 72, 455 72"
-                    stroke="rgba(255,240,224,0.2)"
+                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 118, 455 118"
-                    stroke="rgba(255,240,224,0.2)"
+                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
                     strokeWidth="2"
                   />
                   <path
                     d="M265 95 C330 95, 365 162, 455 162"
-                    stroke="rgba(255,240,224,0.2)"
+                    stroke={isLight ? "rgba(109,40,217,0.22)" : "rgba(224,212,255,0.2)"}
                     strokeWidth="2"
                   />
 
-                  {/* Garis Pulsa Cahaya Oranye Mengalir */}
+                  {/* Garis Pulsa Cahaya Violet Mengalir */}
                   <path
                     d="M92 95 H265"
-                    stroke="#FB923C"
+                    stroke={isLight ? "#7C3AED" : "#A78BFA"}
                     strokeWidth="2.5"
                     strokeDasharray="16 80"
                     className={prefersReducedMotion ? "" : "animate-pulse"}
                   />
                   <path
                     d="M265 95 C330 95, 365 28, 455 28"
-                    stroke="#FB923C"
+                    stroke={isLight ? "#7C3AED" : "#A78BFA"}
                     strokeWidth="2.2"
                     strokeDasharray="14 70"
                     className={prefersReducedMotion ? "" : "animate-pulse"}
                   />
                   <path
                     d="M265 95 C330 95, 365 72, 455 72"
-                    stroke="#34D399"
+                    stroke={isLight ? "#10B981" : "#34D399"}
                     strokeWidth="2.2"
                     strokeDasharray="14 70"
                     className={prefersReducedMotion ? "" : "animate-pulse"}
@@ -400,15 +383,15 @@ export default function LandingPage() {
                     cx="78"
                     cy="95"
                     r="24"
-                    fill="rgba(249,115,22,0.16)"
-                    stroke="rgba(251,146,60,0.55)"
-                    strokeWidth="1.6"
+                    fill={isLight ? "rgba(139,92,246,0.16)" : "rgba(139,92,246,0.16)"}
+                    stroke={isLight ? "#7C3AED" : "rgba(167,139,250,0.65)"}
+                    strokeWidth="1.8"
                   />
                   <text
                     x="78"
                     y="99"
                     textAnchor="middle"
-                    fill="#FAF7F2"
+                    fill={isLight ? "#3B0764" : "#F8F7FC"}
                     fontSize="11"
                     fontWeight="700"
                   >
@@ -420,8 +403,8 @@ export default function LandingPage() {
                     cx="265"
                     cy="95"
                     r="30"
-                    fill="rgba(249,115,22,0.28)"
-                    stroke="#FB923C"
+                    fill={isLight ? "#7C3AED" : "rgba(139,92,246,0.28)"}
+                    stroke={isLight ? "#6D28D9" : "#A78BFA"}
                     strokeWidth="2"
                   />
                   <text
@@ -437,10 +420,10 @@ export default function LandingPage() {
 
                   {/* 4 Node Kanan: GoFood, GrabFood, ShopeeFood, WA Tagihan */}
                   {[
-                    { y: 28, label: "GoFood", stroke: "#34D399" },
-                    { y: 72, label: "GrabFood", stroke: "#FB923C" },
-                    { y: 118, label: "Shopee", stroke: "#FBBF24" },
-                    { y: 162, label: "WA DP", stroke: "#60A5FA" },
+                    { y: 28, label: "GoFood", stroke: "#10B981" },
+                    { y: 72, label: "GrabFood", stroke: "#8B5CF6" },
+                    { y: 118, label: "Shopee", stroke: "#F59E0B" },
+                    { y: 162, label: "WA DP", stroke: "#3B82F6" },
                   ].map((node) => (
                     <g key={node.label}>
                       <rect
@@ -449,16 +432,16 @@ export default function LandingPage() {
                         width="88"
                         height="32"
                         rx="16"
-                        fill="rgba(24,19,16,0.75)"
+                        fill={isLight ? "rgba(255,255,255,0.88)" : "rgba(24,19,16,0.75)"}
                         stroke={node.stroke}
-                        strokeOpacity="0.65"
+                        strokeOpacity="0.72"
                         strokeWidth="1.5"
                       />
                       <text
                         x="496"
                         y={node.y + 4}
                         textAnchor="middle"
-                        fill="#FAF7F2"
+                        fill={isLight ? "#141126" : "#F8F7FC"}
                         fontSize="11"
                         fontWeight="600"
                       >
@@ -470,7 +453,7 @@ export default function LandingPage() {
               </div>
 
               <div>
-                <Share2 className="h-6 w-6 text-orange-300" />
+                <Share2 className="h-6 w-6 text-violet-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Integrasi Multi-Kanal Pesan-Antar
                 </h3>
@@ -482,7 +465,7 @@ export default function LandingPage() {
             </div>
 
             {/* KARTU 4 (4 Kolom): Aktivitas & Progress Bar (seperti Digital Governance) */}
-            <div className="clay-card flex min-h-[320px] flex-col justify-between p-5 lg:col-span-4">
+            <div className="flex min-h-[320px] flex-col justify-between p-5 lg:col-span-4">
               <div className="rounded-2xl border border-white/10 bg-black/35 p-4 tabular-nums">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-stone-100">
@@ -497,17 +480,17 @@ export default function LandingPage() {
                   <div>
                     <div className="flex justify-between text-[11px] text-stone-300">
                       <span>Margin Untung Bersih</span>
-                      <span className="font-bold text-white">88%</span>
+                      <span className="font-bold text-stone-50">88%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full w-[88%] rounded-full bg-orange-400" />
+                      <div className="h-full w-[88%] rounded-full bg-violet-500" />
                     </div>
                   </div>
 
                   <div>
                     <div className="flex justify-between text-[11px] text-stone-300">
                       <span>Kesiapan Kas 30 Hari</span>
-                      <span className="font-bold text-white">76%</span>
+                      <span className="font-bold text-stone-50">76%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div className="h-full w-[76%] rounded-full bg-emerald-400" />
@@ -520,14 +503,14 @@ export default function LandingPage() {
                       <span>100%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full w-full rounded-full bg-amber-300" />
+                      <div className="h-full w-full rounded-full bg-fuchsia-300" />
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="mt-4">
-                <BarChart3 className="h-6 w-6 text-orange-300" />
+                <BarChart3 className="h-6 w-6 text-violet-300" />
                 <h3 className="mt-2.5 text-base font-bold text-stone-50">
                   Rekap 3 Bulan &amp; PDF
                 </h3>
@@ -557,7 +540,7 @@ export default function LandingPage() {
           </div>
 
           {/* Kartu Showcase Besar 2 Kolom (Kiri Editorial Kaca + Kanan Pratinjau Command Center) */}
-          <div className="clay-card grid grid-cols-1 gap-8 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:p-10">
+          <div className="grid grid-cols-1 gap-8 p-2 sm:p-4 lg:grid-cols-12 lg:items-center lg:p-6">
             {/* Panel Kiri */}
             <div className="space-y-5 lg:col-span-5">
               {/* 7 Titik Aksen Hangat seperti di Referensi */}
@@ -566,7 +549,7 @@ export default function LandingPage() {
                   <span
                     key={i}
                     className={`h-1.5 w-1.5 rounded-full ${
-                      i < 4 ? "bg-orange-400" : "bg-orange-400/35"
+                      i < 4 ? "bg-violet-500" : "bg-violet-500/35"
                     }`}
                   />
                 ))}
@@ -584,7 +567,7 @@ export default function LandingPage() {
 
               <div className="grid grid-cols-2 gap-4 pt-1">
                 <div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-orange-400/30 bg-orange-500/15 text-orange-300">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/20 text-violet-300">
                     <Clock className="h-4 w-4" />
                   </span>
                   <h4 className="mt-2 text-xs font-bold text-stone-100">
@@ -616,7 +599,7 @@ export default function LandingPage() {
                   href="/dashboard"
                   className="clay-button-secondary inline-flex items-center gap-3 rounded-full py-2 pl-2 pr-5 text-xs font-bold text-stone-100"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500 text-white">
                     <Sparkles className="h-4 w-4" />
                   </span>
                   <span>Buka Dasbor Warung</span>
@@ -626,11 +609,11 @@ export default function LandingPage() {
 
             {/* Panel Kanan: Pratinjau Live Command Center */}
             <div className="lg:col-span-7">
-              <div className="clay-card-sm border border-white/15 bg-black/35 p-5 sm:p-6">
+              <div className="p-2 sm:p-4">
                 {/* Header Mini Dashboard */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/20 text-orange-300">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
                       <Store className="h-4 w-4" />
                     </span>
                     <div>
@@ -655,10 +638,10 @@ export default function LandingPage() {
                       USULAN MENUNGGU HITL
                     </span>
                     <div className="mt-1.5 flex items-center gap-2">
-                      <span className="text-lg font-bold text-white">
+                      <span className="text-lg font-bold text-stone-50">
                         {pendingApprovalsCount} Usulan
                       </span>
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                      <span className="rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300">
                         Perlu Dicek
                       </span>
                     </div>
@@ -669,7 +652,7 @@ export default function LandingPage() {
                       TAGIHAN BELUM LUNAS
                     </span>
                     <div className="mt-1.5 flex items-center gap-2">
-                      <span className="text-lg font-bold text-white">
+                      <span className="text-lg font-bold text-stone-50">
                         {formatRupiah(unpaidTotal)}
                       </span>
                       <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
@@ -685,7 +668,7 @@ export default function LandingPage() {
                     Untung Bersih Bulan Berjalan
                   </span>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                    <span className="text-xl font-bold text-white">
+                    <span className="text-xl font-bold text-stone-50">
                       {formatRupiah(kpis.netProfit)}
                     </span>
                     <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
@@ -701,8 +684,8 @@ export default function LandingPage() {
                   >
                     <defs>
                       <linearGradient id="cmdCurveGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#F97316" stopOpacity="0.34" />
-                        <stop offset="100%" stopColor="#F97316" stopOpacity="0.01" />
+                        <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.01" />
                       </linearGradient>
                     </defs>
                     <path
@@ -711,7 +694,7 @@ export default function LandingPage() {
                     />
                     <path
                       d="M0 54 C55 58, 95 26, 155 34 C215 42, 245 58, 295 36 C345 14, 380 12, 420 26"
-                      stroke="#FB923C"
+                      stroke="#A78BFA"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />
@@ -726,13 +709,13 @@ export default function LandingPage() {
                       <span className="font-semibold text-stone-200">
                         Usulan #HITL-01 (Telur Naik +21,4%)
                       </span>
-                      <span className="rounded-md bg-orange-500/20 px-2 py-0.5 text-[10px] font-semibold text-orange-300">
+                      <span className="rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
                         3 Opsi Solusi
                       </span>
                     </div>
                     <Link
                       href="/persetujuan"
-                      className="text-[11px] font-semibold text-orange-300 hover:underline"
+                      className="text-[11px] font-semibold text-violet-300 hover:underline"
                     >
                       Tinjau →
                     </Link>
@@ -762,7 +745,7 @@ export default function LandingPage() {
           </p>
           <div
             aria-hidden="true"
-            className="my-4 h-12 w-px bg-gradient-to-b from-orange-400/60 to-transparent"
+            className="my-4 h-12 w-px bg-gradient-to-b from-violet-400/60 to-transparent"
           />
 
           <div className="flex flex-wrap items-center justify-center gap-3">

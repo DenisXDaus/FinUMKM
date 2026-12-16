@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -24,6 +24,7 @@ import {
 import { useFinance } from "@/context/FinanceContext";
 import Dock from "@/components/reactbits/Dock";
 import FloatingAiCopilot from "@/components/FloatingAiCopilot";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   ClayBowlLogo,
   ClayOwnerAvatar,
@@ -159,7 +160,7 @@ export default function AppShell({ children }) {
           >
             <div className="flex items-center gap-2">
               {t.variant === "info" ? (
-                <Info className="h-4 w-4 shrink-0 text-orange-400" />
+                <Info className="h-4 w-4 shrink-0 text-violet-300" />
               ) : (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               )}
@@ -191,7 +192,7 @@ export default function AppShell({ children }) {
     <div className="min-h-screen">
       {toastOverlay}
 
-      <div className="mx-auto flex max-w-[1380px] gap-6 px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-7 lg:pb-10 lg:pt-6">
+      <div className="flex w-full gap-6 px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6">
         {/* Sidebar Kiri Desktop — Warm Smoked Glass */}
         <aside className="no-print sticky top-6 hidden h-[calc(100vh-3rem)] w-[238px] shrink-0 lg:block">
           <div className="clay-card flex h-full flex-col justify-between rounded-[1.75rem] p-4">
@@ -225,7 +226,7 @@ export default function AppShell({ children }) {
                       href={item.href}
                       className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition-all active:scale-[0.98] ${
                         isActive
-                          ? "bg-orange-500/20 font-semibold text-white ring-1 ring-orange-400/45 shadow-[0_8px_20px_-6px_rgba(249,115,22,0.45)]"
+                          ? "bg-violet-500/20 font-semibold text-white ring-1 ring-violet-400/45 shadow-[0_8px_20px_-6px_rgba(139,92,246,0.45)]"
                           : "font-medium text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
                       }`}
                     >
@@ -282,18 +283,21 @@ export default function AppShell({ children }) {
               </div>
             </Link>
 
-            <Link
-              href="/persetujuan"
-              aria-label="Notifikasi Persetujuan AI"
-              className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
-            >
-              <Bell className="h-4 w-4 text-stone-200" />
-              {pendingApprovalsCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white tabular-nums">
-                  {pendingApprovalsCount}
-                </span>
-              )}
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle compact />
+              <Link
+                href="/persetujuan"
+                aria-label="Notifikasi Persetujuan AI"
+                className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+              >
+                <Bell className="h-4 w-4 text-stone-200" />
+                {pendingApprovalsCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                    {pendingApprovalsCount}
+                  </span>
+                )}
+              </Link>
+            </div>
           </header>
 
           {/* Top Bar Desktop (Bersih Tanpa Demo Juri) */}
@@ -337,6 +341,8 @@ export default function AppShell({ children }) {
                 )}
               </div>
 
+              <ThemeToggle />
+
               <Link
                 href="/persetujuan"
                 aria-label="Notifikasi Persetujuan AI"
@@ -344,7 +350,7 @@ export default function AppShell({ children }) {
               >
                 <Bell className="h-4 w-4 text-stone-200" />
                 {pendingApprovalsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold text-white tabular-nums">
                     {pendingApprovalsCount}
                   </span>
                 )}

@@ -1,6 +1,8 @@
 import "./globals.css";
 import { FinanceProvider } from "@/context/FinanceContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import AppShell from "@/components/AppShell";
+import GlobalParticles from "@/components/GlobalParticles";
 
 export const metadata = {
   title: "FinUMKM — Pengelola Keuangan UMKM Kuliner | Tech League 2026",
@@ -10,11 +12,16 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
+    <html lang="id" data-theme="dark" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <FinanceProvider>
-          <AppShell>{children}</AppShell>
-        </FinanceProvider>
+        <ThemeProvider>
+          <GlobalParticles />
+          <div className="relative z-10">
+            <FinanceProvider>
+              <AppShell>{children}</AppShell>
+            </FinanceProvider>
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );
