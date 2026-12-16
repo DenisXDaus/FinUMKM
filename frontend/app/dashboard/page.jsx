@@ -606,7 +606,7 @@ export default function DashboardPage() {
                 {profile.ownerName}
               </span>
               <span className="text-xs font-bold tracking-wide text-stone-400">
-                UEMKAEM
+                finUMKM
               </span>
             </div>
 

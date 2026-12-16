@@ -204,7 +204,7 @@ export default function AppShell({ children }) {
                 <ClayBowlLogo className="h-11 w-11 shrink-0 drop-shadow-sm" />
                 <div className="min-w-0">
                   <span className="block text-[17px] font-bold tracking-tight text-stone-50">
-                    UEMKAEM
+                    finUMKM
                   </span>
                   <span className="block text-[11px] font-medium text-stone-400">
                     Keuangan Kuliner
@@ -275,7 +275,7 @@ export default function AppShell({ children }) {
               <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
               <div>
                 <span className="block text-base font-bold leading-tight text-stone-50">
-                  UEMKAEM
+                  finUMKM
                 </span>
                 <span className="block text-[11px] font-medium text-stone-400">
                   {profile.businessName}

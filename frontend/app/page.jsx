@@ -1,14 +1,20 @@
 ﻿"use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
   Bell,
   Clock,
   FileText,
+  Globe,
+  Instagram,
+  Linkedin,
   LogIn,
+  Mail,
+  Menu,
   MessageCircle,
   Receipt,
   Share2,
@@ -17,6 +23,7 @@ import {
   Store,
   TrendingUp,
   UtensilsCrossed,
+  X,
   Zap,
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
@@ -32,22 +39,48 @@ export default function LandingPage() {
   const { isLight } = useTheme();
   const { kpis, pendingApprovalsCount, receivables } = useFinance();
 
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [islandHovered, setIslandHovered] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("beranda");
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 48);
+
+      const kendaliEl = document.getElementById("kendali");
+      const ekosistemEl = document.getElementById("ekosistem");
+      if (kendaliEl && y + 260 >= kendaliEl.offsetTop) {
+        setActiveSection("kendali");
+      } else if (ekosistemEl && y + 260 >= ekosistemEl.offsetTop) {
+        setActiveSection("ekosistem");
+      } else {
+        setActiveSection("beranda");
+      }
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const unpaidTotal = receivables
     .filter((r) => r.status !== "LUNAS")
     .reduce((sum, r) => sum + r.remainingAmount, 0);
 
   const letterColor = isLight ? "text-black" : "text-white";
   const letters = [
-    { char: "U", color: letterColor, offset: "z-10" },
-    { char: "E", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-20" },
-    { char: "M", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-10" },
+    { char: "f", color: letterColor, offset: "z-10" },
+    { char: "i", color: letterColor, offset: "-ml-1 sm:-ml-1.5 z-20" },
+    { char: "n", color: letterColor, offset: "-ml-1 sm:-ml-1.5 z-10" },
     {
-      char: "K",
+      char: "U",
       color: letterColor,
-      offset: "-ml-2 sm:-ml-3 translate-y-4 sm:translate-y-6 z-30",
+      offset: "-ml-1.5 sm:-ml-2 translate-y-4 sm:translate-y-6 z-30",
     },
-    { char: "A", color: letterColor, offset: "-ml-2 sm:-ml-3 z-20" },
-    { char: "E", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-10" },
+    { char: "M", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-20" },
+    { char: "K", color: letterColor, offset: "-ml-1.5 sm:-ml-2 z-10" },
     { char: "M", color: letterColor, offset: "-ml-2 sm:-ml-3 z-20" },
   ];
 
@@ -91,45 +124,215 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden px-3 py-5 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <div className="relative min-h-screen overflow-x-hidden px-3 pt-5 pb-0 sm:px-6 sm:pt-8 lg:px-10 lg:pt-10">
+      {/* ==================== DYNAMIC ISLAND GLASSMORPHISM NAVBAR ==================== */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3.5 sm:px-6 sm:pt-4">
+        <motion.header
+          layout
+          onMouseEnter={() => setIslandHovered(true)}
+          onMouseLeave={() => setIslandHovered(false)}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: isScrolled && islandHovered ? 1.025 : 1,
+                  y: isScrolled ? 2 : 0,
+                }
+          }
+          transition={{
+            layout: { type: "spring", stiffness: 280, damping: 28, mass: 0.9 },
+            scale: { type: "spring", stiffness: 360, damping: 24 },
+            y: { type: "spring", stiffness: 300, damping: 26 },
+          }}
+          className={`pointer-events-auto flex items-center justify-between rounded-full backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow,padding,gap] duration-500 ${
+            isScrolled
+              ? isLight
+                ? "w-auto gap-4 border border-white/95 bg-white/65 px-3.5 py-2 shadow-[0_18px_42px_-10px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1px_0_rgba(255,255,255,0.6)] sm:gap-6 sm:px-5"
+                : "w-auto gap-4 border border-white/35 bg-white/[0.16] px-3.5 py-2 shadow-[0_22px_50px_-10px_rgba(0,0,0,0.65),inset_0_1.5px_1px_rgba(255,255,255,0.52),inset_0_-1px_0_rgba(255,255,255,0.16)] sm:gap-6 sm:px-5"
+              : isLight
+              ? "w-full max-w-6xl gap-4 border border-white/90 bg-white/50 px-5 py-3 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.05),inset_0_1.5px_1px_rgba(255,255,255,0.96),inset_0_-1px_0_rgba(255,255,255,0.5)] sm:px-7"
+              : "w-full max-w-6xl gap-4 border border-white/30 bg-white/[0.12] px-5 py-3 shadow-[0_16px_38px_-12px_rgba(0,0,0,0.55),inset_0_1.5px_1px_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(255,255,255,0.14)] sm:px-7"
+          }`}
+        >
+          {/* Brand + Dynamic Island Live Indicator */}
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.22em] text-stone-100 sm:text-base"
+          >
+            <span
+              className={`inline-block rounded-full transition-all duration-300 ${
+                isScrolled
+                  ? isLight
+                    ? "h-2 w-2 bg-black/80"
+                    : "h-2 w-2 bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)]"
+                  : "h-0 w-0 opacity-0"
+              }`}
+            />
+            <span>finUMKM</span>
+          </Link>
+
+          {/* Menu Navigasi Tengah */}
+          <nav
+            aria-label="Navigasi Landing Page"
+            className={`hidden items-center font-semibold tracking-wider text-stone-200 transition-all duration-300 md:flex ${
+              isScrolled ? "gap-1 text-[11px]" : "gap-5 text-xs"
+            }`}
+          >
+            {[
+              { id: "beranda", href: "#beranda", label: "BERANDA", isRoute: false },
+              { id: "ekosistem", href: "#ekosistem", label: "FITUR", isRoute: false },
+              { id: "kendali", href: "#kendali", label: "TENTANG", isRoute: false },
+              { id: "dashboard", href: "/dashboard", label: "DASBOR", isRoute: true },
+            ].map((item) => {
+              const isActive = !item.isRoute && activeSection === item.id;
+              const cls = `rounded-full px-3 py-1 transition-all duration-300 ${
+                isActive
+                  ? isLight
+                    ? "bg-black/10 text-black"
+                    : "bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
+                  : isLight
+                  ? "hover:bg-black/5 hover:text-black"
+                  : "hover:bg-white/15 hover:text-white"
+              }`;
+              return item.isRoute ? (
+                <Link key={item.id} href={item.href} className={cls}>
+                  {item.label}
+                </Link>
+              ) : (
+                <a key={item.id} href={item.href} className={cls}>
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Aksi Kanan: Toggle Tema + Tombol Masuk + Hamburger Mobile */}
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle compact={isScrolled} />
+            <Link
+              href="/login"
+              className={`hidden items-center justify-center gap-1.5 rounded-full border font-semibold backdrop-blur-md transition-all duration-300 sm:inline-flex ${
+                isLight
+                  ? "border-black/15 bg-black/85 px-3.5 py-1.5 text-xs text-white hover:bg-black"
+                  : "border-white/40 bg-white/20 px-3.5 py-1.5 text-xs text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:bg-white/30"
+              }`}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Masuk</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label={mobileNavOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileNavOpen}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 md:hidden ${
+                isLight
+                  ? "border-black/15 bg-white/80 text-black hover:bg-white"
+                  : "border-white/35 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:bg-white/30"
+              }`}
+            >
+              {mobileNavOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </motion.header>
+      </div>
+
+      {/* Dropdown Hamburger Mobile (Ekspansi Dynamic Island Glassmorphism) */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] md:hidden"
+            />
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -14, scale: 0.94 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -10, scale: 0.95 }
+              }
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              className={`fixed inset-x-3 top-20 z-50 mx-auto max-w-md rounded-3xl p-4 backdrop-blur-2xl backdrop-saturate-150 md:hidden ${
+                isLight
+                  ? "border border-white/95 bg-white/80 shadow-[0_22px_48px_-12px_rgba(15,23,42,0.22),inset_0_1.5px_1px_rgba(255,255,255,1)]"
+                  : "border border-white/35 bg-white/[0.16] shadow-[0_24px_54px_-12px_rgba(0,0,0,0.72),inset_0_1.5px_1px_rgba(255,255,255,0.5)]"
+              }`}
+            >
+              <nav aria-label="Menu Mobile Landing Page" className="flex flex-col gap-1.5">
+                {[
+                  { id: "beranda", href: "#beranda", label: "Beranda", isRoute: false },
+                  { id: "ekosistem", href: "#ekosistem", label: "Fitur", isRoute: false },
+                  { id: "kendali", href: "#kendali", label: "Tentang", isRoute: false },
+                  { id: "dashboard", href: "/dashboard", label: "Dasbor", isRoute: true },
+                ].map((item) => {
+                  const isActive = !item.isRoute && activeSection === item.id;
+                  const cls = `flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                    isActive
+                      ? isLight
+                        ? "bg-black/10 text-black"
+                        : "bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+                      : isLight
+                      ? "text-stone-800 hover:bg-black/5"
+                      : "text-white/90 hover:bg-white/15"
+                  }`;
+                  return item.isRoute ? (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={cls}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight className="h-3.5 w-3.5 opacity-70" />
+                    </Link>
+                  ) : (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={cls}
+                    >
+                      <span>{item.label}</span>
+                    </a>
+                  );
+                })}
+
+                <div className={`my-1.5 h-px ${isLight ? "bg-black/10" : "bg-white/20"}`} />
+
+                <Link
+                  href="/login"
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition ${
+                    isLight
+                      ? "bg-black text-white hover:bg-black/90"
+                      : "border border-white/40 bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:bg-white/35"
+                  }`}
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>Masuk ke Aplikasi</span>
+                </Link>
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       <div className="relative mx-auto max-w-6xl space-y-20 sm:space-y-24">
         {/* ==================== 1. HERO STAGE (GLASSMORPHISM + ROBOT 3D SETENGAH BADAN) ==================== */}
-        <section className="px-2 py-6 sm:px-4 sm:py-8 lg:px-6 lg:py-10">
-          {/* Header Navigasi Minimalis */}
-          <header className="flex items-center justify-between gap-4">
-            <Link
-              href="/"
-              className="text-sm font-bold tracking-[0.28em] text-stone-100 sm:text-base"
-            >
-              UEMKAEM
-            </Link>
-
-            <nav className="hidden items-center gap-7 text-xs font-semibold tracking-wider text-stone-300 md:flex">
-              <a href="#beranda" className="text-stone-50 transition hover:text-violet-300">
-                BERANDA
-              </a>
-              <a href="#ekosistem" className="transition hover:text-violet-300">
-                FITUR
-              </a>
-              <a href="#kendali" className="transition hover:text-violet-300">
-                TENTANG
-              </a>
-              <Link href="/dashboard" className="transition hover:text-violet-300">
-                DASBOR
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <Link
-                href="/login"
-                className="clay-button-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-100"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Masuk</span>
-              </Link>
-            </div>
-          </header>
+        <section className="px-2 pb-6 pt-16 sm:px-4 sm:pb-8 sm:pt-20 lg:px-6 lg:pb-10 lg:pt-20">
 
           {/* Hero Split 2 Kolom */}
           <div
@@ -143,7 +346,7 @@ export default function LandingPage() {
               </p>
 
               <h1
-                aria-label="UEMKAEM"
+                aria-label="finUMKM"
                 className="mt-2 flex flex-wrap items-baseline select-none leading-none"
               >
                 {letters.map((item, idx) => (
@@ -398,7 +601,7 @@ export default function LandingPage() {
                     Kasir
                   </text>
 
-                  {/* Node Hub Tengah: UEMKAEM AI */}
+                  {/* Node Hub Tengah: finUMKM AI */}
                   <circle
                     cx="265"
                     cy="95"
@@ -415,7 +618,7 @@ export default function LandingPage() {
                     fontSize="11"
                     fontWeight="700"
                   >
-                    UEMKAEM
+                    finUMKM
                   </text>
 
                   {/* 4 Node Kanan: GoFood, GrabFood, ShopeeFood, WA Tagihan */}
@@ -561,7 +764,7 @@ export default function LandingPage() {
 
               <p className="text-xs leading-relaxed text-stone-300 sm:text-sm">
                 Bangun kebiasaan pencatatan yang ringan setiap tutup warung.
-                UEMKAEM merangkum riwayat transaksi, menandai bahan yang naik
+                finUMKM merangkum riwayat transaksi, menandai bahan yang naik
                 harga, dan mengingatkan tagihan pelanggan sebelum sewa jatuh tempo.
               </p>
 
@@ -618,7 +821,7 @@ export default function LandingPage() {
                     </span>
                     <div>
                       <p className="text-xs font-bold text-stone-100">
-                        Pusat Kendali UEMKAEM
+                        Pusat Kendali finUMKM
                       </p>
                       <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -738,34 +941,167 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ==================== 4. PENUTUP MINIMALIS (GAYA "YOU'RE FINISHED") ==================== */}
-        <footer className="flex flex-col items-center pb-10 pt-4 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-stone-400">
-            SIAP MENGELOLA WARUNG ANDA
-          </p>
-          <div
-            aria-hidden="true"
-            className="my-4 h-12 w-px bg-gradient-to-b from-violet-400/60 to-transparent"
-          />
+        {/* ==================== 4. FOOTER MINIMALIS DENGAN GIANT WORDMARK ==================== */}
+        <footer className="pt-12 sm:pt-16">
+          {/* Baris Atas: 4 Kolom */}
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+            {/* Kolom 1: Brand + Garis Vertikal + Deskripsi */}
+            <div className="flex items-start gap-3.5 md:col-span-5">
+              <div className="flex flex-col items-center pt-0.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500 text-white shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-16 w-px bg-gradient-to-b from-violet-400/80 to-transparent"
+                />
+              </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/dashboard"
-              className="clay-button-primary rounded-full px-6 py-2.5 text-xs font-bold"
-            >
-              Masuk ke Dasbor
-            </Link>
-            <Link
-              href="/catat"
-              className="clay-button-secondary rounded-full px-5 py-2.5 text-xs"
-            >
-              Coba Catat Cepat
-            </Link>
+              <div className="max-w-xs space-y-2">
+                <p className="text-base font-bold tracking-tight text-stone-50">
+                  finUMKM
+                </p>
+                <p className="text-xs leading-relaxed text-stone-400">
+                  Asisten keuangan harian untuk UMKM kuliner. Pantau omzet,
+                  potongan aplikasi pesan-antar, dan arus kas 30 hari dengan
+                  lebih tenang.
+                </p>
+              </div>
+            </div>
+
+            {/* Kolom 2: JELAJAHI */}
+            <div className="space-y-3 md:col-span-2">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-100">
+                Jelajahi
+              </h3>
+              <ul className="space-y-2 text-xs text-stone-400">
+                <li>
+                  <a href="#beranda" className="transition hover:text-violet-300">
+                    Beranda
+                  </a>
+                </li>
+                <li>
+                  <a href="#ekosistem" className="transition hover:text-violet-300">
+                    Fitur
+                  </a>
+                </li>
+                <li>
+                  <Link href="/dashboard" className="transition hover:text-violet-300">
+                    Dasbor
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Kolom 3: LAYANAN */}
+            <div className="space-y-3 md:col-span-2">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-100">
+                Layanan
+              </h3>
+              <ul className="space-y-2 text-xs text-stone-400">
+                <li>
+                  <Link href="/catat" className="transition hover:text-violet-300">
+                    Catat Cepat
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/persetujuan" className="transition hover:text-violet-300">
+                    Persetujuan AI
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/prediksi" className="transition hover:text-violet-300">
+                    Prediksi Kas
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Kolom 4: HUBUNGI KAMI */}
+            <div className="space-y-3 md:col-span-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-100">
+                Hubungi Kami
+              </h3>
+              <ul className="space-y-2 text-xs text-stone-400">
+                <li>
+                  <a
+                    href="mailto:halo@finumkm.id"
+                    className="transition hover:text-violet-300"
+                  >
+                    Email
+                  </a>
+                </li>
+                <li>
+                  <Link href="/tagihan" className="transition hover:text-violet-300">
+                    WhatsApp
+                  </Link>
+                </li>
+                <li className="text-stone-400">Indonesia • Tech League 2026</li>
+              </ul>
+            </div>
           </div>
 
-          <p className="mt-6 text-[11px] text-stone-500">
-            UEMKAEM v0.3 • Pengelola Keuangan UMKM Kuliner • Tech League 2026
-          </p>
+          {/* Baris Tengah: Copyright — Garis Horizontal — Ikon Sosial */}
+          <div className="mt-12 flex flex-wrap items-center gap-4">
+            <p className="shrink-0 text-xs text-stone-400">© 2026 finUMKM</p>
+
+            <div
+              aria-hidden="true"
+              className={`h-px flex-1 ${
+                isLight ? "bg-violet-950/15" : "bg-white/15"
+              }`}
+            />
+
+            <div className="flex items-center gap-3 text-stone-300">
+              <a
+                href="#beranda"
+                aria-label="Website finUMKM"
+                className="transition hover:text-violet-300"
+              >
+                <Globe className="h-4 w-4" />
+              </a>
+              <a
+                href="mailto:halo@finumkm.id"
+                aria-label="Email finUMKM"
+                className="transition hover:text-violet-300"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+              <Link
+                href="/tagihan"
+                aria-label="WhatsApp finUMKM"
+                className="transition hover:text-violet-300"
+              >
+                <MessageCircle className="h-4 w-4" />
+              </Link>
+              <a
+                href="#ekosistem"
+                aria-label="LinkedIn finUMKM"
+                className="transition hover:text-violet-300"
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
+              <a
+                href="#kendali"
+                aria-label="Instagram finUMKM"
+                className="transition hover:text-violet-300"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Baris Bawah: Giant Wordmark Terpotong Halus di Tepi Bawah */}
+          <div className="mt-10 overflow-hidden select-none">
+            <p
+              aria-hidden="true"
+              className={`-mb-[0.14em] text-center text-[17.5vw] font-extrabold leading-[0.82] tracking-[-0.04em] lg:text-[185px] ${
+                isLight ? "text-black" : "text-white"
+              }`}
+            >
+              finUMKM
+            </p>
+          </div>
         </footer>
       </div>
     </div>
