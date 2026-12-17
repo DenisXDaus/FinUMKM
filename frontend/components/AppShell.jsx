@@ -24,6 +24,7 @@ import {
 import { useFinance } from "@/context/FinanceContext";
 import Dock from "@/components/reactbits/Dock";
 import FloatingAiCopilot from "@/components/FloatingAiCopilot";
+import MagicBentoEffects from "@/components/MagicBentoEffects";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   ClayBowlLogo,
@@ -189,87 +190,14 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" data-magic-bento-scope>
+      <MagicBentoEffects />
       {toastOverlay}
 
-      <div className="flex w-full gap-6 px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6">
-        {/* Sidebar Kiri Desktop — Warm Smoked Glass */}
-        <aside className="no-print sticky top-6 hidden h-[calc(100vh-3rem)] w-[238px] shrink-0 lg:block">
-          <div className="clay-card flex h-full flex-col justify-between rounded-[1.75rem] p-4">
-            <div>
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 rounded-2xl px-1.5 py-1 transition hover:opacity-95"
-              >
-                <ClayBowlLogo className="h-11 w-11 shrink-0 drop-shadow-sm" />
-                <div className="min-w-0">
-                  <span className="block text-[17px] font-bold tracking-tight text-stone-50">
-                    finUMKM
-                  </span>
-                  <span className="block text-[11px] font-medium text-stone-400">
-                    Keuangan Kuliner
-                  </span>
-                </div>
-              </Link>
-
-              <nav aria-label="Navigasi Utama" className="mt-6 space-y-1.5">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    item.href === "/dashboard"
-                      ? pathname === "/dashboard"
-                      : pathname.startsWith(item.href);
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[13px] transition-all active:scale-[0.98] ${
-                        isActive
-                          ? "bg-blue-500/20 font-semibold text-white ring-1 ring-blue-400/45 shadow-[0_8px_20px_-6px_rgba(59, 130, 246,0.45)]"
-                          : "font-medium text-stone-400 hover:bg-white/[0.06] hover:text-stone-100"
-                      }`}
-                    >
-                      <Icon className="h-[17px] w-[17px] shrink-0 stroke-[2]" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-
-            {/* Footer Sidebar: Profil Usaha & Login */}
-            <div className="border-t border-white/10 pt-3">
-              <div className="flex items-center justify-between gap-2 rounded-2xl p-1.5 hover:bg-white/[0.06]">
-                <Link
-                  href="/profil"
-                  className="flex min-w-0 flex-1 items-center gap-2.5"
-                >
-                  <ClayOwnerAvatar className="h-10 w-10 shrink-0" />
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold leading-snug text-stone-100">
-                      {profile.businessName}
-                    </p>
-                    <p className="truncate text-[11px] font-medium text-stone-400">
-                      Profil & Komisi
-                    </p>
-                  </div>
-                </Link>
-                <Link
-                  href="/login"
-                  title="Ke Halaman Login"
-                  className="rounded-xl p-1.5 text-stone-400 hover:bg-white/10 hover:text-rose-400"
-                >
-                  <LogOut className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Area Utama */}
+      <div className="flex w-full flex-col px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-8 lg:pb-28 lg:pt-6">
+        {/* Area Utama (Full Width — Navigasi Dipindah ke Floating Bottom Dock) */}
         <div className="min-w-0 flex-1">
-          {/* Top Bar Mobile (Tanpa Demo Juri) */}
+          {/* Top Bar Mobile */}
           <header className="no-print mb-4 flex items-center justify-between gap-2 lg:hidden">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
@@ -300,9 +228,22 @@ export default function AppShell({ children }) {
             </div>
           </header>
 
-          {/* Top Bar Desktop (Bersih Tanpa Demo Juri) */}
+          {/* Top Bar Desktop */}
           <header className="no-print mb-6 hidden items-center justify-between gap-4 lg:flex">
-          
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-3 rounded-2xl transition hover:opacity-95"
+            >
+              <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
+              <div className="min-w-0">
+                <span className="block text-[17px] font-bold tracking-tight text-stone-50">
+                  finUMKM
+                </span>
+                <span className="block text-[11px] font-medium text-stone-400">
+                  {profile.businessName}
+                </span>
+              </div>
+            </Link>
 
             <div className="flex items-center gap-3">
               <div className="relative w-64">
@@ -354,6 +295,26 @@ export default function AppShell({ children }) {
                     {pendingApprovalsCount}
                   </span>
                 )}
+              </Link>
+
+              <Link
+                href="/profil"
+                title="Profil Usaha & Komisi"
+                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1 pr-3 transition hover:border-blue-400/50"
+              >
+                <ClayOwnerAvatar className="h-7 w-7 shrink-0" />
+                <span className="max-w-[120px] truncate text-xs font-semibold text-stone-100">
+                  Profil
+                </span>
+              </Link>
+
+              <Link
+                href="/login"
+                title="Ke Halaman Login"
+                aria-label="Ke Halaman Login"
+                className="clay-button-secondary h-9 w-9 rounded-full p-0 text-stone-300 hover:text-rose-400"
+              >
+                <LogOut className="h-4 w-4" />
               </Link>
             </div>
           </header>
@@ -426,6 +387,7 @@ export default function AppShell({ children }) {
 
       <Dock
         items={mobileDockItems}
+        desktopItems={navItems}
         activePath={pathname}
         onOpenMore={() => setMobileMenuOpen((v) => !v)}
       />

@@ -7,6 +7,7 @@ import { useFinance } from "@/context/FinanceContext";
 import Magnet from "@/components/reactbits/Magnet";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import ThemeToggle from "@/components/ThemeToggle";
+import MagicBentoEffects from "@/components/MagicBentoEffects";
 import { ClayBowlLogo } from "@/components/ClayIllustrations";
 
 export default function LoginPage() {
@@ -29,7 +30,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8">
+    <div
+      className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8"
+      data-magic-bento-scope
+    >
+      <MagicBentoEffects />
       <div className="fixed right-4 top-4 z-20">
         <ThemeToggle />
       </div>

@@ -382,28 +382,23 @@ export default function LandingPage() {
                     </Link>
                   </Magnet>
                 </ClickSpark>
-
-                
               </div>
             </div>
 
-            {/* Kanan: Podium Miring Kaca + Robot Barista 3D Setengah Badan */}
+            {/* Kanan: Bingkai Lingkaran Potret 3D Rooster AI Assistant */}
             <div className="relative flex flex-col items-center justify-center pt-2 lg:col-span-5">
               <div className="relative flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 h-28 w-60 rounded-[1.75rem] border border-white/20 bg-gradient-to-br from-stone-200/20 via-stone-300/12 to-blue-300/10 backdrop-blur-md shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:h-32 sm:w-72"
-                  style={{
-                    transform: "skewY(-6deg) rotate(-1deg)",
-                  }}
+                  className="pointer-events-none absolute h-64 w-64 rounded-full bg-blue-400/20 blur-3xl sm:h-72 sm:w-72"
                 />
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute h-48 w-48 rounded-full bg-blue-400/20 blur-3xl"
-                />
-                <div
-                  title="Klik robot untuk melihat ekspresinya!"
-                  className="relative z-10"
+                  title="Klik maskot 3D untuk menyapa!"
+                  className={`relative z-10 overflow-hidden rounded-full backdrop-blur-xl transition-all duration-300 ${
+                    isLight
+                      ? "border-2 border-white/95 bg-white/60 shadow-[0_24px_54px_-12px_rgba(15,23,42,0.18),inset_0_2px_2px_rgba(255,255,255,0.95)]"
+                      : "border border-white/30 bg-white/[0.08] shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75),inset_0_1.5px_1px_rgba(255,255,255,0.4)]"
+                  }`}
                 >
                   <InteractiveClayRobot
                     size="xl"
@@ -414,7 +409,7 @@ export default function LandingPage() {
               </div>
 
               <p className="mt-4 text-center text-[11px] font-medium text-stone-400">
-                Gerakkan kursor atau klik robot untuk menyapa
+                Gerakkan kursor atau klik asisten 3D untuk menyapa
               </p>
             </div>
           </div>

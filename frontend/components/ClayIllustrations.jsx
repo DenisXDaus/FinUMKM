@@ -11,44 +11,71 @@
 export function ClayRobotMascot({ className = "h-16 w-16" }) {
   return (
     <svg
-      viewBox="0 0 120 100"
+      viewBox="0 0 120 110"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="baristaHelmetMini" cx="36%" cy="22%" r="76%">
-          <stop offset="0%" stopColor="#566A8B" />
-          <stop offset="50%" stopColor="#2F3D54" />
-          <stop offset="100%" stopColor="#141C2B" />
+        <radialGradient id="roosterHead" cx="38%" cy="28%" r="74%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="62%" stopColor="#F1F5F9" />
+          <stop offset="100%" stopColor="#CBD5E1" />
         </radialGradient>
-        <linearGradient id="baristaOrangeMini" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="roosterComb" x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#FB7185" />
+          <stop offset="55%" stopColor="#EF4444" />
+          <stop offset="100%" stopColor="#B91C1C" />
+        </linearGradient>
+        <linearGradient id="roosterBeak" x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="60%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+        <linearGradient id="roosterHeadset" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#60A5FA" />
           <stop offset="100%" stopColor="#2563EB" />
         </linearGradient>
-        <linearGradient id="baristaVisorMini" x1="15%" y1="5%" x2="85%" y2="95%">
-          <stop offset="0%" stopColor="#262C36" />
-          <stop offset="100%" stopColor="#090B0F" />
-        </linearGradient>
       </defs>
 
-      {/* Earcups Samping Ber-Ring Oranye */}
-      <rect x="6" y="38" width="13" height="28" rx="6.5" fill="url(#baristaHelmetMini)" />
-      <ellipse cx="8.5" cy="52" rx="3" ry="10" fill="url(#baristaOrangeMini)" />
-      <rect x="101" y="38" width="13" height="28" rx="6.5" fill="url(#baristaHelmetMini)" />
-      <ellipse cx="111.5" cy="52" rx="3" ry="10" fill="url(#baristaOrangeMini)" />
+      {/* Jengger Merah 3D di Atas Kepala */}
+      <path
+        d="M44 26C41 15 48 9 55 14C59 7 69 7 72 15C79 12 86 18 82 28C79 33 72 35 62 35C52 35 46 32 44 26Z"
+        fill="url(#roosterComb)"
+      />
+      <ellipse cx="56" cy="17" rx="4.5" ry="2" transform="rotate(-18 56 17)" fill="#FFFFFF" opacity="0.32" />
 
-      {/* Kepala Helm Slate-Navy */}
-      <rect x="15" y="13" width="90" height="74" rx="34" fill="url(#baristaHelmetMini)" />
-      <ellipse cx="40" cy="24" rx="16" ry="4.5" transform="rotate(-10 40 24)" fill="#FFFFFF" opacity="0.24" />
+      {/* Headset AI Biru di Samping Kiri & Kanan */}
+      <rect x="10" y="45" width="12" height="26" rx="6" fill="#1E293B" />
+      <ellipse cx="12.5" cy="58" rx="3" ry="9" fill="url(#roosterHeadset)" />
+      <rect x="98" y="45" width="12" height="26" rx="6" fill="#1E293B" />
+      <ellipse cx="107.5" cy="58" rx="3" ry="9" fill="url(#roosterHeadset)" />
 
-      {/* Visor Gelap */}
-      <rect x="23" y="29" width="74" height="46" rx="20" fill="url(#baristaVisorMini)" stroke="#4D6182" strokeWidth="1.6" />
+      {/* Kepala Ayam Putih 3D */}
+      <ellipse cx="60" cy="60" rx="40" ry="36" fill="url(#roosterHead)" />
+      <ellipse cx="44" cy="36" rx="14" ry="5" transform="rotate(-14 44 36)" fill="#FFFFFF" opacity="0.7" />
 
-      {/* Mata Lengkung Biru Cerah */}
-      <path d="M36 55C37.5 46 50.5 46 52 55" stroke="#BAE6FD" strokeWidth="4.2" strokeLinecap="round" />
-      <path d="M68 55C69.5 46 82.5 46 84 55" stroke="#BAE6FD" strokeWidth="4.2" strokeLinecap="round" />
+      {/* Pipi Kemerahan Lembut */}
+      <ellipse cx="34" cy="67" rx="6.5" ry="3.5" fill="#FDA4AF" opacity="0.5" />
+      <ellipse cx="86" cy="67" rx="6.5" ry="3.5" fill="#FDA4AF" opacity="0.5" />
+
+      {/* Mata Ekspresif + Kilau */}
+      <circle cx="43" cy="55" r="5.5" fill="#0F172A" />
+      <circle cx="41.2" cy="53" r="1.9" fill="#FFFFFF" />
+      <circle cx="77" cy="55" r="5.5" fill="#0F172A" />
+      <circle cx="75.2" cy="53" r="1.9" fill="#FFFFFF" />
+
+      {/* Pial (Wattle) Merah di Bawah Paruh */}
+      <ellipse cx="55.5" cy="83" rx="5" ry="7" fill="url(#roosterComb)" />
+      <ellipse cx="64.5" cy="83" rx="5" ry="7" fill="url(#roosterComb)" />
+
+      {/* Paruh Emas 3D */}
+      <path
+        d="M50 66C50 61 54.5 59 60 59C65.5 59 70 61 70 66C70 71.5 64 78 60 78C56 78 50 71.5 50 66Z"
+        fill="url(#roosterBeak)"
+      />
+      <path d="M54 64C57 62.5 63 62.5 66 64" stroke="#FEF9C3" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
     </svg>
   );
 }

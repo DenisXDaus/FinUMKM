@@ -6,7 +6,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2, Pencil, Send, X } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import ClickSpark from "@/components/reactbits/ClickSpark";
-import { ClayRobotMascot } from "@/components/ClayIllustrations";
 import InteractiveClayRobot from "@/components/InteractiveClayRobot";
 
 const PAGE_CONTEXT_MAP = {
@@ -132,7 +131,7 @@ export default function FloatingAiCopilot() {
             onClick={() => setCopilotOpen(true)}
             className="clay-card group relative flex items-center gap-2 overflow-visible rounded-full px-2.5 py-1.5 transition-transform duration-150 hover:scale-[1.03] active:scale-95 focus:outline-none lg:pl-2.5 lg:pr-4"
           >
-            <ClayRobotMascot className="h-10 w-10 shrink-0" />
+            <InteractiveClayRobot size="sm" headOnly still className="h-10 w-10 shrink-0" />
             <div className="hidden text-left lg:block">
               <span className="block text-xs font-bold text-slate-100">
                 AI Copilot
@@ -203,7 +202,7 @@ export default function FloatingAiCopilot() {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                   <div className="flex items-center gap-2.5">
-                    <ClayRobotMascot className="h-8 w-8 shrink-0" />
+                    <InteractiveClayRobot size="sm" headOnly still className="h-9 w-9 shrink-0" />
                     <div>
                       <h2 className="text-xs font-bold text-slate-100 sm:text-sm">
                         AI Copilot FinUMKM

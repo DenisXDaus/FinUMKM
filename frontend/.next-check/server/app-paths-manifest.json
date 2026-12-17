@@ -1,14 +1,14 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/landing/page": "app/landing/page.js",
-  "/menu-aplikasi/page": "app/menu-aplikasi/page.js",
   "/catat/page": "app/catat/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
   "/login/page": "app/login/page.js",
-  "/persetujuan/page": "app/persetujuan/page.js",
+  "/menu-aplikasi/page": "app/menu-aplikasi/page.js",
   "/page": "app/page.js",
-  "/profil/page": "app/profil/page.js",
+  "/landing/page": "app/landing/page.js",
+  "/persetujuan/page": "app/persetujuan/page.js",
   "/prediksi/page": "app/prediksi/page.js",
-  "/tagihan/page": "app/tagihan/page.js",
-  "/rekap/page": "app/rekap/page.js"
+  "/profil/page": "app/profil/page.js",
+  "/rekap/page": "app/rekap/page.js",
+  "/tagihan/page": "app/tagihan/page.js"
 }

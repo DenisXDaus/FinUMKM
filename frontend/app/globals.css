@@ -3,18 +3,38 @@
 @tailwind utilities;
 
 :root {
-  --glass-bg: #070B14;
-  --glass-surface: rgba(30, 41, 59, 0.42);
-  --glass-border: rgba(219, 234, 254, 0.16);
-  --glass-ink: #F8FAFC;
-  --glass-muted: #94A3B8;
-  --glass-accent: #3B82F6;
+  --glass-bg: #0A0A0C;
+  --glass-surface: #141418;
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-ink: #f4f4f5;
+  --glass-muted: rgba(244, 244, 245, 0.6);
+  --glass-accent: #f4f4f5;
+
+  /* React Bits <MagicBento /> Dark Theme Tokens */
+  --mb-surface: linear-gradient(180deg, #1a1820 0%, #121116 100%);
+  --mb-edge: rgba(255, 255, 255, 0.07);
+  --mb-highlight: rgba(255, 255, 255, 0.06);
+  --mb-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6);
+  --mb-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --mb-tile-edge: rgba(255, 255, 255, 0.07);
+  --mb-tile-highlight: rgba(255, 255, 255, 0.12);
+  --mb-tile-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.7);
+  --mb-well: rgba(255, 255, 255, 0.03);
+  --mb-well-edge: rgba(255, 255, 255, 0.06);
+  --mb-ink: #f4f4f5;
+  --mb-muted: rgba(244, 244, 245, 0.6);
+  --mb-faint: rgba(244, 244, 245, 0.3);
+  --mb-line: rgba(244, 244, 245, 0.1);
+  --mb-glow-rgb: 244, 244, 245;
+  --mb-glow-alpha: 0.85;
+  --mb-spot-alpha: 0.07;
+  --mb-spot-size: 300px;
 }
 
 @layer base {
   html {
-    background-color: #070B14;
-    color: #F8FAFC;
+    background-color: #0A0A0C;
+    color: #FAFAFA;
     color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
@@ -22,54 +42,88 @@
 
   body {
     min-height: 100vh;
-    color: #F8FAFC;
+    color: #FAFAFA;
     overflow-x: hidden;
-    background-color: #070B14;
+    background-color: #0A0A0C;
   }
 }
 
 @layer components {
-  /* Kartu Utama White Frosted Glassmorphism (ringan GPU) */
+  /* Kartu Utama gaya React Bits <MagicBento /> (surface, border glow, spotlight & click wave) */
   .clay-card,
   .glass-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.07) 100%
-    );
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    isolation: isolate;
+    background: var(--mb-surface);
+    border-radius: 20px;
+    border: 1px solid var(--mb-edge);
     box-shadow:
-      0 18px 38px -12px rgba(0, 0, 0, 0.55),
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      var(--mb-shadow),
+      inset 0 1px 0 var(--mb-highlight);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
 
-  .clay-card:hover,
-  .glass-card:hover {
-    border-color: rgba(255, 255, 255, 0.38);
+  /* MagicBento Inner Cursor Spotlight */
+  .clay-card::before,
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+      var(--mb-spot-size) circle at var(--mb-x, -999px) var(--mb-y, -999px),
+      rgba(var(--mb-glow-rgb), calc(var(--mb-spot-alpha) * var(--mb-hot, 0))),
+      transparent 72%
+    );
   }
 
-  /* Kartu Kecil White Frosted Glass (tanpa nested blur agar scroll 60fps) */
+  /* MagicBento Masked Border Glow (across neighboring cards) + Click Wave Ring */
+  .clay-card::after,
+  .glass-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 20;
+    background:
+      radial-gradient(
+        calc(var(--mb-spot-size) * 0.95) circle at var(--mb-x, -999px) var(--mb-y, -999px),
+        rgba(var(--mb-glow-rgb), calc(var(--mb-glow-alpha) * var(--mb-near, 0))),
+        transparent 68%
+      ),
+      radial-gradient(
+        circle at var(--mb-wx, -999px) var(--mb-wy, -999px),
+        transparent calc(var(--mb-wr, 0px) - 70px),
+        rgba(var(--mb-glow-rgb), calc(var(--mb-glow-alpha) * 0.65 * var(--mb-wa, 0))) var(--mb-wr, 0px),
+        transparent calc(var(--mb-wr, 0px) + 70px)
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* Kartu Kecil Nested Well gaya MagicBento (--mb-well) */
   .clay-card-sm {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.06) 100%
-    );
-    border-radius: 1.15rem;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow:
-      0 10px 22px -8px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.30);
-    transition: border-color 0.16s ease, transform 0.16s ease;
+    background: var(--mb-well);
+    border-radius: 14px;
+    border: 1px solid var(--mb-well-edge);
+    box-shadow: inset 0 1px 0 var(--mb-highlight);
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .clay-card-sm:hover {
+    border-color: var(--mb-line);
   }
 
   /* Kartu Saldo Violet Menyala */
@@ -98,158 +152,140 @@
     background-size: 160px 160px;
   }
 
-  /* Banner Peringatan Kaca Biru */
+  /* Banner Peringatan Monokrom Gelap */
   .clay-alert-warm {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(
-      135deg,
-      rgba(59, 130, 246, 0.24) 0%,
-      rgba(30, 58, 138, 0.36) 100%
-    );
-    border-radius: 1.25rem;
-    border: 1px solid rgba(96, 165, 250, 0.36);
-    box-shadow: inset 0 1px 0 rgba(219, 234, 254, 0.18);
+    background: #1C1C23;
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
-  /* Banner Peringatan Kaca Merah */
+  /* Banner Peringatan Merah Halus */
   .clay-alert-rose {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(
-      135deg,
-      rgba(239, 68, 68, 0.22) 0%,
-      rgba(127, 29, 29, 0.34) 100%
-    );
+    background: rgba(127, 29, 29, 0.22);
     border-radius: 1rem;
-    border: 1px solid rgba(248, 113, 113, 0.36);
-    box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.28);
   }
 
-  /* Tombol Utama Blue Glass */
+  /* Tombol Utama Putih Kontras Tinggi (gaya Monochrome Bento) */
   .clay-button-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
-    color: #FFFFFF;
+    background: #FFFFFF;
+    color: #09090B !important;
     font-weight: 600;
-    border-radius: 0.95rem;
-    border: 1px solid rgba(191, 219, 254, 0.42);
-    box-shadow:
-      0 10px 24px -6px rgba(37, 99, 235, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    transition: transform 0.14s ease, filter 0.14s ease;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 18px -6px rgba(255, 255, 255, 0.2);
+    transition: transform 0.14s ease, background-color 0.14s ease;
   }
   .clay-button-primary:hover {
-    filter: brightness(1.07);
+    background: #E4E4E7;
   }
   .clay-button-primary:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   .clay-button-primary:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
     transform: none;
   }
 
-  /* Tombol Sekunder White Glass */
+  /* Tombol Sekunder Tile gaya MagicBento (--mb-tile) */
   .clay-button-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.11);
-    color: #FFFFFF;
+    background: var(--mb-tile);
+    color: var(--mb-ink);
     font-weight: 600;
-    border-radius: 0.95rem;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    border-radius: 0.85rem;
+    border: 1px solid var(--mb-tile-edge);
+    box-shadow:
+      var(--mb-tile-shadow),
+      inset 0 1px 0 var(--mb-tile-highlight);
+    transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
   }
   .clay-button-secondary:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.38);
+    filter: brightness(1.08);
+    border-color: var(--mb-line);
   }
   .clay-button-secondary:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 
-  /* Tombol Hijau Emerald Glass */
+  /* Tombol Hijau Emerald Bersih */
   .clay-button-mint {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+    background: #16A34A;
     color: #FFFFFF;
     font-weight: 700;
-    border-radius: 0.95rem;
-    border: 1px solid rgba(134, 239, 172, 0.38);
-    box-shadow:
-      0 10px 20px -6px rgba(34, 197, 94, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    border-radius: 0.85rem;
+    border: 1px solid rgba(134, 239, 172, 0.3);
     transition: transform 0.14s ease, filter 0.14s ease;
   }
   .clay-button-mint:hover {
-    filter: brightness(1.07);
+    filter: brightness(1.08);
   }
   .clay-button-mint:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 
-  /* Tombol Merah Coral Glass */
+  /* Tombol Merah Coral Bersih */
   .clay-button-coral {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    background: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+    background: #DC2626;
     color: #FFFFFF;
     font-weight: 700;
-    border-radius: 0.95rem;
-    border: 1px solid rgba(252, 165, 165, 0.36);
-    box-shadow:
-      0 10px 20px -6px rgba(239, 68, 68, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    border-radius: 0.85rem;
+    border: 1px solid rgba(252, 165, 165, 0.3);
     transition: transform 0.14s ease, filter 0.14s ease;
   }
   .clay-button-coral:hover {
-    filter: brightness(1.07);
+    filter: brightness(1.08);
   }
   .clay-button-coral:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 
-  /* Input Kaca Cekung Gelap */
+  /* Input Matte Graphite */
   .clay-inset {
-    background: rgba(15, 23, 42, 0.58);
-    color: #F8FAFC;
-    border-radius: 0.95rem;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
+    background: #0E0E12;
+    color: #FAFAFA;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
   .clay-inset::placeholder {
-    color: #94A3B8;
+    color: #71717A;
   }
   .clay-inset:focus-within,
   .clay-inset:focus {
     outline: none;
-    background: rgba(15, 23, 42, 0.8);
-    border-color: rgba(96, 165, 250, 0.58);
-    box-shadow:
-      inset 0 2px 6px rgba(0, 0, 0, 0.35),
-      0 0 0 3px rgba(37, 99, 235, 0.26);
+    background: #141419;
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
   }
 
   select.clay-inset option {
-    background-color: #0F172A;
-    color: #F8FAFC;
+    background-color: #141418;
+    color: #FAFAFA;
   }
 
-  /* Pill Kaca */
+  /* Pill gaya MagicBento Tile */
   .clay-pill {
     display: inline-flex;
     align-items: center;
@@ -257,12 +293,13 @@
     border-radius: 9999px;
     padding: 0.3rem 0.8rem;
     font-weight: 600;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.20);
-    transition: transform 0.14s ease;
+    background: var(--mb-tile);
+    border: 1px solid var(--mb-tile-edge);
+    box-shadow: inset 0 1px 0 var(--mb-tile-highlight);
+    transition: transform 0.14s ease, border-color 0.14s ease;
   }
   .clay-pill:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 }
 
@@ -426,122 +463,95 @@
   85% { transform: rotate(6deg); }
 }
 
-/* ==================== LIGHT MODE (FROSTED VIOLET GLASSMORPHISM) ==================== */
+/* ==================== LIGHT MODE (MAGIC BENTO LIGHT THEME) ==================== */
 html[data-theme="light"] {
-  --glass-bg: #F4F7FC;
-  --glass-surface: rgba(255, 255, 255, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.8);
-  --glass-ink: #0F172A;
-  --glass-muted: #64748B;
-  --glass-accent: #2563EB;
-  background-color: #F4F7FC;
-  color: #0F172A;
+  --glass-bg: #F4F4F6;
+  --glass-surface: #FFFFFF;
+  --glass-border: rgba(24, 24, 27, 0.08);
+  --glass-ink: #18181b;
+  --glass-muted: rgba(24, 24, 27, 0.6);
+  --glass-accent: #18181b;
+
+  /* React Bits <MagicBento /> Light Theme Tokens */
+  --mb-surface: linear-gradient(180deg, #ffffff 0%, #f7f7f9 100%);
+  --mb-edge: rgba(24, 24, 27, 0.08);
+  --mb-highlight: rgba(255, 255, 255, 1);
+  --mb-shadow: 0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16);
+  --mb-tile: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
+  --mb-tile-edge: rgba(24, 24, 27, 0.08);
+  --mb-tile-highlight: rgba(255, 255, 255, 1);
+  --mb-tile-shadow: 0 4px 10px -5px rgba(24, 24, 27, 0.22);
+  --mb-well: rgba(24, 24, 27, 0.025);
+  --mb-well-edge: rgba(24, 24, 27, 0.06);
+  --mb-ink: #18181b;
+  --mb-muted: rgba(24, 24, 27, 0.6);
+  --mb-faint: rgba(24, 24, 27, 0.3);
+  --mb-line: rgba(24, 24, 27, 0.08);
+  --mb-glow-rgb: 24, 24, 27;
+  --mb-glow-alpha: 0.5;
+  --mb-spot-alpha: 0.035;
+
+  background-color: #F4F4F6;
+  color: #18181b;
   color-scheme: light;
 }
 
 html[data-theme="light"] body {
-  color: #0F172A;
-  background-color: #F4F7FC;
-  background-image:
-    radial-gradient(circle 480px at 8% 12%, rgba(59, 130, 246, 0.16), transparent 70%),
-    radial-gradient(circle 440px at 92% 16%, rgba(56, 189, 248, 0.14), transparent 72%),
-    radial-gradient(circle 500px at 78% 84%, rgba(37, 99, 235, 0.10), transparent 72%),
-    radial-gradient(circle 400px at 18% 88%, rgba(96, 165, 250, 0.12), transparent 74%),
-    linear-gradient(160deg, #F8FAFC 0%, #EDF2FA 52%, #F1F5FC 100%);
-  background-attachment: fixed;
+  color: #18181b;
+  background-color: #F4F4F6;
+  background-image: none;
 }
 
-html[data-theme="light"] .clay-card,
-html[data-theme="light"] .glass-card {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(255, 255, 255, 0.64) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 14px 32px -12px rgba(15, 23, 42, 0.10),
-    0 2px 8px -2px rgba(15, 23, 42, 0.05),
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+html[data-theme="light"] .clay-button-primary {
+  background: #18181b;
+  color: #FFFFFF;
+  border: 1px solid #18181b;
+  box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.25);
+}
+html[data-theme="light"] .clay-button-primary:hover {
+  background: #27272A;
 }
 
-html[data-theme="light"] .clay-card:hover,
-html[data-theme="light"] .glass-card:hover {
-  border-color: rgba(255, 255, 255, 1);
-}
-
-html[data-theme="light"] .clay-card-sm {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(255, 255, 255, 0.70) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 8px 20px -8px rgba(15, 23, 42, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.98);
-}
-
-html[data-theme="light"] .clay-button-secondary {
-  background: rgba(255, 255, 255, 0.72);
-  color: #1E3A8A;
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  box-shadow:
-    0 2px 8px rgba(37, 99, 235, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
 html[data-theme="light"] .clay-button-secondary:hover {
-  background: rgba(219, 234, 254, 0.85);
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #1D4ED8;
+  filter: brightness(0.97);
+  color: #18181b;
 }
 
 html[data-theme="light"] .clay-inset {
-  background: rgba(255, 255, 255, 0.68);
-  color: #0F172A;
-  border: 1px solid rgba(59, 130, 246, 0.20);
-  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.05);
+  background: #F4F4F5;
+  color: #09090B;
+  border: 1px solid #E4E4E7;
+  box-shadow: none;
 }
 html[data-theme="light"] .clay-inset::placeholder {
-  color: #64748B;
+  color: #71717A;
 }
 html[data-theme="light"] .clay-inset:focus-within,
 html[data-theme="light"] .clay-inset:focus {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(37, 99, 235, 0.55);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  background: #FFFFFF;
+  border-color: #18181B;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
 }
 html[data-theme="light"] select.clay-inset option {
   background-color: #FFFFFF;
-  color: #0F172A;
+  color: #09090B;
 }
 
 html[data-theme="light"] .clay-pill {
-  background: rgba(219, 234, 254, 0.68);
-  color: #1D4ED8;
-  border: 1px solid rgba(147, 197, 253, 0.65);
+  background: #F4F4F5;
+  color: #18181B;
+  border: 1px solid #E4E4E7;
 }
 
 html[data-theme="light"] .clay-alert-warm {
-  background: linear-gradient(
-    135deg,
-    rgba(219, 234, 254, 0.78) 0%,
-    rgba(191, 219, 254, 0.58) 100%
-  );
-  border: 1px solid rgba(96, 165, 250, 0.55);
-  color: #1E40AF;
+  background: #F4F4F5;
+  border: 1px solid #E4E4E7;
+  color: #18181B;
 }
 
 html[data-theme="light"] .clay-alert-rose {
-  background: linear-gradient(
-    135deg,
-    rgba(254, 242, 242, 0.80) 0%,
-    rgba(254, 226, 226, 0.60) 100%
-  );
-  border: 1px solid rgba(248, 113, 113, 0.48);
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
   color: #B91C1C;
 }
 
@@ -660,6 +670,11 @@ html[data-theme="light"] .bg-stone-950\/95 {
   border-color: rgba(59, 130, 246, 0.16) !important;
 }
 
+html[data-theme="light"] .bg-white\/15 {
+  background-color: rgba(24, 24, 27, 0.10) !important;
+  color: #09090B !important;
+}
+
 html[data-theme="light"] .bg-blue-500\/20,
 html[data-theme="light"] .bg-blue-500\/25 {
   background-color: rgba(59, 130, 246, 0.14) !important;
@@ -749,6 +764,7 @@ html[data-theme="light"] .from-\[\#241D18\] {
     margin: 0 !important;
     padding: 1.25rem !important;
   }
+  .print-sheet::before,
   .print-sheet::after {
     display: none !important;
   }
