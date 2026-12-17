@@ -1,7 +1,8 @@
 {
   "version": 4,
   "routes": {
-    "/catat": {
+    "/_not-found": {
+      "initialStatus": 404,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -14,8 +15,8 @@
         }
       ],
       "initialRevalidateSeconds": false,
-      "srcRoute": "/catat",
-      "dataRoute": "/catat.rsc",
+      "srcRoute": "/_not-found",
+      "dataRoute": "/_not-found.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -49,30 +50,6 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/menu-aplikasi": {
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/menu-aplikasi",
-      "dataRoute": "/menu-aplikasi.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
     "/login": {
       "experimentalBypassFor": [
         {
@@ -97,7 +74,7 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/persetujuan": {
+    "/menu-aplikasi": {
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -110,8 +87,8 @@
         }
       ],
       "initialRevalidateSeconds": false,
-      "srcRoute": "/persetujuan",
-      "dataRoute": "/persetujuan.rsc",
+      "srcRoute": "/menu-aplikasi",
+      "dataRoute": "/menu-aplikasi.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -136,6 +113,30 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/",
       "dataRoute": "/index.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/persetujuan": {
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/persetujuan",
+      "dataRoute": "/persetujuan.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -241,8 +242,7 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/_not-found": {
-      "initialStatus": 404,
+    "/catat": {
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -255,8 +255,8 @@
         }
       ],
       "initialRevalidateSeconds": false,
-      "srcRoute": "/_not-found",
-      "dataRoute": "/_not-found.rsc",
+      "srcRoute": "/catat",
+      "dataRoute": "/catat.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -294,8 +294,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "ce2fda6786fae6d4862c9de2c7ee252b",
-    "previewModeSigningKey": "ef781cdf291aaff632cb81efe03b80aa323ca80aeca32ee036f7e18edf99c966",
-    "previewModeEncryptionKey": "82ff47b10f50ac5dbd5c0a725310eb48c22e1d0a734becde1af9346903f1fa4f"
+    "previewModeId": "6e872a46e43c175cc8932aa896aab040",
+    "previewModeSigningKey": "80b236fe863b63ceb3a007746482334bcd5cbbc79c5316cb8c3999003f74fcc3",
+    "previewModeEncryptionKey": "f07afcbdff3f734bd9a201b540f4b0903c939ae9146e8648dff2742d5c6b1db4"
   }
 }
