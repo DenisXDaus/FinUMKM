@@ -93,7 +93,7 @@ export default function UmkmIconParticles({
     const reduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const palette = colors.length ? colors : ["#ffffff"];
-    const sprites = buildSpriteSheet(palette, lightMode ? 1.9 : 1.65);
+    const sprites = buildSpriteSheet(palette, lightMode ? 1.7 : 1.65);
 
     const view = { width: 1, height: 1, dpr: 1 };
     const pointer = { nx: 0, ny: 0, targetX: 0, targetY: 0 };
@@ -117,7 +117,7 @@ export default function UmkmIconParticles({
         rotSpeed: (next() - 0.5) * 0.25,
         phase: next() * Math.PI * 2,
         wobbleFreq: 0.4 + next() * 0.7,
-        baseAlpha: (lightMode ? 0.24 : 0.12) + depth * (lightMode ? 0.24 : 0.16),
+        baseAlpha: (lightMode ? 0.17 : 0.12) + depth * (lightMode ? 0.17 : 0.16),
       };
     });
 
@@ -134,7 +134,7 @@ export default function UmkmIconParticles({
         vy: -(0.004 + next() * 0.01) * depth,
         phase: next() * Math.PI * 2,
         twinkleFreq: 1.4 + next() * 2.4,
-        baseAlpha: (lightMode ? 0.28 : 0.2) + depth * (lightMode ? 0.34 : 0.38),
+        baseAlpha: (lightMode ? 0.2 : 0.2) + depth * (lightMode ? 0.24 : 0.38),
       };
     });
 

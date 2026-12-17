@@ -20,7 +20,7 @@ export default function GlobalParticles() {
       <UmkmIconParticles
         colors={
           isLight
-            ? ["#1D4ED8", "#334155", "#2563EB"]
+            ? ["#3B82F6", "#64748B", "#475569"]
             : ["#ffffff", "#bfdbfe", "#60a5fa"]
         }
         iconCount={52}
