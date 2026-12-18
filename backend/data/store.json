@@ -1,0 +1,122 @@
+{
+  "menus": [
+    {
+      "id": "menu-nasgor",
+      "name": "Nasi Goreng Spesial",
+      "category": "Makanan Utama",
+      "basePrice": 24000,
+      "appPrices": {
+        "GOFOOD": 22000,
+        "GRABFOOD": 25000,
+        "SHOPEEFOOD": 25000
+      },
+      "recipe": []
+    },
+    {
+      "id": "menu-geprek",
+      "name": "Ayam Geprek Sambal Matah",
+      "category": "Makanan Utama",
+      "basePrice": 24000,
+      "appPrices": {
+        "GOFOOD": 28500,
+        "GRABFOOD": 27500,
+        "SHOPEEFOOD": 27500
+      },
+      "recipe": []
+    },
+    {
+      "id": "menu-esteh",
+      "name": "Es Teh Manis",
+      "category": "Minuman",
+      "basePrice": 6000,
+      "appPrices": {
+        "GOFOOD": 6000,
+        "GRABFOOD": 7500,
+        "SHOPEEFOOD": 7500
+      },
+      "recipe": []
+    },
+    {
+      "id": "menu-bakso",
+      "name": "Bakso",
+      "category": "Makanan Utama",
+      "basePrice": 10000,
+      "appPrices": {
+        "GOFOOD": 13000,
+        "GRABFOOD": 13000,
+        "SHOPEEFOOD": 13000
+      },
+      "recipe": []
+    }
+  ],
+  "transactions": [],
+  "ingredients": [
+    {
+      "id": "ing-telur",
+      "name": "Telur Ayam Negeri",
+      "unit": "gram",
+      "pricePerUnit": 34,
+      "supplier": "Agen Telur Pasar Kemiri"
+    },
+    {
+      "id": "ing-beras",
+      "name": "Beras Pulen Setra Ramos",
+      "unit": "gram",
+      "pricePerUnit": 15,
+      "supplier": "Toko Beras Makmur"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "proposal-1797576941090-i89wu",
+      "status": "DISETUJUI",
+      "action": "CREATE",
+      "entity": "menu",
+      "matchName": "Bakso",
+      "payload": {
+        "id": "menu-bakso",
+        "name": "Bakso",
+        "category": "Makanan Utama",
+        "basePrice": 10000,
+        "appPrices": {
+          "GOFOOD": 13000,
+          "GRABFOOD": 13000,
+          "SHOPEEFOOD": 13000
+        },
+        "recipe": []
+      },
+      "title": "Tambah Menu",
+      "beforeText": "Belum ada",
+      "afterText": "Bakso",
+      "createdAt": "2026-12-18T06:55:41.090Z"
+    },
+    {
+      "id": "proposal-1797576311084-hbaf1",
+      "status": "DISETUJUI",
+      "action": "UPDATE",
+      "entity": "menu",
+      "matchName": "nasi goreng spesial",
+      "payload": {
+        "basePrice": 24000
+      },
+      "title": "Ubah Menu",
+      "beforeText": "nasi goreng spesial",
+      "afterText": "{\"basePrice\":24000}",
+      "createdAt": "2026-12-18T06:45:11.084Z"
+    },
+    {
+      "id": "proposal-1797576292528-ftd61",
+      "status": "MENUNGGU",
+      "action": "UPDATE",
+      "entity": "menu",
+      "matchName": "nasi goreng spesial",
+      "payload": {
+        "basePrice": 24000
+      },
+      "title": "Ubah Menu",
+      "beforeText": "nasi goreng spesial",
+      "afterText": "{\"basePrice\":24000}",
+      "createdAt": "2026-12-18T06:44:52.528Z"
+    }
+  ]
+}

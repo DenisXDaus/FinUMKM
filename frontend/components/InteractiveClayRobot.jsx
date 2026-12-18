@@ -276,14 +276,16 @@ export default function InteractiveClayRobot({
       intersectionObserver.observe(container);
     }
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
-    const animate = () => {
+    const animate = (timestamp) => {
       if (disposed || still) return;
       rafId = requestAnimationFrame(animate);
       if (!isVisible || document.hidden) return;
 
-      const dt = Math.min(clock.getDelta(), 0.05);
+      timer.update(timestamp);
+      const dt = Math.min(timer.getDelta(), 0.05);
       const now = performance.now();
 
       // Pilih animasi bawaan GLB sesuai mood / hover / klik
@@ -339,6 +341,7 @@ export default function InteractiveClayRobot({
       }
 
       if (mixer) mixer.stopAllAction();
+      timer.dispose();
       scene.traverse((obj) => {
         if (obj.isMesh) {
           obj.geometry?.dispose();

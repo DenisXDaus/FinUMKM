@@ -1152,13 +1152,47 @@ export function FinanceProvider({ children }) {
   }, []);
 
   const resolveInlineCopilotProposal = useCallback(
-    (messageId, decision, editedPrice = null) => {
+    async (messageId, decision, editedPrice = null) => {
       const targetMsg = copilotMessages.find((m) => m.id === messageId);
       const prop = targetMsg?.proposal;
       if (!prop) return;
 
       if (decision === "DISETUJUI") {
-        if (prop.kind === "INLINE_APP_PRICE") {
+        if (prop.kind === "CRUD_MUTATION" && prop.proposalId) {
+          try {
+            const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+            const response = await fetch(`${apiBase}/api/chat/approval/${prop.proposalId}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ decision }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Usulan gagal diproses.");
+
+            if (prop.entity === "menu" && prop.action === "UPDATE" && prop.matchName) {
+              const matchName = prop.matchName?.toLowerCase();
+              setMenus((prev) =>
+                prev.map((m) =>
+                  m.name.toLowerCase().includes(matchName)
+                    ? { ...m, ...data.proposal.payload }
+                    : m
+                )
+              );
+            } else if (prop.entity === "menu" && prop.action === "CREATE") {
+              const menu = data.store.menus.find(
+                (m) => m.name.toLowerCase() === data.proposal.payload.name?.toLowerCase()
+              );
+              if (menu) setMenus((prev) => [...prev.filter((m) => m.id !== menu.id), menu]);
+            } else if (prop.entity === "menu" && prop.action === "DELETE" && prop.matchName) {
+              const matchName = prop.matchName.toLowerCase();
+              setMenus((prev) => prev.filter((m) => !m.name.toLowerCase().includes(matchName)));
+            }
+            showToast(`Usulan "${prop.title}" disetujui & diterapkan!`);
+          } catch (error) {
+            showToast(error.message || "Usulan gagal diproses.", "info");
+            return;
+          }
+        } else if (prop.kind === "INLINE_APP_PRICE") {
           const finalVal = editedPrice
             ? Math.round(Number(editedPrice))
             : prop.suggestedPrice;
@@ -1189,6 +1223,18 @@ export function FinanceProvider({ children }) {
           recordWaReminderOpened(prop.receivableId);
         }
       } else {
+        if (prop.kind === "CRUD_MUTATION" && prop.proposalId) {
+          try {
+            const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+            await fetch(`${apiBase}/api/chat/approval/${prop.proposalId}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ decision: "DITOLAK" }),
+            });
+          } catch {
+            // The visual decision remains usable even if the backend is temporarily offline.
+          }
+        }
         showToast("Usulan di chat Copilot ditolak.", "info");
       }
 
