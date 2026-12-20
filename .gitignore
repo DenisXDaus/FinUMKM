@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,15 +14,34 @@
 /coverage
 
 # next.js
-/.next/
-/out/
+.next/
+.next-check/
+out/
 
 # production
-/build
+build/
+dist/
 
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.pid
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+tmp/
+temp/
+.npmrc
+.yarnrc
+.yarnrc.yml
+.idea/
+.vscode/
 
 # debug
 npm-debug.log*
@@ -31,8 +50,23 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # local env files
-.env*.local
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# local runtime data
+backend/data/
+backend/data/*.json
+backend/uploads/
+frontend/public/uploads/
+
+# package managers
+package-lock.json
+**/package-lock.json
+.pnpm-store/
 
 # vercel
 .vercel

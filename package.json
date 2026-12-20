@@ -1,0 +1,13 @@
+{
+  "name": "FinUMKM",
+  "version": "1.0.0",
+  "description": "FinUMKM monorepo",
+  "private": true,
+  "packageManager": "pnpm@10.18.3",
+  "scripts": {
+    "dev": "pnpm --parallel --filter finumkm-backend --filter finumkm-frontend dev",
+    "dev:backend": "pnpm --filter finumkm-backend dev",
+    "dev:frontend": "pnpm --filter finumkm-frontend dev",
+    "build": "pnpm --filter finumkm-backend build && pnpm --filter finumkm-frontend build"
+  }
+}
