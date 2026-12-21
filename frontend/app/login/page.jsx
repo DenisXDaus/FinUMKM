@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
@@ -12,21 +12,38 @@ import { ClayBowlLogo } from "@/components/ClayIllustrations";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { profile, updateProfile, showToast } = useFinance();
+  const { authStatus, authError, login } = useFinance();
 
   const [mode, setMode] = useState("MASUK");
-  const [phone, setPhone] = useState("0812-9988-2026");
-  const [pin, setPin] = useState("123456");
-  const [newWarungName, setNewWarungName] = useState(profile.businessName);
+  const [email, setEmail] = useState("demo@finumkm.local");
+  const [password, setPassword] = useState("FinUMKM-demo-2026");
+  const [ownerName, setOwnerName] = useState("");
+  const [newWarungName, setNewWarungName] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleEnterApp = (e) => {
+  useEffect(() => {
+    if (authStatus === "authenticated") router.replace("/dashboard");
+  }, [authStatus, router]);
+
+  const handleEnterApp = async (e) => {
     e.preventDefault();
-    if (mode === "DAFTAR" && newWarungName.trim()) {
-      updateProfile({ businessName: newWarungName.trim() });
-    } else {
-      showToast(`Selamat datang, ${profile.ownerName}!`);
+    setIsSubmitting(true);
+    try {
+      const authenticated = await login(
+        mode === "DAFTAR"
+          ? {
+              email,
+              password,
+              ownerName,
+              businessName: newWarungName,
+            }
+          : { email, password },
+        mode === "DAFTAR",
+      );
+      if (authenticated) router.replace("/dashboard");
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push("/dashboard");
   };
 
   return (
@@ -77,42 +94,59 @@ export default function LoginPage() {
 
           <form onSubmit={handleEnterApp} className="mt-5 space-y-3.5">
             {mode === "DAFTAR" && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#3A4258]">
-                  Nama Warung / Usaha
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newWarungName}
-                  onChange={(e) => setNewWarungName(e.target.value)}
-                  className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold text-[#1E2438] sm:text-sm"
-                />
-              </div>
+              <>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#3A4258]">
+                    Nama Pemilik Usaha
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold text-[#1E2438] sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#3A4258]">
+                    Nama Warung / Usaha
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newWarungName}
+                    onChange={(e) => setNewWarungName(e.target.value)}
+                    className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold text-[#1E2438] sm:text-sm"
+                  />
+                </div>
+              </>
             )}
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#3A4258]">
-                Nomor WhatsApp
+                Email
               </label>
               <input
-                type="text"
+                type="email"
                 required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold tabular-nums text-[#1E2438] sm:text-sm"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold text-[#1E2438] sm:text-sm"
               />
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#3A4258]">
-                PIN 6 Angka
+                Kata Sandi
               </label>
               <input
                 type="password"
                 required
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
+                minLength={mode === "DAFTAR" ? 8 : 1}
+                autoComplete={mode === "DAFTAR" ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="clay-inset w-full px-3.5 py-2.5 text-xs font-semibold tracking-widest text-[#1E2438] sm:text-sm"
               />
             </div>
@@ -122,9 +156,16 @@ export default function LoginPage() {
                 <Magnet padding={20} magnetStrength={4} className="w-full">
                   <button
                     type="submit"
+                    disabled={isSubmitting || authStatus === "loading"}
                     className="clay-button-primary w-full py-3 text-sm"
                   >
-                    <span>Masuk ke Aplikasi</span>
+                    <span>
+                      {isSubmitting
+                        ? "Menghubungkan..."
+                        : mode === "DAFTAR"
+                          ? "Daftar Usaha"
+                          : "Masuk ke Aplikasi"}
+                    </span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </Magnet>
@@ -132,14 +173,23 @@ export default function LoginPage() {
             </div>
           </form>
 
+          {authError && (
+            <p role="alert" className="mt-3 text-xs font-semibold text-rose-300">
+              {authError}
+            </p>
+          )}
+
           <div className="mt-4 flex items-center justify-between text-[11px] font-medium text-stone-400">
             <span>
-              Simulasi: <strong className="text-stone-200">{profile.businessName}</strong>
+              Demo: <strong className="text-stone-200">demo@finumkm.local</strong>
             </span>
             <a href="/" className="font-semibold text-blue-300 hover:underline">
               ← Landing Page
             </a>
           </div>
+          <p className="mt-2 text-center text-[10px] font-medium text-stone-400">
+            Kata sandi demo: FinUMKM-demo-2026
+          </p>
         </div>
       </div>
     </div>

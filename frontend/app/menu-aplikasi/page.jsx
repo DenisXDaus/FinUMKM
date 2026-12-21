@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -26,8 +26,6 @@ import {
   convertToBaseUnit,
   formatRupiah,
   formatTanggalIndo,
-  hitungHppMenu,
-  hitungPotonganKanal,
 } from "@/utils/format";
 
 const TABS = [
@@ -41,6 +39,8 @@ export default function MenuAplikasiPage() {
     profile,
     menus,
     ingredients,
+    quoteMenu,
+    showToast,
     saveMenu,
     deleteMenu,
     addIngredient,
@@ -53,6 +53,7 @@ export default function MenuAplikasiPage() {
 
   // State Form Resep & Konversi Satuan Otomatis (Tab 1)
   const [editingMenu, setEditingMenu] = useState(null);
+  const [menuQuote, setMenuQuote] = useState(null);
   const [selectedIngId, setSelectedIngId] = useState(ingredients[0]?.id || "");
   const [inputQty, setInputQty] = useState("100");
   const [inputUnit, setInputUnit] = useState("gram");
@@ -74,6 +75,24 @@ export default function MenuAplikasiPage() {
     () => new Map(ingredients.map((i) => [i.id, i])),
     [ingredients]
   );
+
+  useEffect(() => {
+    if (!editingMenu) {
+      setMenuQuote(null);
+      return;
+    }
+    let active = true;
+    quoteMenu(editingMenu)
+      .then((quote) => {
+        if (active) setMenuQuote(quote);
+      })
+      .catch((error) => {
+        if (active) showToast(error.message || "HPP menu gagal dihitung.", "info");
+      });
+    return () => {
+      active = false;
+    };
+  }, [editingMenu?.basePrice, editingMenu?.recipe, quoteMenu, showToast]);
 
   const openMenuEditor = (menu = null) => {
     if (menu) {
@@ -180,12 +199,9 @@ export default function MenuAplikasiPage() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {menus.map((menu) => {
-              const hpp = hitungHppMenu(menu.recipe, ingredients);
-              const profit = menu.basePrice - hpp;
-              const marginPct =
-                menu.basePrice > 0
-                  ? Math.round((profit / menu.basePrice) * 100)
-                  : 0;
+              const hpp = menu.hpp;
+              const profit = menu.directProfit;
+              const marginPct = menu.marginPct;
 
               return (
                 <SpotlightCard key={menu.id} className="p-5">
@@ -258,7 +274,7 @@ export default function MenuAplikasiPage() {
                       {menu.recipe.map((r) => {
                         const ing = ingMap.get(r.ingredientId);
                         if (!ing) return null;
-                        const cost = Math.round(r.qtyBase * ing.pricePerUnit);
+                        const cost = r.cost;
                         return (
                           <div
                             key={r.ingredientId}
@@ -554,62 +570,13 @@ export default function MenuAplikasiPage() {
 
           <div className="space-y-4">
             {menus.map((menu) => {
-              const hpp = hitungHppMenu(menu.recipe, ingredients);
-              const directProfit = menu.basePrice - hpp;
-
-              const channelsData = [
-                {
-                  key: "LANGSUNG",
-                  label: "Makan / Beli Langsung",
-                  price: menu.basePrice,
-                  cut: 0,
-                  netIn: menu.basePrice,
-                  profit: directProfit,
-                },
-                ...["GOFOOD", "GRABFOOD", "SHOPEEFOOD"].map((ch) => {
-                  const appPrice = menu.appPrices?.[ch] || menu.basePrice;
-                  const cut = hitungPotonganKanal(
-                    appPrice,
-                    ch,
-                    profile.commissionPresets,
-                    1
-                  );
-                  const netIn = appPrice - cut;
-                  const profit = netIn - hpp;
-                  return {
-                    key: ch,
-                    label: profile.commissionPresets[ch]?.label || ch,
-                    price: appPrice,
-                    cut,
-                    netIn,
-                    profit,
-                  };
-                }),
-              ];
-
-              // Cari aplikasi online (selain LANGSUNG) dengan untung bersih tertinggi
-              const appOnly = channelsData.slice(1);
-              const bestApp = appOnly.reduce(
-                (best, cur) => (cur.profit > best.profit ? cur : best),
-                appOnly[0]
-              );
-              const weakestApp = appOnly.reduce(
-                (worst, cur) => (cur.profit < worst.profit ? cur : worst),
-                appOnly[0]
-              );
-
-              // Hitung saran harga ideal di aplikasi terlemah agar untung bersih setara LANGSUNG
-              const presetWeak = profile.commissionPresets[weakestApp.key] || {
-                percent: 20,
-                fixedFee: 0,
-              };
-              const idealRaw =
-                (menu.basePrice + (Number(presetWeak.fixedFee) || 0)) /
-                Math.max(0.1, 1 - (Number(presetWeak.percent) || 20) / 100);
-              const suggestedAppPrice = Math.ceil(idealRaw / 500) * 500;
-              const isThinOrLoss =
-                weakestApp.profit <= 0 ||
-                weakestApp.profit < directProfit * 0.72;
+              const hpp = menu.hpp;
+              const directProfit = menu.directProfit;
+              const channelsData = menu.platformAnalysis;
+              const bestApp = menu.bestApp;
+              const weakestApp = menu.weakestApp;
+              const suggestedAppPrice = weakestApp.suggestedPrice;
+              const isThinOrLoss = menu.isThinOrLoss;
 
               return (
                 <div key={menu.id} className="clay-card p-5">
@@ -911,11 +878,14 @@ export default function MenuAplikasiPage() {
                     </strong>{" "}
                     (Biaya:{" "}
                     {formatRupiah(
-                      convertToBaseUnit(
-                        inputQty,
-                        inputUnit,
-                        ingMap.get(selectedIngId)?.unit || "gram"
-                      ) * (ingMap.get(selectedIngId)?.pricePerUnit || 0)
+                      menuQuote?.recipeCosts?.[selectedIngId] ??
+                        Math.round(
+                          convertToBaseUnit(
+                            inputQty,
+                            inputUnit,
+                            ingMap.get(selectedIngId)?.unit || "gram",
+                          ) * (ingMap.get(selectedIngId)?.pricePerUnit || 0),
+                        ),
                     )}
                     )
                   </p>
@@ -937,7 +907,9 @@ export default function MenuAplikasiPage() {
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="font-extrabold text-clay-ink">
-                          {formatRupiah(r.qtyBase * ing.pricePerUnit)}
+                          {formatRupiah(
+                            menuQuote?.recipeCosts?.[r.ingredientId] ?? r.cost ?? 0,
+                          )}
                         </span>
                         <button
                           type="button"
@@ -962,7 +934,7 @@ export default function MenuAplikasiPage() {
               <div className="flex items-center justify-between rounded-2xl bg-clay-mintSoft/70 p-3 text-xs font-extrabold tabular-nums">
                 <span>Total Modal Bahan (HPP):</span>
                 <span className="text-sm text-clay-mintDark">
-                  {formatRupiah(hitungHppMenu(editingMenu.recipe, ingredients))}
+                  {formatRupiah(menuQuote?.hpp ?? editingMenu.hpp ?? 0)}
                 </span>
               </div>
 

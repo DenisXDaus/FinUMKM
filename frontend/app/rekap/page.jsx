@@ -36,17 +36,19 @@ export default function RekapKeuanganPdfPage() {
     threeMonthSummary,
     recurringExpenses,
     updateMonthlyReportRow,
+    exportReport,
     showToast,
   } = useFinance();
 
   const [chartMounted, setChartMounted] = useState(false);
-  const [printedAt, setPrintedAt] = useState("13 Desember 2026, 10:35 WIB");
+  const [printedAt, setPrintedAt] = useState("");
   const [editMode, setEditMode] = useState(false);
   const [pdfPreviewModal, setPdfPreviewModal] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     setChartMounted(true);
-    setPrintedAt(formatWaktuCetakWIB(new Date(2026, 11, 13, 10, 35)));
+    setPrintedAt(formatWaktuCetakWIB(new Date()));
   }, []);
 
   const { rows, totals, avgMonthlyNet, safeInstallmentLimit, ratio } =
@@ -66,6 +68,79 @@ export default function RekapKeuanganPdfPage() {
     setPdfPreviewModal(true);
     showToast("Pratinjau PDF Laba Rugi 3 Bulan siap diunduh / dicetak!");
   };
+
+  const handleDownloadPdf = async () => {
+    if (!rows.length) {
+      showToast("Data rekap belum tersedia untuk diekspor.", "info");
+      return;
+    }
+    const firstMonth = new Date(`${rows[0].month}-01T12:00:00`);
+    const lastMonth = new Date(`${rows[rows.length - 1].month}-01T12:00:00`);
+    const end = new Date(lastMonth.getFullYear(), lastMonth.getMonth() + 1, 0);
+    setIsExporting(true);
+    try {
+      const snapshot = await exportReport(
+        `${firstMonth.getFullYear()}-${String(firstMonth.getMonth() + 1).padStart(2, "0")}-01`,
+        `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`,
+      );
+      if (!snapshot) return;
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF();
+      const printed = formatWaktuCetakWIB(new Date());
+      let y = 18;
+      pdf.setFontSize(18);
+      pdf.text("FinUMKM - Rekap Keuangan", 14, y);
+      y += 9;
+      pdf.setFontSize(11);
+      pdf.text(snapshot.profile.businessName, 14, y);
+      y += 7;
+      pdf.text(`Periode: ${snapshot.periodStart} s.d. ${snapshot.periodEnd}`, 14, y);
+      y += 7;
+      pdf.text(`Dicetak: ${printed}`, 14, y);
+      y += 12;
+      pdf.setFontSize(10);
+      pdf.text("Bulan", 14, y);
+      pdf.text("Omzet", 74, y);
+      pdf.text("Komisi", 111, y);
+      pdf.text("Pengeluaran", 145, y);
+      pdf.text("Untung Bersih", 184, y, { align: "right" });
+      y += 6;
+      pdf.line(14, y - 3, 196, y - 3);
+      for (const row of snapshot.summary.rows) {
+        if (y > 270) {
+          pdf.addPage();
+          y = 18;
+        }
+        pdf.text(row.monthLabel, 14, y);
+        pdf.text(formatRupiah(row.grossRevenue), 74, y);
+        pdf.text(formatRupiah(row.appCommissionCut), 111, y);
+        pdf.text(formatRupiah(row.operationalExpenses), 145, y);
+        pdf.text(formatRupiah(row.netProfit), 196, y, { align: "right" });
+        y += 7;
+      }
+      y += 5;
+      pdf.setFontSize(11);
+      pdf.text(`Rata-rata untung bersih/bulan: ${formatRupiah(snapshot.summary.avgMonthlyNet)}`, 14, y);
+      y += 7;
+      pdf.text(`Estimasi cicilan aman (${snapshot.summary.ratio}%): ${formatRupiah(snapshot.summary.safeInstallmentLimit)}/bulan`, 14, y);
+      y += 10;
+      pdf.setFontSize(9);
+      pdf.text("Data laporan berasal dari pencatatan mandiri pemilik usaha.", 14, y);
+      pdf.save(`Rekap-Laba-Rugi-${snapshot.profile.businessName.replace(/\s+/g, "-")}.pdf`);
+      setPdfPreviewModal(false);
+      setPrintedAt(printed);
+      showToast("File PDF berhasil diunduh dan snapshot laporan tersimpan.");
+    } catch (error) {
+      showToast(error.message || "PDF gagal dibuat.", "info");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const periodLabel =
+    rows.length > 0
+      ? `${rows[0].monthLabel} – ${rows[rows.length - 1].monthLabel}`
+      : "Belum ada data periode";
 
   return (
     <div className="space-y-5">
@@ -268,7 +343,7 @@ export default function RekapKeuanganPdfPage() {
               LAPORAN LABA RUGI 3 BULAN TERAKHIR
             </p>
             <p className="mt-0.5 font-semibold text-clay-muted">
-              Periode: Oktober – Desember 2026
+              Periode: {periodLabel}
             </p>
             <p className="mt-1 text-[11px] font-bold text-clay-indigo">
               Waktu Cetak: {printedAt}
@@ -475,14 +550,12 @@ export default function RekapKeuanganPdfPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setPdfPreviewModal(false);
-                  showToast("Simulasi unduh berkas PDF berhasil!");
-                }}
+                onClick={handleDownloadPdf}
+                disabled={isExporting}
                 className="clay-button-primary px-4 py-2 text-xs"
               >
                 <Download className="h-4 w-4" />
-                Simpan PDF Sekarang
+                {isExporting ? "Membuat PDF..." : "Simpan PDF Sekarang"}
               </button>
             </div>
           </div>

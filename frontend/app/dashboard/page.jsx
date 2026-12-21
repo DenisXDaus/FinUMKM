@@ -95,10 +95,10 @@ export default function DashboardPage() {
     };
   }, [cashProjection30Days.days]);
 
-  const handleQuickSubmit = (e) => {
+  const handleQuickSubmit = async (e) => {
     e.preventDefault();
     if (!quickText.trim()) return;
-    const parsed = parseQuickNoteToDrafts(quickText);
+    const parsed = await parseQuickNoteToDrafts(quickText);
     if (parsed[0]) setQuickDraft(parsed[0]);
   };
 
@@ -453,8 +453,9 @@ export default function DashboardPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        addTransaction(quickDraft);
+                      onClick={async () => {
+                        const saved = await addTransaction(quickDraft);
+                        if (!saved) return;
                         setQuickDraft(null);
                         setQuickText("");
                       }}

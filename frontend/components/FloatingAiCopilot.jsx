@@ -97,36 +97,7 @@ export default function FloatingAiCopilot() {
     setIsTyping(true);
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-      const response = await fetch(`${apiBase}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: clean, page: pathname }),
-        signal: AbortSignal.timeout(20_000),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Backend chatbot tidak merespons.");
-
-      const reply = {
-        id: `msg-ai-${Date.now()}`,
-        role: "assistant",
-        timestamp: "Baru saja",
-        text: data.reply,
-        proposal: data.proposal
-          ? {
-              kind: data.proposal.kind,
-              proposalId: data.proposal.proposalId,
-              title: data.proposal.title,
-              beforeText: data.proposal.beforeText,
-              afterText: data.proposal.afterText,
-              status: data.proposal.status,
-              action: data.proposal.action,
-              entity: data.proposal.entity,
-              matchName: data.proposal.matchName,
-              payload: data.proposal.payload,
-            }
-          : null,
-      };
+      const reply = await generateCopilotReply(clean, pathname);
       appendCopilotExchange(userMsg, reply);
       triggerHappyCelebration();
     } catch (error) {

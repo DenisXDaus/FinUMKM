@@ -4,10 +4,19 @@
   "description": "FinUMKM monorepo",
   "private": true,
   "packageManager": "pnpm@10.18.3",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
-    "dev": "pnpm --parallel --filter finumkm-backend --filter finumkm-frontend dev",
-    "dev:backend": "pnpm --filter finumkm-backend dev",
-    "dev:frontend": "pnpm --filter finumkm-frontend dev",
-    "build": "pnpm --filter finumkm-backend build && pnpm --filter finumkm-frontend build"
+    "dev": "concurrently -k -n backend,frontend \"npm run dev --workspace=finumkm-backend\" \"npm run dev --workspace=finumkm-frontend\"",
+    "dev:backend": "npm run dev --workspace=finumkm-backend",
+    "dev:frontend": "npm run dev --workspace=finumkm-frontend",
+    "db:setup": "npm run db:generate --workspace=finumkm-backend && npm run db:migrate --workspace=finumkm-backend && npm run db:seed --workspace=finumkm-backend",
+    "db:generate": "npm run db:generate --workspace=finumkm-backend",
+    "build": "npm run build --workspace=finumkm-backend && npm run build --workspace=finumkm-frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }

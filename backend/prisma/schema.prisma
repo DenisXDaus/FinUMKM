@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  business     Business?
+}
+
+model Business {
+  id                       String                @id @default(cuid())
+  ownerId                  String                @unique
+  owner                    User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name                     String
+  culinaryType             String                @default("Kuliner")
+  location                 String                @default("")
+  startDate                DateTime              @default(now())
+  initialCashBalance       Int                   @default(0)
+  ingredientAlertThreshold Int                   @default(5)
+  safeInstallmentRatio     Int                   @default(30)
+  createdAt                DateTime              @default(now())
+  menus                    MenuItem[]
+  ingredients              Ingredient[]
+  transactions             Transaction[]
+  customers                Customer[]
+  pendingPayments          PendingPayment[]
+  platformFees             PlatformFee[]
+  recurringObligations     RecurringObligation[]
+  proposals                AgentProposal[]
+  auditLogs                AuditLog[]
+  reportExports            ReportExport[]
+  monthlyAdjustments       MonthlyReportAdjustment[]
+}
+
+model MenuItem {
+  id             String               @id @default(cuid())
+  businessId     String
+  business       Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name           String
+  category       String               @default("Makanan Utama")
+  basePrice      Int
+  active         Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  platformPrices MenuPlatformPrice[]
+  priceHistory   MenuPriceHistory[]
+  recipe         RecipeLine[]
+  transactionItems TransactionItem[]
+
+  @@unique([businessId, name])
+  @@index([businessId, active])
+}
+
+model MenuPlatformPrice {
+  id          String   @id @default(cuid())
+  menuItemId  String
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  platform    String
+  salePrice   Int
+  updatedAt   DateTime @updatedAt
+
+  @@unique([menuItemId, platform])
+}
+
+model MenuPriceHistory {
+  id         String   @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  platform   String   @default("LANGSUNG")
+  oldPrice   Int
+  newPrice   Int
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@index([menuItemId, createdAt])
+}
+
+model Ingredient {
+  id          String           @id @default(cuid())
+  businessId  String
+  business    Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  baseUnit    String
+  supplier    String           @default("")
+  createdAt   DateTime         @default(now())
+  prices      IngredientPrice[]
+  recipeLines RecipeLine[]
+
+  @@unique([businessId, name])
+}
+
+model RecipeLine {
+  id                    String     @id @default(cuid())
+  menuItemId            String
+  menuItem              MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  ingredientId          String
+  ingredient            Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  quantityBaseUnit      Int
+
+  @@unique([menuItemId, ingredientId])
+}
+
+model IngredientPrice {
+  id                   String     @id @default(cuid())
+  ingredientId         String
+  ingredient           Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  packPrice            Int
+  quantityBaseUnit     Int
+  source               String     @default("Catatan pemilik")
+  note                 String     @default("")
+  effectiveAt          DateTime   @default(now())
+
+  @@index([ingredientId, effectiveAt])
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  businessId     String
+  business       Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerId     String?
+  customer       Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  type           String
+  channel        String            @default("LANGSUNG")
+  title          String
+  grossAmount    Int
+  receivedAmount Int?
+  commissionCut  Int              @default(0)
+  netAmount      Int
+  date           DateTime          @default(now())
+  notes          String            @default("")
+  createdAt      DateTime          @default(now())
+  items          TransactionItem[]
+  pendingPayment PendingPayment?
+
+  @@index([businessId, date])
+  @@index([businessId, type, channel])
+}
+
+model TransactionItem {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  menuItemId    String?
+  menuItem      MenuItem?   @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  ingredientId  String?
+  quantity      Int
+  unitPrice     Int
+}
+
+model Customer {
+  id            String           @id @default(cuid())
+  businessId    String
+  business      Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String
+  type          String           @default("BARU")
+  phone         String           @default("")
+  transactions  Transaction[]
+  payments      PendingPayment[]
+
+  @@unique([businessId, name])
+}
+
+model PendingPayment {
+  id                 String                @id @default(cuid())
+  businessId         String
+  business           Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerId         String
+  customer           Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  transactionId      String?               @unique
+  transaction        Transaction?          @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  orderDescription   String
+  orderDate          DateTime              @default(now())
+  dueDate            DateTime
+  totalAmount        Int
+  paidAmount         Int                   @default(0)
+  remainingAmount    Int
+  status             String                @default("BELUM_LUNAS")
+  paidAt             DateTime?
+  createdAt          DateTime              @default(now())
+  reminderLogs       PaymentReminderLog[]
+
+  @@index([businessId, status, dueDate])
+}
+
+model PaymentReminderLog {
+  id               String        @id @default(cuid())
+  pendingPaymentId String
+  pendingPayment   PendingPayment @relation(fields: [pendingPaymentId], references: [id], onDelete: Cascade)
+  message          String
+  status           String        @default("DRAF")
+  createdAt        DateTime      @default(now())
+}
+
+model PlatformFee {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  platform     String
+  percent      Int
+  fixedFee     Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([businessId, platform])
+}
+
+model RecurringObligation {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  category    String
+  amount      Int
+  dueDay      Int
+  frequency   String   @default("BULANAN")
+  notes       String   @default("")
+}
+
+model AgentProposal {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  type        String
+  status      String   @default("MENUNGGU")
+  title       String
+  triggerReason String @default("")
+  beforeLabel String   @default("")
+  afterLabel  String   @default("")
+  payload     Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  decidedAt   DateTime?
+
+  @@index([businessId, status, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  actor       String
+  action      String
+  detail      Json
+  createdAt   DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+model ReportExport {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  periodStart  DateTime
+  periodEnd    DateTime
+  snapshotData Json
+  createdAt    DateTime @default(now())
+}
+
+model MonthlyReportAdjustment {
+  id                 String   @id @default(cuid())
+  businessId         String
+  business           Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  month              String
+  grossRevenue       Int?
+  appCommissionCut   Int?
+  operationalExpenses Int?
+
+  @@unique([businessId, month])
+}

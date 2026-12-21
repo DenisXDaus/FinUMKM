@@ -1,1 +1,51 @@
 # FinUMKM
+
+FinUMKM is a pnpm/npm workspace with a Next.js frontend and an Express API backed by PostgreSQL through Prisma.
+
+## Requirements
+
+- Node.js 20 or newer
+- PostgreSQL 15 or a PostgreSQL-compatible Neon database
+- pnpm 10 (recommended) or npm
+
+## Local setup
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL connection string. Keep `.env` private; it is ignored by Git.
+2. Set `SESSION_SECRET` to a random secret with at least 32 characters.
+3. Install dependencies from the repository root:
+
+   ```sh
+   pnpm install
+   ```
+
+   With npm, use `npm install` from the repository root.
+
+4. Stop any running backend process, then generate Prisma Client, apply migrations, and add the demo account:
+
+   ```sh
+   pnpm db:setup
+   ```
+
+   With npm, use `npm run db:setup`.
+
+5. Start both applications:
+
+   ```sh
+   pnpm dev
+   ```
+
+   With npm, use `npm run dev`.
+
+The frontend is available at `http://localhost:3000`; the API listens on `http://localhost:4000`. To run either separately, use `pnpm dev:frontend` / `pnpm dev:backend` or `npm run dev:frontend` / `npm run dev:backend`.
+
+The seeded demo login is `demo@finumkm.local` with password `FinUMKM-demo-2026`. Change these with `DEMO_EMAIL` and `DEMO_PASSWORD` before seeding if needed. The seed command does not overwrite an existing account.
+
+## Database commands
+
+- `pnpm db:generate` / `npm run db:generate` regenerates Prisma Client.
+- `pnpm db:setup` / `npm run db:setup` deploys migrations and runs the seed.
+- `pnpm build` / `npm run build` builds the backend and frontend.
+
+Set `NEXT_PUBLIC_API_URL` if the API is hosted somewhere other than `http://localhost:4000`. Set `CORS_ORIGIN` to the frontend origin(s), separated by commas.
+
+`GEMINI_API_KEY` is optional. Without it, chat uses deterministic, database-backed responses. With it, the backend sends the sanitized question and summarized business figures to Gemini; customer names, phone numbers, and email addresses are excluded. Gemini may create a price-change proposal, but all amounts are calculated by the backend and changes require owner approval.

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -39,6 +39,9 @@ export default function AppShell({ children }) {
     pendingApprovalsCount,
     menus,
     receivables,
+    authStatus,
+    authError,
+    logout,
     toasts,
     dismissToast,
   } = useFinance();
@@ -46,6 +49,16 @@ export default function AppShell({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const isPublicRoute = ["/", "/landing", "/login"].includes(pathname);
+
+  useEffect(() => {
+    if (authStatus === "loading") return;
+    if (!isPublicRoute && authStatus === "unauthenticated") {
+      router.replace("/login");
+    } else if (pathname === "/login" && authStatus === "authenticated") {
+      router.replace("/dashboard");
+    }
+  }, [authStatus, isPublicRoute, pathname, router]);
 
   const navItems = [
     {
@@ -180,12 +193,26 @@ export default function AppShell({ children }) {
     </div>
   );
 
-  if (pathname === "/login" || pathname === "/" || pathname === "/landing") {
+  if (isPublicRoute) {
     return (
       <>
         {toastOverlay}
         {children}
       </>
+    );
+  }
+
+  if (authStatus !== "authenticated") {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4 text-center">
+        <div className="clay-card max-w-sm p-6">
+          <p className="text-sm font-bold text-stone-100">
+            {authStatus === "loading"
+              ? "Memeriksa sesi dan memuat data usaha..."
+              : authError || "Sesi tidak aktif. Mengarahkan ke halaman masuk..."}
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -310,8 +337,13 @@ export default function AppShell({ children }) {
 
               <Link
                 href="/login"
-                title="Ke Halaman Login"
-                aria-label="Ke Halaman Login"
+                onClick={async (event) => {
+                  event.preventDefault();
+                  await logout();
+                  router.replace("/login");
+                }}
+                title="Keluar"
+                aria-label="Keluar"
                 className="clay-button-secondary h-9 w-9 rounded-full p-0 text-stone-300 hover:text-rose-400"
               >
                 <LogOut className="h-4 w-4" />
@@ -363,6 +395,23 @@ export default function AppShell({ children }) {
                     item.href === "/dashboard"
                       ? pathname === "/dashboard"
                       : pathname.startsWith(item.href);
+                  if (item.href === "/login") {
+                    return (
+                      <button
+                        key={item.href}
+                        type="button"
+                        onClick={async () => {
+                          await logout();
+                          router.replace("/login");
+                          setMobileMenuOpen(false);
+                        }}
+                        className="clay-button-secondary flex items-center justify-start gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold"
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">Keluar</span>
+                      </button>
+                    );
+                  }
                   return (
                     <Link
                       key={item.href}

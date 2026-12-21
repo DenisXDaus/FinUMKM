@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -16,7 +16,6 @@ import ClickSpark from "@/components/reactbits/ClickSpark";
 import {
   formatRupiah,
   formatTanggalIndo,
-  hitungPotonganKanal,
 } from "@/utils/format";
 
 const CHANNELS = ["LANGSUNG", "GOFOOD", "GRABFOOD", "SHOPEEFOOD"];
@@ -136,6 +135,7 @@ export default function CatatCepatPage() {
     profile,
     transactions,
     parseQuickNoteToDrafts,
+    quoteTransaction,
     addTransaction,
     updateTransaction,
     deleteTransaction,
@@ -149,74 +149,91 @@ export default function CatatCepatPage() {
   const [filterType, setFilterType] = useState("SEMUA");
 
   const [editingTrx, setEditingTrx] = useState(null);
+  const quoteSequence = useRef(0);
+  const editQuoteSequence = useRef(0);
 
-  const handleAnalyzeNote = (customText) => {
+  const handleAnalyzeNote = async (customText) => {
     const textToUse = (customText ?? rawNote).trim();
     if (!textToUse) return;
     setIsParsing(true);
-    setTimeout(() => {
-      const parsed = parseQuickNoteToDrafts(textToUse);
+    try {
+      const parsed = await parseQuickNoteToDrafts(textToUse);
       setDrafts(parsed);
+    } finally {
       setIsParsing(false);
-    }, 450);
+    }
   };
 
-  const handleDraftChange = (draftId, field, value) => {
+  const handleDraftChange = async (draftId, field, value) => {
+    const currentDraft = drafts.find((draft) => draft.draftId === draftId);
+    if (!currentDraft) return;
+    const updatedDraft = { ...currentDraft, [field]: value };
+    if (field === "type" && value === "PENGELUARAN") {
+      updatedDraft.channel = "LANGSUNG";
+      updatedDraft.newReceivable = undefined;
+      updatedDraft.ingredientPurchase = undefined;
+    }
+    if (field === "grossAmount" && updatedDraft.newReceivable) {
+      updatedDraft.newReceivable = {
+        ...updatedDraft.newReceivable,
+        totalAmount: Math.round(Number(value) || 0),
+        remainingAmount: Math.max(
+          0,
+          Math.round(Number(value) || 0) - updatedDraft.newReceivable.paidAmount,
+        ),
+      };
+    }
     setDrafts((prev) =>
-      prev.map((d) => {
-        if (d.draftId !== draftId) return d;
-        const next = { ...d, [field]: value };
-
-        const gross = Math.round(Number(next.grossAmount) || 0);
-        if (field === "type") {
-          if (value === "PENGELUARAN") {
-            next.channel = "LANGSUNG";
-            next.commissionCut = 0;
-            next.netAmount = gross;
-          } else {
-            const cut = hitungPotonganKanal(
-              gross,
-              next.channel,
-              profile.commissionPresets
-            );
-            next.commissionCut = cut;
-            next.netAmount = Math.max(0, gross - cut);
-          }
-        } else if (field === "channel" || field === "grossAmount") {
-          const cut =
-            next.type === "PENGELUARAN"
-              ? 0
-              : hitungPotonganKanal(
-                  gross,
-                  next.channel,
-                  profile.commissionPresets
-                );
-          next.grossAmount = gross;
-          next.commissionCut = cut;
-          next.netAmount =
-            next.type === "PENGELUARAN" ? gross : Math.max(0, gross - cut);
-        } else if (field === "commissionCut") {
-          const cut = Math.min(gross, Math.max(0, Math.round(Number(value) || 0)));
-          next.commissionCut = cut;
-          next.netAmount =
-            next.type === "PENGELUARAN" ? gross : Math.max(0, gross - cut);
-        }
-
-        return next;
-      })
+      prev.map((draft) =>
+        draft.draftId === draftId ? updatedDraft : draft,
+      ),
     );
+    const requestId = ++quoteSequence.current;
+    try {
+      const data = await quoteTransaction({
+        type: updatedDraft.type,
+        channel: updatedDraft.channel,
+        grossAmount:
+          updatedDraft.receivedAmount ?? updatedDraft.grossAmount,
+      });
+      if (requestId !== quoteSequence.current) return;
+      setDrafts((prev) =>
+        prev.map((d) =>
+          d.draftId === draftId
+            ? {
+                ...d,
+                commissionCut: data.commissionCut,
+                netAmount: data.netAmount,
+              }
+            : d,
+        ),
+      );
+    } catch (error) {
+      setDrafts((prev) =>
+        prev.map((d) =>
+          d.draftId === draftId
+            ? { ...d, quoteError: error.message }
+            : d,
+        ),
+      );
+    }
   };
 
-  const handleApproveDraft = (draft) => {
-    addTransaction(draft);
+  const handleApproveDraft = async (draft) => {
+    const saved = await addTransaction(draft);
+    if (!saved) return;
     setDrafts((prev) => prev.filter((d) => d.draftId !== draft.draftId));
     if (drafts.length <= 1) {
       setRawNote("");
     }
   };
 
-  const handleApproveAllDrafts = () => {
-    drafts.forEach((d) => addTransaction(d));
+  const handleApproveAllDrafts = async () => {
+    const pending = [...drafts];
+    for (const draft of pending) {
+      const saved = await addTransaction(draft);
+      if (!saved) return;
+    }
     setDrafts([]);
     setRawNote("");
   };
@@ -224,6 +241,37 @@ export default function CatatCepatPage() {
   const handleOpenEdit = useCallback((trx) => {
     setEditingTrx({ ...trx });
   }, []);
+
+  const handleEditingTransactionChange = async (patch) => {
+    if (!editingTrx) return;
+    const updated = { ...editingTrx, ...patch };
+    if (patch.type === "PENGELUARAN") updated.channel = "LANGSUNG";
+    setEditingTrx(updated);
+    const requestId = ++editQuoteSequence.current;
+    try {
+      const quote = await quoteTransaction({
+        type: updated.type,
+        channel: updated.channel,
+        grossAmount: updated.receivedAmount ?? updated.grossAmount,
+      });
+      if (requestId !== editQuoteSequence.current) return;
+      setEditingTrx((current) =>
+        current?.id === updated.id
+          ? {
+              ...current,
+              commissionCut: quote.commissionCut,
+              netAmount: quote.netAmount,
+            }
+          : current,
+      );
+    } catch (error) {
+      setEditingTrx((current) =>
+        current?.id === updated.id
+          ? { ...current, quoteError: error.message }
+          : current,
+      );
+    }
+  };
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
@@ -432,21 +480,15 @@ export default function CatatCepatPage() {
                   <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
                     <div>
                       <span className="block text-[10px] font-bold text-clay-muted">
-                        Potongan Komisi (Bisa Diedit)
+                          Potongan Komisi (Otomatis)
                       </span>
                       <input
                         type="number"
                         min="0"
-                        disabled={draft.type === "PENGELUARAN"}
+                          disabled
                         value={draft.commissionCut}
-                        onChange={(e) =>
-                          handleDraftChange(
-                            draft.draftId,
-                            "commissionCut",
-                            e.target.value
-                          )
-                        }
-                        className="clay-inset mt-0.5 w-32 px-2.5 py-1 text-xs font-extrabold text-clay-amberDark disabled:opacity-50"
+                          readOnly
+                          className="clay-inset mt-0.5 w-32 px-2.5 py-1 text-xs font-extrabold text-clay-amberDark disabled:opacity-70"
                       />
                     </div>
 
@@ -605,19 +647,7 @@ export default function CatatCepatPage() {
                   <select
                     value={editingTrx.type}
                     onChange={(e) => {
-                      const nextType = e.target.value;
-                      setEditingTrx({
-                        ...editingTrx,
-                        type: nextType,
-                        channel:
-                          nextType === "PENGELUARAN"
-                            ? "LANGSUNG"
-                            : editingTrx.channel,
-                        commissionCut:
-                          nextType === "PENGELUARAN"
-                            ? 0
-                            : editingTrx.commissionCut,
-                      });
+                      handleEditingTransactionChange({ type: e.target.value });
                     }}
                     className="clay-inset w-full px-3 py-2 text-xs font-bold text-clay-ink"
                   >
@@ -634,17 +664,7 @@ export default function CatatCepatPage() {
                     value={editingTrx.channel}
                     disabled={editingTrx.type === "PENGELUARAN"}
                     onChange={(e) => {
-                      const ch = e.target.value;
-                      const cut = hitungPotonganKanal(
-                        editingTrx.grossAmount,
-                        ch,
-                        profile.commissionPresets
-                      );
-                      setEditingTrx({
-                        ...editingTrx,
-                        channel: ch,
-                        commissionCut: cut,
-                      });
+                      handleEditingTransactionChange({ channel: e.target.value });
                     }}
                     className="clay-inset w-full px-3 py-2 text-xs font-bold text-clay-ink"
                   >
@@ -667,19 +687,8 @@ export default function CatatCepatPage() {
                     min="0"
                     value={editingTrx.grossAmount}
                     onChange={(e) => {
-                      const gross = Number(e.target.value) || 0;
-                      const cut =
-                        editingTrx.type === "PENGELUARAN"
-                          ? 0
-                          : hitungPotonganKanal(
-                              gross,
-                              editingTrx.channel,
-                              profile.commissionPresets
-                            );
-                      setEditingTrx({
-                        ...editingTrx,
-                        grossAmount: gross,
-                        commissionCut: cut,
+                      handleEditingTransactionChange({
+                        grossAmount: Number(e.target.value) || 0,
                       });
                     }}
                     className="clay-inset w-full px-3 py-2 text-xs font-extrabold tabular-nums text-clay-ink"
@@ -693,15 +702,10 @@ export default function CatatCepatPage() {
                   <input
                     type="number"
                     min="0"
-                    disabled={editingTrx.type === "PENGELUARAN"}
+                    disabled
                     value={editingTrx.commissionCut}
-                    onChange={(e) =>
-                      setEditingTrx({
-                        ...editingTrx,
-                        commissionCut: Number(e.target.value) || 0,
-                      })
-                    }
-                    className="clay-inset w-full px-3 py-2 text-xs font-extrabold tabular-nums text-clay-amberDark"
+                    readOnly
+                    className="clay-inset w-full px-3 py-2 text-xs font-extrabold tabular-nums text-clay-amberDark disabled:opacity-70"
                   />
                 </div>
               </div>

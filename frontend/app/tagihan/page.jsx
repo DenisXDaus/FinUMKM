@@ -39,32 +39,10 @@ const BUCKETS = [
   },
 ];
 
-function buatDrafWaSesuaiKategori(item, businessName) {
-  if (item.customerType === "LANGGANAN") {
-    return `Assalamualaikum ${item.customerName}, semoga Ibu/Bapak sehat dan lancar selalu kegiatannya 🙏😊\n\nTerima kasih banyak sudah selalu mempercayakan pesanan (${item.orderDescription}) di *${businessName}*. Izin mengingatkan dengan santai untuk sisa pelunasan sebesar *${formatRupiah(
-      item.remainingAmount
-    )}* (dari total ${formatRupiah(
-      item.totalAmount
-    )}, DP ${formatRupiah(item.paidAmount)}) yang jatuh tempo pada ${formatTanggalIndo(
-      item.dueDate
-    )}.\n\nBisa ditransfer atau tunai saat bertemu ya. Terima kasih banyak atas kerja sama baiknya selama ini! 🙏`;
-  }
-
-  return `Selamat siang Bapak/Ibu *${item.customerName}*,\n\nKami dari *${businessName}* mengucapkan terima kasih atas pesanan *${item.orderDescription}*.\n\nMelalui pesan ini kami izin menyampaikan rincian tagihan yang masih *Belum Lunas*:\n• Total Pesanan: ${formatRupiah(
-    item.totalAmount
-  )}\n• Sudah Dibayar (DP): ${formatRupiah(
-    item.paidAmount
-  )}\n• Sisa Pelunasan: *${formatRupiah(
-    item.remainingAmount
-  )}*\n• Tanggal Jatuh Tempo: ${formatTanggalIndo(
-    item.dueDate
-  )}\n\nMohon konfirmasinya apabila pembayaran sudah dijadwalkan. Terima kasih banyak atas kepercayaannya.`;
-}
-
 export default function TagihanPelunasanPage() {
   const {
-    profile,
     receivables,
+    createPaymentReminderDraft,
     recordWaReminderOpened,
     markReceivablePaid,
     showToast,
@@ -87,9 +65,11 @@ export default function TagihanPelunasanPage() {
     [unpaidItems]
   );
 
-  const openWaPanel = (item) => {
-    setWaDraftTarget(item);
-    setWaDraftText(buatDrafWaSesuaiKategori(item, profile.businessName));
+  const openWaPanel = async (item) => {
+    const draft = await createPaymentReminderDraft(item.id);
+    if (!draft) return;
+    setWaDraftTarget({ ...item, phone: draft.phone });
+    setWaDraftText(draft.message);
   };
 
   const handleCopyText = () => {
@@ -279,7 +259,7 @@ export default function TagihanPelunasanPage() {
                 <div className="flex items-center gap-2">
                   <span className="clay-pill bg-clay-mintSoft py-0.5 text-[10px] text-clay-mintDark">
                     <Sparkles className="h-3 w-3" />
-                    Draf AI Sesuai Kategori {waDraftTarget.customerType}
+                    Draf Sesuai Kategori {waDraftTarget.customerType}
                   </span>
                 </div>
                 <h3 className="mt-1.5 text-base font-extrabold text-clay-ink">
@@ -340,14 +320,27 @@ export default function TagihanPelunasanPage() {
                 <ClickSpark sparkColor="#22C55E">
                   <button
                     type="button"
-                    onClick={() => {
-                      recordWaReminderOpened(waDraftTarget.id);
+                    onClick={async () => {
+                      const phone = (waDraftTarget.phone || "").replace(/\D/g, "");
+                      if (!phone) {
+                        showToast("Nomor WhatsApp pelanggan belum tersedia.", "info");
+                        return;
+                      }
+                      const waPhone = phone.startsWith("0")
+                        ? `62${phone.slice(1)}`
+                        : phone;
+                      window.open(
+                        `https://wa.me/${waPhone}?text=${encodeURIComponent(waDraftText)}`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      );
+                      await recordWaReminderOpened(waDraftTarget.id, waDraftText);
                       setWaDraftTarget(null);
                     }}
                     className="clay-button-mint px-4 py-2 text-xs"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Simulasi Buka WhatsApp (Catat DIBUKA_WA)
+                    Buka WhatsApp
                   </button>
                 </ClickSpark>
               </div>

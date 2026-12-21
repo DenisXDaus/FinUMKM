@@ -95,7 +95,7 @@ export default function PrediksiKasPage() {
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E68A00]" />
               <div>
                 <h3 className="text-sm font-bold text-sky-100 tabular-nums sm:text-base">
-                  Tanggal {firstDeficit.dayOfMonth} Desember kas diperkirakan kurang{" "}
+                  Tanggal {firstDeficit.dateLabel} kas diperkirakan kurang{" "}
                   <span className="text-red-400">
                     -{formatRupiah(Math.abs(firstDeficit.saldo))}
                   </span>{" "}
@@ -147,8 +147,8 @@ export default function PrediksiKasPage() {
             </h2>
             <p className="text-xs font-medium text-clay-muted tabular-nums">
               Saldo awal: <strong>{formatRupiah(kpis.currentCash)}</strong> • Estimasi arus kas bersih harian:{" "}
-              <strong className="text-clay-mintDark">
-                +{formatRupiah(dailyOperatingNet)}/hari
+              <strong className={dailyOperatingNet >= 0 ? "text-clay-mintDark" : "text-clay-coralDark"}>
+              {formatRupiah(dailyOperatingNet)}/hari
               </strong>{" "}
               • Garis putus merah = batas kas Rp0
             </p>

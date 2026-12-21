@@ -64,8 +64,6 @@ backend/uploads/
 frontend/public/uploads/
 
 # package managers
-package-lock.json
-**/package-lock.json
 .pnpm-store/
 
 # vercel
