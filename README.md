@@ -48,4 +48,4 @@ The seeded demo login is `demo@finumkm.local` with password `FinUMKM-demo-2026`.
 
 Set `NEXT_PUBLIC_API_URL` if the API is hosted somewhere other than `http://localhost:4000`. Set `CORS_ORIGIN` to the frontend origin(s), separated by commas.
 
-`GEMINI_API_KEY` is optional. Without it, chat uses deterministic, database-backed responses. With it, the backend sends the sanitized question and summarized business figures to Gemini; customer names, phone numbers, and email addresses are excluded. Gemini may create a price-change proposal, but all amounts are calculated by the backend and changes require owner approval.
+`GEMINI_API_KEY` is optional. Without it, chat uses deterministic app guidance and database-backed financial responses. With it, Gemini can answer how-to questions for the documented app pages; these requests do not receive financial context or financial-action tools. Financial questions use summarized business figures supplied by the backend; customer names, phone numbers, and email addresses are excluded. Gemini may create a price-change proposal, but amounts are calculated by the backend and changes require owner approval.

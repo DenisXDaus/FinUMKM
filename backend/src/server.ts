@@ -15,6 +15,7 @@ import {
   getBusinessState,
 } from "./finance.js";
 import { GeminiError, generateGeminiReply } from "./gemini.js";
+import { APP_HELP_GUIDE, getAppHelpReply } from "./appHelp.js";
 
 const backendDir = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(backendDir, "../../.env") });
@@ -1501,6 +1502,7 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
   const businessId = businessIdOf(req);
   const state = await getBusinessState(businessId);
   const message = input.message.toLowerCase();
+  const appHelpReply = getAppHelpReply(input.message, input.page ?? "");
   let reply = "";
   let proposal: Record<string, unknown> | null = null;
 
@@ -1513,43 +1515,48 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
         model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
         message: input.message,
         page: input.page ?? "",
-        financeContext: {
-          kpis: state.kpis,
-          pendingApprovalsCount: state.pendingApprovalsCount,
-          menuPerformance: state.menus.map((menu) => ({
-            id: menu.id,
-            name: menu.name,
-            hpp: menu.hpp,
-            platforms: menu.platformAnalysis.map((platform) => ({
-              key: platform.key,
-              label: platform.label,
-              price: platform.price,
-              commission: platform.cut,
-              profit: platform.profit,
-              suggestedPrice: platform.suggestedPrice,
-            })),
-          })),
-          ingredientAlerts: state.elevatedIngredients.map((ingredient) => ({
-            name: ingredient.name,
-            increasePct: ingredient.increasePct,
-          })),
-          cashProjection: {
-            dailyOperatingNet: state.cashProjection30Days.dailyOperatingNet,
-            firstDeficit: state.cashProjection30Days.firstDeficit
-              ? {
-                  dateLabel: state.cashProjection30Days.firstDeficit.dateLabel,
-                  amount: Math.abs(state.cashProjection30Days.firstDeficit.saldo),
-                }
-              : null,
-          },
-          receivables: {
-            unpaidCount: state.receivables.filter((item) => item.status !== "LUNAS").length,
-            totalRemaining: state.receivables
-              .filter((item) => item.status !== "LUNAS")
-              .reduce((sum, item) => sum + item.remainingAmount, 0),
-          },
-          threeMonthSummary: state.threeMonthSummary,
-        },
+        appGuide: APP_HELP_GUIDE,
+        financeContext: appHelpReply
+          ? {}
+          : {
+              kpis: state.kpis,
+              pendingApprovalsCount: state.pendingApprovalsCount,
+              commissionPresets: state.profile.commissionPresets,
+              menuPerformance: state.menus.map((menu) => ({
+                id: menu.id,
+                name: menu.name,
+                hpp: menu.hpp,
+                platforms: menu.platformAnalysis.map((platform) => ({
+                  key: platform.key,
+                  label: platform.label,
+                  price: platform.price,
+                  commission: platform.cut,
+                  profit: platform.profit,
+                  suggestedPrice: platform.suggestedPrice,
+                })),
+              })),
+              ingredientAlerts: state.elevatedIngredients.map((ingredient) => ({
+                name: ingredient.name,
+                increasePct: ingredient.increasePct,
+              })),
+              cashProjection: {
+                dailyOperatingNet: state.cashProjection30Days.dailyOperatingNet,
+                firstDeficit: state.cashProjection30Days.firstDeficit
+                  ? {
+                      dateLabel: state.cashProjection30Days.firstDeficit.dateLabel,
+                      amount: Math.abs(state.cashProjection30Days.firstDeficit.saldo),
+                    }
+                  : null,
+              },
+              receivables: {
+                unpaidCount: state.receivables.filter((item) => item.status !== "LUNAS").length,
+                totalRemaining: state.receivables
+                  .filter((item) => item.status !== "LUNAS")
+                  .reduce((sum, item) => sum + item.remainingAmount, 0),
+              },
+              threeMonthSummary: state.threeMonthSummary,
+            },
+        allowFinancialActions: !appHelpReply,
       });
     } catch (error) {
       if (error instanceof GeminiError) throw new HttpError(error.message, error.status);
@@ -1557,7 +1564,7 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
     }
 
     reply = result.text;
-    if (result.functionCall?.name === "propose_app_price_change") {
+    if (!appHelpReply && result.functionCall?.name === "propose_app_price_change") {
       const { menuName, platform } = result.functionCall.args;
       const menu = state.menus.find(
         (item) => item.name.toLocaleLowerCase() === menuName.toLocaleLowerCase(),
@@ -1602,13 +1609,37 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
         reply = `Saya menyiapkan usulan harga untuk ${menu.name} di ${analysis.label}. Perubahan belum diterapkan dan menunggu persetujuan Anda.`;
       }
     }
-  } else {
-    reply =
-      `Saldo kas saat ini ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(state.kpis.currentCash)}. ` +
-      `Ada ${state.pendingApprovalsCount} usulan yang menunggu keputusan.`;
   }
 
-  if (!geminiApiKey && /(boncos|gofood|grabfood|shopeefood|potongan|aplikasi)/.test(message)) {
+  if (!geminiApiKey && appHelpReply) {
+    reply = appHelpReply;
+  } else if (
+    !geminiApiKey &&
+    /(saldo kas|kas saat ini|saldo sekarang|uang tunai)/.test(message) &&
+    !/(30 hari|prediksi|minus|aman)/.test(message)
+  ) {
+    reply = `Saldo kas saat ini ${new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(state.kpis.currentCash)}.`;
+  } else if (!geminiApiKey && /(komisi|potongan)/.test(message)) {
+    const platforms = [
+      ["GOFOOD", /\bgofood\b/],
+      ["GRABFOOD", /\bgrabfood\b/],
+      ["SHOPEEFOOD", /\bshopeefood\b/],
+    ] as const;
+    const selected = platforms.filter(([, pattern]) => pattern.test(message));
+    const fees = selected.length
+      ? selected
+      : platforms;
+    reply = fees
+      .map(([platform]) => {
+        const fee = state.profile.commissionPresets[platform];
+        return `${fee.label}: ${fee.percent}%${fee.fixedFee ? ` + Rp${new Intl.NumberFormat("id-ID").format(fee.fixedFee)}` : ""}`;
+      })
+      .join(". ");
+  } else if (!geminiApiKey && /(boncos|menu mana|margin terendah|untung paling rendah)/.test(message)) {
     const worst = state.menus
       .flatMap((menu) => menu.platformAnalysis.slice(1).map((platform) => ({ menu, platform })))
       .sort((left, right) => left.platform.profit - right.platform.profit)[0];
@@ -1665,6 +1696,11 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
       : "Belum ada kenaikan harga bahan yang melewati ambang usaha.";
   } else if (!geminiApiKey && /(cicilan|laporan|untung|laba)/.test(message)) {
     reply = `Rata-rata untung bersih tiga bulan terakhir adalah Rp${new Intl.NumberFormat("id-ID").format(state.threeMonthSummary.avgMonthlyNet)}. Batas cicilan aman berdasarkan rasio ${state.threeMonthSummary.ratio}% adalah Rp${new Intl.NumberFormat("id-ID").format(state.threeMonthSummary.safeInstallmentLimit)} per bulan.`;
+  }
+
+  if (!reply) {
+    reply =
+      "Saya bisa membantu menjelaskan halaman dan cara memakai fitur FinUMKM, serta menjawab pertanyaan keuangan berdasarkan data usaha. Sebutkan nama fitur atau halaman yang ingin Anda tanyakan.";
   }
 
   await audit(businessId, actorOf(req), "COPILOT_QUERY", {
