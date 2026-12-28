@@ -160,20 +160,6 @@ export default function LoginPage() {
                     {item.char}
                   </span>
                 ))}
-
-                <svg
-                  viewBox="0 0 80 80"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2 -right-2 z-30 h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12"
-                >
-                  <polygon
-                    points="40,4 48,24 68,14 58,34 78,40 58,46 68,66 48,56 40,76 32,56 12,66 22,46 2,40 22,34 12,14 32,24"
-                    fill="#FFFFFF"
-                    stroke="#0F172A"
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                  />
-                </svg>
               </span>
             </h1>
           </div>
@@ -406,22 +392,26 @@ export default function LoginPage() {
         </div>
       </main>
 
-      {/* Bottom Full-Bleed Kinetic Marquee Ribbon */}
-      <div className="w-screen overflow-hidden border-t border-[#1E3A5F] bg-[#1E3A5F] py-3.5 text-white">
-        <div className="animate-marquee items-center whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.2em]">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center">
-              {MARQUEE_ITEMS.map((item, idx) => (
-                <span
-                  key={`${dup}-${item}-${idx}`}
-                  className="inline-flex items-center gap-8 pr-8"
-                >
-                  <span>{item}</span>
-                  <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
-                </span>
+      {/* Bottom Full-Bleed Kinetic Marquee Ribbon (Gaya Sobekan Kertas) */}
+      <div className="w-screen pt-3">
+        <div className="torn-marquee py-3 text-white">
+          <div className="overflow-hidden">
+            <div className="animate-marquee items-center whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.2em]">
+              {[0, 1].map((dup) => (
+                <div key={dup} className="flex shrink-0 items-center">
+                  {MARQUEE_ITEMS.map((item, idx) => (
+                    <span
+                      key={`${dup}-${item}-${idx}`}
+                      className="inline-flex items-center gap-8 pr-8"
+                    >
+                      <span>{item}</span>
+                      <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+                    </span>
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </div>
