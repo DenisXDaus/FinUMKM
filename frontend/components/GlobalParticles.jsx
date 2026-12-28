@@ -8,7 +8,7 @@ export default function GlobalParticles() {
   const pathname = usePathname();
   const { isLight } = useTheme();
 
-  if (pathname !== "/") {
+  if (pathname !== "/" && pathname !== "/login") {
     return null;
   }
 
@@ -18,11 +18,7 @@ export default function GlobalParticles() {
       className="no-print pointer-events-none fixed inset-0 z-0"
     >
       <UmkmIconParticles
-        colors={
-          isLight
-            ? ["#3B82F6", "#64748B", "#475569"]
-            : ["#ffffff", "#bfdbfe", "#60a5fa"]
-        }
+        colors={["#1E3A5F", "#0D9488", "#64748B"]}
         iconCount={52}
         dotCount={95}
         speed={0.28}

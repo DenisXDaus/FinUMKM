@@ -19,6 +19,7 @@ export default function InteractiveClayRobot({
   showBody = false,
   halfBody = false,
   headOnly = false,
+  peekPose = false, // Pose mengintip: sayap mencengkeram ujung atas, hanya kepala ikut kursor
   still = false,
   interactivePoke = false,
   className = "",
@@ -110,6 +111,14 @@ export default function InteractiveClayRobot({
     const actions = {};
     let currentActionName = null;
 
+    // Referensi node untuk mode peekPose (badan diam, hanya kepala ikut kursor, sayap melambai saat diklik)
+    let headNode = null;
+    let bodyNode = null;
+    const headBaseQuat = new THREE.Quaternion();
+    const bodyBasePos = new THREE.Vector3();
+    const headOffsetQuat = new THREE.Quaternion();
+    const headOffsetEuler = new THREE.Euler(0, 0, 0, "YXZ");
+
     const switchAction = (nextName) => {
       if (!actions[nextName] || currentActionName === nextName) return;
       const nextAction = actions[nextName];
@@ -165,6 +174,32 @@ export default function InteractiveClayRobot({
             -headCenter.z * targetScale
           );
           camera.position.set(0, 0.02, 4.1);
+        } else if (peekPose) {
+          // Mode berdiri utuh menghadap depan: badan diam, hanya kepala ikut kursor, sayap melambai saat diklik
+          const shadowNode = root.getObjectByName("GroundShadow");
+          if (shadowNode) shadowNode.visible = false;
+
+          headNode = root.getObjectByName("HeadPivot");
+          bodyNode = root.getObjectByName("BodyGroup");
+          if (headNode) headBaseQuat.copy(headNode.quaternion);
+          if (bodyNode) bodyBasePos.copy(bodyNode.position);
+
+          root.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(root);
+          const boxSize = new THREE.Vector3();
+          const boxCenter = new THREE.Vector3();
+          box.getSize(boxSize);
+          box.getCenter(boxCenter);
+
+          const maxAxis = Math.max(boxSize.x, boxSize.y, boxSize.z) || 1;
+          const targetScale = 2.35 / maxAxis;
+          root.scale.setScalar(targetScale);
+
+          root.position.set(
+            -boxCenter.x * targetScale,
+            -boxCenter.y * targetScale - 0.04,
+            -boxCenter.z * targetScale
+          );
         } else if (halfBody) {
           // Mode potret setengah badan close-up di dalam bingkai lingkaran (seperti avatar 3D)
           const shadowNode = root.getObjectByName("GroundShadow");
@@ -292,7 +327,14 @@ export default function InteractiveClayRobot({
       if (mixer) {
         const isPoked = now < pokeUntilRef.current;
         const m = moodRef.current;
-        if (m === "thinking" && actions.Talk) {
+        if (peekPose) {
+          // Saat diklik/ditekan, jalankan animasi sayap melambai bawaan GLB (HoverWave)
+          if (isPoked && actions.HoverWave) {
+            switchAction("HoverWave");
+          } else if (actions.Idle) {
+            switchAction("Idle");
+          }
+        } else if (m === "thinking" && actions.Talk) {
           switchAction("Talk");
         } else if ((isPoked || hoverRef.current || m === "happy") && actions.HoverWave) {
           switchAction("HoverWave");
@@ -314,7 +356,23 @@ export default function InteractiveClayRobot({
         pokeSpinRef.current = 0;
       }
 
-      if (!reduceMotion) {
+      if (peekPose) {
+        // Badan diam terkunci di tempat, hanya leher-kepala yang menoleh mengikuti kursor (tidak pernah terakumulasi)
+        if (bodyNode) bodyNode.position.copy(bodyBasePos);
+        if (headNode) {
+          headNode.quaternion.copy(headBaseQuat);
+          if (!reduceMotion) {
+            headOffsetEuler.set(
+              pointer.curY * 0.32,
+              pointer.curX * 0.65,
+              0,
+              "YXZ"
+            );
+            headOffsetQuat.setFromEuler(headOffsetEuler);
+            headNode.quaternion.multiply(headOffsetQuat);
+          }
+        }
+      } else if (!reduceMotion) {
         const floatY = Math.sin(now * 0.0024) * 0.045;
         const hopY = Math.sin(pokeSpinRef.current * Math.PI) * 0.16;
         pivotGroup.position.y = floatY + hopY;
@@ -358,7 +416,7 @@ export default function InteractiveClayRobot({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [headOnly, halfBody, still]);
+  }, [headOnly, halfBody, peekPose, still]);
 
   const handleClick = () => {
     if (!interactivePoke) return;

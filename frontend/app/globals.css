@@ -40,12 +40,94 @@
     scroll-behavior: smooth;
   }
 
+  html.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  html.lenis body {
+    overflow-x: clip;
+  }
+
   body {
     min-height: 100vh;
+    font-size: 16px;
     color: #FAFAFA;
     overflow-x: hidden;
     background-color: #0A0A0C;
   }
+
+  /* SRS 5.1: Form input minimal 16px untuk mencegah auto-zoom di perangkat mobile */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* ==================== EDITORIAL GRID & CINEMATIC LANDING UTILITIES ==================== */
+.editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+html[data-theme="light"] .editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.editorial-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(20, 21, 28, 0.86) 0%, rgba(12, 13, 18, 0.92) 100%);
+  box-shadow:
+    0 24px 54px -26px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+}
+
+html[data-theme="light"] .editorial-card {
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.92) 100%);
+  box-shadow:
+    0 22px 46px -26px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpinSlow 26s linear infinite;
+}
+
+@keyframes marqueeLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLoop 24s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 @layer components {
@@ -126,19 +208,18 @@
     border-color: var(--mb-line);
   }
 
-  /* Kartu Saldo Violet Menyala */
+  /* Kartu Saldo Utama (SRS 5.1: Navy #1E3A5F -> Teal #0D9488) */
   .glass-amber-card {
     position: relative;
     overflow: hidden;
     border-radius: 1.35rem;
     background:
-      radial-gradient(circle at 74% 58%, rgba(56, 189, 248, 0.65), transparent 52%),
-      radial-gradient(circle at 22% 22%, rgba(96, 165, 250, 0.85), transparent 62%),
-      linear-gradient(135deg, #38BDF8 0%, #2563EB 55%, #2563EB 100%);
-    border: 1px solid rgba(255, 255, 255, 0.32);
+      radial-gradient(circle at 82% 24%, rgba(13, 148, 136, 0.55), transparent 56%),
+      linear-gradient(135deg, #1E3A5F 0%, #163152 55%, #0D9488 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     box-shadow:
-      0 18px 34px -10px rgba(37, 99, 235, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.48);
+      0 18px 34px -10px rgba(30, 58, 95, 0.42),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
   }
   .glass-amber-card::after {
     content: "";
@@ -463,90 +544,92 @@
   85% { transform: rotate(6deg); }
 }
 
-/* ==================== LIGHT MODE (MAGIC BENTO LIGHT THEME) ==================== */
+/* ==================== LIGHT MODE (SRS 5.1: NAVY #1E3A5F, TEAL #0D9488, LATAR #F8FAFC / #FFFFFF) ==================== */
 html[data-theme="light"] {
-  --glass-bg: #F4F4F6;
+  --glass-bg: #F8FAFC;
   --glass-surface: #FFFFFF;
-  --glass-border: rgba(24, 24, 27, 0.08);
-  --glass-ink: #18181b;
-  --glass-muted: rgba(24, 24, 27, 0.6);
-  --glass-accent: #18181b;
+  --glass-border: rgba(30, 58, 95, 0.12);
+  --glass-ink: #0F172A;
+  --glass-muted: #475569;
+  --glass-accent: #1E3A5F;
 
-  /* React Bits <MagicBento /> Light Theme Tokens */
-  --mb-surface: linear-gradient(180deg, #ffffff 0%, #f7f7f9 100%);
-  --mb-edge: rgba(24, 24, 27, 0.08);
+  /* Light Theme Tokens aligned with SRS 5.1 */
+  --mb-surface: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  --mb-edge: rgba(30, 58, 95, 0.12);
   --mb-highlight: rgba(255, 255, 255, 1);
-  --mb-shadow: 0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16);
-  --mb-tile: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
-  --mb-tile-edge: rgba(24, 24, 27, 0.08);
+  --mb-shadow: 0 20px 44px -28px rgba(30, 58, 95, 0.22), 0 6px 16px -12px rgba(15, 23, 42, 0.12);
+  --mb-tile: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  --mb-tile-edge: rgba(30, 58, 95, 0.14);
   --mb-tile-highlight: rgba(255, 255, 255, 1);
-  --mb-tile-shadow: 0 4px 10px -5px rgba(24, 24, 27, 0.22);
-  --mb-well: rgba(24, 24, 27, 0.025);
-  --mb-well-edge: rgba(24, 24, 27, 0.06);
-  --mb-ink: #18181b;
-  --mb-muted: rgba(24, 24, 27, 0.6);
-  --mb-faint: rgba(24, 24, 27, 0.3);
-  --mb-line: rgba(24, 24, 27, 0.08);
-  --mb-glow-rgb: 24, 24, 27;
-  --mb-glow-alpha: 0.5;
-  --mb-spot-alpha: 0.035;
+  --mb-tile-shadow: 0 4px 10px -5px rgba(30, 58, 95, 0.18);
+  --mb-well: rgba(30, 58, 95, 0.03);
+  --mb-well-edge: rgba(30, 58, 95, 0.1);
+  --mb-ink: #0F172A;
+  --mb-muted: #475569;
+  --mb-faint: rgba(15, 23, 42, 0.35);
+  --mb-line: rgba(30, 58, 95, 0.12);
+  --mb-glow-rgb: 13, 148, 136;
+  --mb-glow-alpha: 0.45;
+  --mb-spot-alpha: 0.04;
 
-  background-color: #F4F4F6;
-  color: #18181b;
+  background-color: #F8FAFC;
+  color: #0F172A;
   color-scheme: light;
 }
 
 html[data-theme="light"] body {
-  color: #18181b;
-  background-color: #F4F4F6;
+  color: #0F172A;
+  background-color: #F8FAFC;
   background-image: none;
 }
 
 html[data-theme="light"] .clay-button-primary {
-  background: #18181b;
-  color: #FFFFFF;
-  border: 1px solid #18181b;
-  box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.25);
+  background: #1E3A5F;
+  color: #FFFFFF !important;
+  border: 1px solid #1E3A5F;
+  box-shadow: 0 8px 20px -8px rgba(30, 58, 95, 0.45);
 }
 html[data-theme="light"] .clay-button-primary:hover {
-  background: #27272A;
+  background: #152B47;
+  border-color: #152B47;
 }
 
 html[data-theme="light"] .clay-button-secondary:hover {
-  filter: brightness(0.97);
-  color: #18181b;
+  filter: brightness(0.98);
+  border-color: #0D9488;
+  color: #1E3A5F;
 }
 
 html[data-theme="light"] .clay-inset {
-  background: #F4F4F5;
-  color: #09090B;
-  border: 1px solid #E4E4E7;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
   box-shadow: none;
 }
 html[data-theme="light"] .clay-inset::placeholder {
-  color: #71717A;
+  color: #64748B;
 }
 html[data-theme="light"] .clay-inset:focus-within,
 html[data-theme="light"] .clay-inset:focus {
   background: #FFFFFF;
-  border-color: #18181B;
-  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
 }
 html[data-theme="light"] select.clay-inset option {
   background-color: #FFFFFF;
-  color: #09090B;
+  color: #0F172A;
 }
 
 html[data-theme="light"] .clay-pill {
-  background: #F4F4F5;
-  color: #18181B;
-  border: 1px solid #E4E4E7;
+  background: #FFFFFF;
+  color: #1E3A5F;
+  border: 1px solid rgba(30, 58, 95, 0.16);
 }
 
 html[data-theme="light"] .clay-alert-warm {
-  background: #F4F4F5;
-  border: 1px solid #E4E4E7;
-  color: #18181B;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
 }
 
 html[data-theme="light"] .clay-alert-rose {
@@ -585,7 +668,7 @@ html[data-theme="light"] .text-stone-400,
 html[data-theme="light"] .text-stone-500,
 html[data-theme="light"] .text-slate-300,
 html[data-theme="light"] .text-slate-400 {
-  color: #64748B !important;
+  color: #475569 !important;
 }
 
 html[data-theme="light"] .text-clay-indigo,
@@ -594,14 +677,21 @@ html[data-theme="light"] .text-\[\#6C63FF\],
 html[data-theme="light"] .text-\[\#5750E8\],
 html[data-theme="light"] .text-blue-300,
 html[data-theme="light"] .text-blue-400 {
-  color: #1D4ED8 !important;
+  color: #1E3A5F !important;
 }
 
+html[data-theme="light"] .text-teal-300,
+html[data-theme="light"] .text-teal-400,
 html[data-theme="light"] .text-sky-300,
 html[data-theme="light"] .text-sky-200\/80,
-html[data-theme="light"] .text-sky-100,
+html[data-theme="light"] .text-sky-100 {
+  color: #0D9488 !important;
+}
+
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-400,
 html[data-theme="light"] .text-clay-amberDark {
-  color: #0284C7 !important;
+  color: #B45309 !important;
 }
 
 html[data-theme="light"] .text-emerald-300,

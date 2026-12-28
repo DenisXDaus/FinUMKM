@@ -14,7 +14,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="id"
-      data-theme="dark"
+      data-theme="light"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

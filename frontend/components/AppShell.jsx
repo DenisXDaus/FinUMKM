@@ -25,7 +25,6 @@ import { useFinance } from "@/context/FinanceContext";
 import Dock from "@/components/reactbits/Dock";
 import FloatingAiCopilot from "@/components/FloatingAiCopilot";
 import MagicBentoEffects from "@/components/MagicBentoEffects";
-import ThemeToggle from "@/components/ThemeToggle";
 import {
   ClayBowlLogo,
   ClayOwnerAvatar,
@@ -239,7 +238,6 @@ export default function AppShell({ children }) {
             </Link>
 
             <div className="flex items-center gap-2">
-              <ThemeToggle compact />
               <Link
                 href="/persetujuan"
                 aria-label="Notifikasi Persetujuan AI"
@@ -308,8 +306,6 @@ export default function AppShell({ children }) {
                   </div>
                 )}
               </div>
-
-              <ThemeToggle />
 
               <Link
                 href="/persetujuan"
