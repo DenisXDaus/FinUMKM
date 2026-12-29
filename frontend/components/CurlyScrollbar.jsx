@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const LOOP_PATH =
-  "M 24 14 C 18 58, 52 96, 50 124 C 48 150, 18 148, 20 122 C 22 96, 54 128, 34 190 C 18 238, 54 252, 50 282 C 46 308, 16 306, 20 278 C 24 250, 54 290, 32 350 C 16 394, 52 406, 48 434 C 44 458, 18 456, 22 430 C 26 404, 48 446, 36 506";
+  "M 40 12 C 66 56, 16 102, 50 156 C 74 196, 18 242, 46 294 C 68 336, 14 388, 54 440 C 76 472, 20 518, 44 568 C 68 618, 16 668, 52 720 C 72 752, 28 784, 44 808";
 
 export default function CurlyScrollbar({ lenisRef }) {
   const trackRef = useRef(null);
@@ -119,30 +119,30 @@ export default function CurlyScrollbar({ lenisRef }) {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       title="Klik atau geser untuk scroll"
-      className={`fixed right-1.5 top-24 bottom-8 z-40 hidden w-12 select-none items-center justify-center touch-none md:flex lg:right-3 lg:w-14 ${
+      className={`fixed right-1 top-16 bottom-4 z-40 hidden w-14 select-none items-center justify-center touch-none md:flex lg:right-2.5 lg:w-16 ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
       <svg
-        viewBox="0 0 64 520"
+        viewBox="0 0 84 820"
         fill="none"
-        preserveAspectRatio="none"
-        className="h-full w-full overflow-visible"
+        preserveAspectRatio="xMidYMid meet"
+        className="h-full w-full overflow-visible drop-shadow-[0_2px_4px_rgba(30,58,95,0.14)]"
       >
         <defs>
           {/* Filter tekstur kuas/krayon organik ala goresan tangan */}
-          <filter id="crayonScrollTexture" x="-20%" y="-5%" width="140%" height="110%">
+          <filter id="crayonScrollTexture" x="-25%" y="-5%" width="150%" height="110%">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.065"
+              baseFrequency="0.055"
               numOctaves="3"
-              seed="7"
+              seed="11"
               result="noise"
             />
             <feDisplacementMap
               in="SourceGraphic"
               in2="noise"
-              scale="3.2"
+              scale="3.6"
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -159,8 +159,8 @@ export default function CurlyScrollbar({ lenisRef }) {
         <path
           d={LOOP_PATH}
           stroke="#1E3A5F"
-          strokeOpacity="0.14"
-          strokeWidth="6.5"
+          strokeOpacity="0.15"
+          strokeWidth="6"
           strokeLinecap="round"
           strokeLinejoin="round"
           filter="url(#crayonScrollTexture)"
@@ -171,7 +171,7 @@ export default function CurlyScrollbar({ lenisRef }) {
           ref={progressPathRef}
           d={LOOP_PATH}
           stroke="url(#curlyScrollGrad)"
-          strokeWidth="7.5"
+          strokeWidth="7"
           strokeLinecap="round"
           strokeLinejoin="round"
           filter="url(#crayonScrollTexture)"
@@ -180,8 +180,8 @@ export default function CurlyScrollbar({ lenisRef }) {
         {/* Titik penanda di ujung garis */}
         <circle
           ref={dotRef}
-          cx="24"
-          cy="14"
+          cx="40"
+          cy="12"
           r="5.5"
           fill="#FFFFFF"
           stroke="#1E3A5F"
