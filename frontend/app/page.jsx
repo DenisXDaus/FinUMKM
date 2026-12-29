@@ -710,17 +710,10 @@ export default function LandingPage() {
         >
           {/* Main Poster Stage */}
           <div className="relative flex w-full flex-1 flex-col justify-between py-4 sm:py-3">
-            {/* Center Group: Callout mobile + finUMKM + Ayam 3D */}
-            <div className="relative my-auto flex w-full flex-col items-center justify-center py-4 sm:py-2">
-              {/* Mobile-only Callout */}
-              <div className="hero-meta relative z-30 mb-6 flex w-full items-center justify-center sm:hidden">
-                <span className="text-xs font-semibold tracking-tight text-[#1E3A5F]">
-                  Asisten Keuangan Kuliner
-                </span>
-              </div>
-
-              {/* Center Stage: Adaptif terhadap lebar & tinggi layar (pas di laptop maupun monitor besar) */}
-              <div className="relative flex w-full items-center justify-center pt-10 pb-8 sm:pt-14 sm:pb-4">
+            {/* Center Group: finUMKM + Ayam 3D + Callout Panah */}
+            <div className="relative my-auto flex w-full flex-col items-start justify-center py-4 sm:items-center sm:py-2">
+              {/* Center Stage: Adaptif terhadap lebar & tinggi layar (pas di HP, laptop, maupun monitor besar) */}
+              <div className="relative flex w-full items-center justify-start pt-16 pb-6 sm:justify-center sm:pt-14 sm:pb-4">
               {/* Subtle Radial Halo Behind U & Mascot */}
               <div
                 aria-hidden="true"
@@ -732,7 +725,7 @@ export default function LandingPage() {
               {/* Giant Full-Width Poster Wordmark: fin + U(with 3D Rooster inside) + MKM */}
               <h1
                 aria-label="finUMKM"
-                className="hero-parallax-text relative z-10 flex w-full select-none items-baseline justify-center leading-[0.82]"
+                className="hero-parallax-text relative z-10 flex w-full select-none items-baseline justify-start leading-[0.82] sm:justify-center"
               >
                 {/* Kiri: f i n */}
                 <span className="pointer-events-none flex shrink-0 items-baseline overflow-visible">
@@ -755,7 +748,34 @@ export default function LandingPage() {
 
                 {/* Tengah: Ayam 3D mengintip di sisi kiri belakang huruf U */}
                 <span className="relative mx-[0.6vw] inline-flex shrink-0 items-end justify-center overflow-visible">
-                  {/* Callout + Panah terkunci langsung ke posisi ayam 3D (selalu mengarah tepat ke ayam di semua ukuran layar) */}
+                  {/* Callout + Panah Mobile (di kanan atas ayam, panah melengkung ke kiri bawah menunjuk ayam) */}
+                  <div className="hero-meta pointer-events-none absolute -top-[48%] left-[14%] z-30 flex items-center gap-1.5 whitespace-nowrap sm:hidden">
+                    <svg
+                      viewBox="0 0 64 28"
+                      fill="none"
+                      className="h-5 w-11 shrink-0 -scale-x-100 text-[#1E3A5F]"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 16 C14 4, 28 24, 24 14 C20 4, 44 4, 58 22"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M52 22 L59 23 L58 15"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="text-xs font-semibold tracking-tight text-[#1E3A5F]">
+                      Asisten Keuangan Kuliner
+                    </span>
+                  </div>
+
+                  {/* Callout + Panah Desktop/Tablet terkunci langsung ke posisi ayam 3D */}
                   <div className="hero-meta pointer-events-none absolute -top-[34%] right-[112%] z-30 hidden items-center gap-2.5 whitespace-nowrap sm:flex">
                     <span className="text-base font-semibold tracking-tight text-[#1E3A5F] lg:text-lg">
                       Asisten Keuangan Kuliner
