@@ -86,7 +86,7 @@ export default function AppShell({ children }) {
       badge: unpaidCount,
     },
     {
-      href: "/menu-aplikasi",
+      href: "/menu",
       label: "Menu & Harga",
       shortLabel: "Menu",
       icon: UtensilsCrossed,
@@ -108,7 +108,7 @@ export default function AppShell({ children }) {
       { label: "Beranda (Ringkasan)", sub: "Kondisi warung & hal perlu perhatian", href: "/dashboard" },
       { label: "Catat & Riwayat", sub: "Input penjualan, belanja & komisi aplikasi", href: "/catat" },
       { label: "Tagihan Belum Lunas", sub: "Pelunasan DP & pengingat WhatsApp", href: "/catat?tab=tagihan" },
-      { label: "Menu & Harga Jual", sub: "Modal bahan & untung GoFood, Grab, Shopee", href: "/menu-aplikasi" },
+      { label: "Menu & Harga Jual", sub: "Modal bahan & untung GoFood, Grab, Shopee", href: "/menu" },
       { label: "Laporan Untung-Rugi & PDF", sub: "Rekap 3 bulan & cicilan aman", href: "/rekap" },
       { label: "Perkiraan Kas 30 Hari", sub: "Jadwal sewa & pengeluaran rutin", href: "/rekap?tab=kas" },
       { label: "Saran & Persetujuan", sub: "Tinjau usulan penyesuaian harga", href: "/persetujuan" },
@@ -116,7 +116,7 @@ export default function AppShell({ children }) {
       ...menus.map((m) => ({
         label: m.name,
         sub: `Menu • Harga warung Rp${m.basePrice.toLocaleString("id-ID")}`,
-        href: "/menu-aplikasi",
+        href: "/menu",
       })),
       ...receivables.map((r) => ({
         label: `Tagihan ${r.customerName}`,

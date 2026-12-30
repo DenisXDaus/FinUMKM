@@ -21,7 +21,7 @@ const PAGE_CONTEXT_MAP = {
     label: "Membaca: Persetujuan AI",
     chips: ["Cek dampak telur naik", "Cek menu boncos GoFood"],
   },
-  "/menu-aplikasi": {
+  "/menu": {
     label: "Membaca: Menu & Aplikasi",
     chips: ["Menu mana boncos di GoFood?", "Cek dampak telur naik"],
   },

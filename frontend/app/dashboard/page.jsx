@@ -524,7 +524,7 @@ export default function DashboardPage() {
             {[
               { href: "/catat", label: "Catat", icon: PenSquare },
               { href: "/catat?tab=tagihan", label: "Tagihan", icon: Receipt },
-              { href: "/menu-aplikasi", label: "Menu", icon: ShieldCheck },
+              { href: "/menu", label: "Menu", icon: ShieldCheck },
               { href: "/rekap", label: "Laporan", icon: FileText },
             ].map((act) => {
               const Icon = act.icon;

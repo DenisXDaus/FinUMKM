@@ -407,7 +407,7 @@ export default function LandingPage() {
       metricLabel: "KOMISI APLIKASI",
       metricValue: "20% + Rp1.000",
       badge: "Untung Terjaga",
-      href: "/menu-aplikasi",
+      href: "/menu",
     },
     {
       step: "03",
