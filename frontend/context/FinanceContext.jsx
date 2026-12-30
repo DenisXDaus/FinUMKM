@@ -406,6 +406,54 @@ export function FinanceProvider({ children }) {
     [mutate],
   );
 
+  const updateIngredient = useCallback(
+    (id, payload) =>
+      mutate(
+        `/api/ingredients/${encodeURIComponent(id)}`,
+        { method: "PATCH", body: payload },
+        `Data bahan "${payload.name}" berhasil diperbarui.`,
+      ),
+    [mutate],
+  );
+
+  const deleteIngredient = useCallback(
+    async (id) => {
+      const removed = finance.ingredients.find((item) => item.id === id);
+      const result = await mutate(
+        `/api/ingredients/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+        null,
+      );
+      if (result) {
+        showToast(
+          "Bahan baku berhasil dihapus.",
+          "success",
+          removed
+            ? {
+                label: "Urungkan",
+                onClick: () =>
+                  mutate(
+                    "/api/ingredients",
+                    {
+                      method: "POST",
+                      body: {
+                        name: removed.name,
+                        unit: removed.unit,
+                        pricePerUnit: removed.pricePerUnit,
+                        supplier: removed.supplier || "",
+                      },
+                    },
+                    "Bahan baku berhasil dikembalikan.",
+                  ),
+              }
+            : null,
+        );
+      }
+      return result;
+    },
+    [finance.ingredients, mutate, showToast],
+  );
+
   const triggerIngredientImpactApproval = useCallback(
     async (id) => {
       const data = await mutate(
@@ -657,6 +705,8 @@ export function FinanceProvider({ children }) {
       quoteMenu,
       deleteMenu,
       addIngredient,
+      updateIngredient,
+      deleteIngredient,
       updateIngredientPrice,
       triggerIngredientImpactApproval,
       createAppPriceProposal,
@@ -699,6 +749,8 @@ export function FinanceProvider({ children }) {
       quoteMenu,
       deleteMenu,
       addIngredient,
+      updateIngredient,
+      deleteIngredient,
       updateIngredientPrice,
       triggerIngredientImpactApproval,
       createAppPriceProposal,

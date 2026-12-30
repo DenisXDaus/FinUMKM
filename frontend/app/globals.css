@@ -718,8 +718,8 @@ html[data-theme="light"] .text-clay-coralDark {
 }
 
 /* Teks putih di atas kartu kaca terang jadi gelap, kecuali di tombol/badge berwarna */
-html[data-theme="light"] .clay-card .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-blue-"]),
-html[data-theme="light"] .clay-card-sm .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not([class*="from-blue-"]) {
+html[data-theme="light"] .clay-card .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not(.bg-\[\#1E3A5F\]):not(.bg-\[\#0D9488\]):not([class*="from-blue-"]),
+html[data-theme="light"] .clay-card-sm .text-white:not(.clay-button-primary):not(.clay-button-mint):not(.clay-button-coral):not(.bg-blue-500):not(.bg-emerald-500):not(.bg-red-500):not(.bg-\[\#1E3A5F\]):not(.bg-\[\#0D9488\]):not([class*="from-blue-"]) {
   color: #0F172A !important;
 }
 
@@ -729,6 +729,10 @@ html[data-theme="light"] .clay-button-mint,
 html[data-theme="light"] .clay-button-mint *,
 html[data-theme="light"] .clay-button-coral,
 html[data-theme="light"] .clay-button-coral *,
+html[data-theme="light"] .bg-\[\#1E3A5F\],
+html[data-theme="light"] .bg-\[\#1E3A5F\] *,
+html[data-theme="light"] .bg-\[\#0D9488\],
+html[data-theme="light"] .bg-\[\#0D9488\] *,
 html[data-theme="light"] .bg-blue-500,
 html[data-theme="light"] .bg-emerald-500,
 html[data-theme="light"] .bg-red-500,

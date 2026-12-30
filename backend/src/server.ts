@@ -627,6 +627,75 @@ app.patch("/api/ingredients/:id/price", requireAuth, asyncRoute(async (req, res)
   await refreshState(res, businessId);
 }));
 
+const ingredientUpdateSchema = ingredientSchema.extend({
+  note: z.string().trim().max(300).optional().default("Pembaruan data bahan"),
+});
+
+app.patch("/api/ingredients/:id", requireAuth, asyncRoute(async (req, res) => {
+  const input = bodyOf(ingredientUpdateSchema, req);
+  const businessId = businessIdOf(req);
+  const id = routeParam(req, "id");
+  const existing = await prisma.ingredient.findFirst({
+    where: { id, businessId },
+    include: { prices: { orderBy: { effectiveAt: "desc" }, take: 1 } },
+  });
+  if (!existing) throw new HttpError("Bahan baku tidak ditemukan.", 404);
+
+  const quantityBaseUnit = input.unit === "pcs" ? 1 : 1000;
+  const newPackPrice = Math.round(input.pricePerUnit * quantityBaseUnit);
+  const latestPrice = existing.prices[0];
+  const priceChanged =
+    !latestPrice ||
+    latestPrice.packPrice !== newPackPrice ||
+    latestPrice.quantityBaseUnit !== quantityBaseUnit;
+
+  await prisma.ingredient.update({
+    where: { id },
+    data: {
+      name: input.name,
+      baseUnit: input.unit,
+      supplier: input.supplier,
+      ...(priceChanged
+        ? {
+            prices: {
+              create: {
+                packPrice: newPackPrice,
+                quantityBaseUnit,
+                note: input.note || "Pembaruan data bahan",
+              },
+            },
+          }
+        : {}),
+    },
+  });
+
+  await audit(businessId, actorOf(req), "INGREDIENT_UPDATED", {
+    ingredientId: id,
+    name: input.name,
+  });
+  await refreshState(res, businessId);
+}));
+
+app.delete("/api/ingredients/:id", requireAuth, asyncRoute(async (req, res) => {
+  const businessId = businessIdOf(req);
+  const id = routeParam(req, "id");
+  const existing = await prisma.ingredient.findFirst({
+    where: { id, businessId },
+  });
+  if (!existing) throw new HttpError("Bahan baku tidak ditemukan.", 404);
+
+  await prisma.$transaction([
+    prisma.recipeLine.deleteMany({ where: { ingredientId: id } }),
+    prisma.ingredient.delete({ where: { id } }),
+  ]);
+
+  await audit(businessId, actorOf(req), "INGREDIENT_DELETED", {
+    ingredientId: id,
+    name: existing.name,
+  });
+  await refreshState(res, businessId);
+}));
+
 app.post("/api/ingredients/:id/impact", requireAuth, asyncRoute(async (req, res) => {
   const proposal = await createIngredientImpactProposal(
     businessIdOf(req),
@@ -819,14 +888,47 @@ async function createTransaction(req: express.Request, res: express.Response) {
 app.post("/api/transactions", requireAuth, asyncRoute(createTransaction));
 
 app.patch("/api/transactions/:id", requireAuth, asyncRoute(async (req, res) => {
-  const input = bodyOf(transactionShape.omit({ id: true, newReceivable: true, ingredientPurchase: true }), req);
+  const patchSchema = transactionShape
+    .omit({ id: true, ingredientPurchase: true })
+    .extend({
+      newReceivable: transactionShape.shape.newReceivable.nullable().optional(),
+    });
+  const input = bodyOf(patchSchema, req);
   const businessId = businessIdOf(req);
   const existing = await prisma.transaction.findFirst({
     where: { id: routeParam(req, "id"), businessId },
     include: { pendingPayment: true },
   });
   if (!existing) throw new HttpError("Transaksi tidak ditemukan.", 404);
-  const receivedAmount = input.receivedAmount ?? existing.receivedAmount ?? input.grossAmount;
+
+  let customerId: string | null | undefined = existing.customerId;
+  if (input.type === "PEMASUKAN" && input.newReceivable) {
+    const customer = await prisma.customer.upsert({
+      where: {
+        businessId_name: { businessId, name: input.newReceivable.customerName },
+      },
+      create: {
+        businessId,
+        name: input.newReceivable.customerName,
+        type: input.newReceivable.customerType,
+        phone: input.newReceivable.phone,
+      },
+      update: {
+        type: input.newReceivable.customerType,
+        ...(input.newReceivable.phone ? { phone: input.newReceivable.phone } : {}),
+      },
+    });
+    customerId = customer.id;
+  }
+
+  const receivedAmount =
+    input.type === "PENGELUARAN"
+      ? input.grossAmount
+      : input.newReceivable
+        ? input.receivedAmount ?? input.newReceivable.paidAmount
+        : input.newReceivable === null
+          ? input.grossAmount
+          : input.receivedAmount ?? existing.receivedAmount ?? input.grossAmount;
   const business = await prisma.business.findUnique({
     where: { id: businessId },
     include: { platformFees: true },
@@ -839,11 +941,13 @@ app.patch("/api/transactions/:id", requireAuth, asyncRoute(async (req, res) => {
       : calculateCommission(receivedAmount, input.channel, fee);
   const netAmount =
     input.type === "PENGELUARAN" ? input.grossAmount : receivedAmount - commissionCut;
+  const trxDate = input.date ? new Date(`${input.date}T12:00:00.000Z`) : existing.date;
+
   await prisma.$transaction(async (tx) => {
     await tx.transaction.update({
       where: { id: existing.id },
       data: {
-        date: input.date ? new Date(`${input.date}T12:00:00.000Z`) : existing.date,
+        date: trxDate,
         type: input.type,
         channel: input.type === "PENGELUARAN" ? "LANGSUNG" : input.channel,
         title: input.title,
@@ -852,13 +956,52 @@ app.patch("/api/transactions/:id", requireAuth, asyncRoute(async (req, res) => {
         commissionCut,
         netAmount,
         notes: input.notes,
+        ...(customerId !== undefined ? { customerId } : {}),
       },
     });
-    if (existing.pendingPayment) {
-      const remainingAmount = Math.max(
-        0,
-        existing.pendingPayment.totalAmount - receivedAmount,
-      );
+
+    if (input.type === "PEMASUKAN" && input.newReceivable && customerId) {
+      const details = input.newReceivable;
+      const remaining = Math.max(0, details.totalAmount - details.paidAmount);
+      const dueDate = details.dueDate
+        ? new Date(`${details.dueDate}T12:00:00.000Z`)
+        : new Date(Date.now() + 7 * 86_400_000);
+      if (existing.pendingPayment) {
+        await tx.pendingPayment.update({
+          where: { id: existing.pendingPayment.id },
+          data: {
+            customerId,
+            orderDescription: details.orderDescription,
+            orderDate: trxDate,
+            dueDate,
+            totalAmount: details.totalAmount,
+            paidAmount: details.paidAmount,
+            remainingAmount: remaining,
+            status: remaining === 0 ? "LUNAS" : "BELUM_LUNAS",
+            paidAt: remaining === 0 ? new Date() : null,
+          },
+        });
+      } else {
+        await tx.pendingPayment.create({
+          data: {
+            businessId,
+            customerId,
+            transactionId: existing.id,
+            orderDescription: details.orderDescription,
+            orderDate: trxDate,
+            dueDate,
+            totalAmount: details.totalAmount,
+            paidAmount: details.paidAmount,
+            remainingAmount: remaining,
+            status: remaining === 0 ? "LUNAS" : "BELUM_LUNAS",
+            ...(remaining === 0 ? { paidAt: new Date() } : {}),
+          },
+        });
+      }
+    } else if (input.newReceivable === null && existing.pendingPayment) {
+      await tx.pendingPayment.delete({ where: { id: existing.pendingPayment.id } });
+    } else if (existing.pendingPayment) {
+      const remainingAmount = Math.max(0, input.grossAmount - receivedAmount);
       await tx.pendingPayment.update({
         where: { id: existing.pendingPayment.id },
         data: {
@@ -870,6 +1013,7 @@ app.patch("/api/transactions/:id", requireAuth, asyncRoute(async (req, res) => {
         },
       });
     }
+
     await tx.auditLog.create({
       data: {
         businessId,

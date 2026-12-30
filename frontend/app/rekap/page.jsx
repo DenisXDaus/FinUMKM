@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   CheckCircle2,
   Download,
@@ -8,6 +9,7 @@ import {
   Pencil,
   Printer,
   ShieldCheck,
+  TrendingUp,
   X,
 } from "lucide-react";
 import {
@@ -30,6 +32,10 @@ import {
   formatWaktuCetakWIB,
 } from "@/utils/format";
 
+const PrediksiKasSection = dynamic(() => import("@/app/prediksi/page"), {
+  ssr: false,
+});
+
 export default function RekapKeuanganPdfPage() {
   const {
     profile,
@@ -40,6 +46,7 @@ export default function RekapKeuanganPdfPage() {
     showToast,
   } = useFinance();
 
+  const [activeTab, setActiveTab] = useState("REKAP");
   const [chartMounted, setChartMounted] = useState(false);
   const [printedAt, setPrintedAt] = useState("");
   const [editMode, setEditMode] = useState(false);
@@ -49,6 +56,12 @@ export default function RekapKeuanganPdfPage() {
   useEffect(() => {
     setChartMounted(true);
     setPrintedAt(formatWaktuCetakWIB(new Date()));
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "kas") {
+        setActiveTab("KAS");
+      }
+    }
   }, []);
 
   const { rows, totals, avgMonthlyNet, safeInstallmentLimit, ratio } =
@@ -144,6 +157,38 @@ export default function RekapKeuanganPdfPage() {
 
   return (
     <div className="space-y-5">
+      {/* Tab Laporan: Rekap Untung-Rugi & PDF | Perkiraan Kas 30 Hari */}
+      <div className="no-print flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("REKAP")}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+            activeTab === "REKAP"
+              ? "bg-[#1E3A5F] text-white shadow-sm"
+              : "clay-button-secondary text-clay-ink"
+          }`}
+        >
+          <FileSpreadsheet className="h-3.5 w-3.5" />
+          <span>Rekap Untung-Rugi &amp; PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("KAS")}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+            activeTab === "KAS"
+              ? "bg-[#1E3A5F] text-white shadow-sm"
+              : "clay-button-secondary text-clay-ink"
+          }`}
+        >
+          <TrendingUp className="h-3.5 w-3.5" />
+          <span>Perkiraan Kas 30 Hari</span>
+        </button>
+      </div>
+
+      {activeTab === "KAS" ? (
+        <PrediksiKasSection />
+      ) : (
+      <>
       {/* Header & Tombol Aksi */}
       <section className="no-print clay-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
@@ -560,6 +605,8 @@ export default function RekapKeuanganPdfPage() {
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

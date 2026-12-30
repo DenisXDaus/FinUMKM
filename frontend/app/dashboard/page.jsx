@@ -195,7 +195,7 @@ export default function DashboardPage() {
                 </h3>
                 <p className="text-xs font-medium text-stone-400">
                   {chartMode === "30H"
-                    ? "Perkiraan saldo kas dasar vs jika tagihan lunas"
+                    ? "Perkiraan saldo kas 30 hari ke depan"
                     : "Riwayat saldo kas harian 7 hari terakhir"}
                 </p>
               </div>
@@ -204,10 +204,6 @@ export default function DashboardPage() {
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-blue-400" />
                   Arus Kas Dasar
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-stone-100" />
-                  Jika Tagihan Lunas
                 </span>
               </div>
             </div>
@@ -255,12 +251,7 @@ export default function DashboardPage() {
                         />
                       )}
                       <Tooltip
-                        formatter={(val, name) => [
-                          formatRupiah(val),
-                          name === "saldo"
-                            ? "Proyeksi Kas"
-                            : "Jika Tagihan Lunas",
-                        ]}
+                        formatter={(val) => [formatRupiah(val), "Saldo Kas"]}
                         contentStyle={{
                           backgroundColor: "rgba(15, 23, 42, 0.94)",
                           borderRadius: "12px",
@@ -270,7 +261,7 @@ export default function DashboardPage() {
                           fontWeight: 600,
                         }}
                       />
-                      {/* Kurva Oranye Hangat Utama */}
+                      {/* Kurva Arus Kas Utama */}
                       <Line
                         type="monotone"
                         dataKey="saldo"
@@ -278,15 +269,6 @@ export default function DashboardPage() {
                         strokeWidth={2.6}
                         dot={false}
                         activeDot={{ r: 5, fill: "#3B82F6", stroke: "#FFF", strokeWidth: 2 }}
-                      />
-                      {/* Kurva Putih Putus-putus Pembanding */}
-                      <Line
-                        type="monotone"
-                        dataKey="saldoDenganTagihan"
-                        stroke="#EFF6FF"
-                        strokeWidth={2}
-                        strokeDasharray="5 5"
-                        dot={false}
                       />
                     </LineChart>
                   ) : (
@@ -420,68 +402,30 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Catat Cepat Ringkas di Bawah Rasio */}
-              <form
-                onSubmit={handleQuickSubmit}
-                className="mt-3.5 flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={quickText}
-                  onChange={(e) => setQuickText(e.target.value)}
-                  placeholder='Catat cepat: "Beli telur 5 kg 170rb"'
-                  className="clay-inset flex-1 px-3 py-2 text-xs text-white"
-                />
-                <button
-                  type="submit"
-                  className="clay-button-primary shrink-0 px-3.5 py-2 text-xs"
+              {/* Pintasan ke Halaman Catat (satu pintu pencatatan yang jelas) */}
+              <div className="mt-4">
+                <Link
+                  href="/catat"
+                  className="clay-button-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-
-              {quickDraft && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-[11px] tabular-nums">
-                  <span className="truncate font-semibold text-stone-100">
-                    {quickDraft.title} ({formatRupiah(quickDraft.netAmount)})
-                  </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setQuickDraft(null)}
-                      className="rounded-lg bg-white/10 px-2 py-1 text-stone-300"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const saved = await addTransaction(quickDraft);
-                        if (!saved) return;
-                        setQuickDraft(null);
-                        setQuickText("");
-                      }}
-                      className="rounded-lg bg-emerald-500 px-2.5 py-1 font-bold text-white"
-                    >
-                      Simpan
-                    </button>
-                  </div>
-                </div>
-              )}
+                  <PenSquare className="h-3.5 w-3.5" />
+                  <span>+ Catat Transaksi Hari Ini</span>
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* Kartu Persetujuan AI (HITL) */}
+          {/* Kartu Saran & Perlu Perhatian */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-base font-bold text-stone-100">
-                Persetujuan AI (HITL)
+                Perlu Perhatian Hari Ini
               </h2>
               <Link
                 href="/persetujuan"
                 className="text-xs font-semibold text-blue-300 hover:underline"
               >
-                Semua ({pendingApprovals.length})
+                Lihat Semua ({pendingApprovals.length})
               </Link>
             </div>
 
@@ -492,8 +436,8 @@ export default function DashboardPage() {
                     <p className="text-xs font-bold leading-snug text-white">
                       {activeProposal.title}
                     </p>
-                    <span className="shrink-0 rounded-full border border-blue-400/35 bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">
-                      MENUNGGU
+                    <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-400">
+                      Perlu Cek
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-stone-400">
@@ -575,13 +519,13 @@ export default function DashboardPage() {
             {profile.businessName}
           </h2>
 
-          {/* 4 Tombol Aksi Bulat Kaca (Persis Transfer | Receive | Bill | Top up) */}
+          {/* 4 Pintasan Cepat Utama */}
           <div className="mt-4 grid w-full grid-cols-4 gap-2">
             {[
               { href: "/catat", label: "Catat", icon: PenSquare },
-              { href: "/persetujuan", label: "HITL", icon: ShieldCheck },
-              { href: "/tagihan", label: "Tagihan", icon: Receipt },
-              { href: "/rekap", label: "Rekap", icon: FileText },
+              { href: "/catat?tab=tagihan", label: "Tagihan", icon: Receipt },
+              { href: "/menu-aplikasi", label: "Menu", icon: ShieldCheck },
+              { href: "/rekap", label: "Laporan", icon: FileText },
             ].map((act) => {
               const Icon = act.icon;
               return (
@@ -614,8 +558,8 @@ export default function DashboardPage() {
 
             <div className="mt-5 flex items-end justify-between gap-2 tabular-nums">
               <div>
-                <span className="block text-[10px] font-medium text-stone-400">
-                  Margin Bersih
+                <span className="block text-xs font-medium text-stone-400">
+                  Untung Bersih
                 </span>
                 <span className="text-sm font-bold text-blue-300">
                   {marginPercentText}%
@@ -623,8 +567,8 @@ export default function DashboardPage() {
               </div>
 
               <div className="text-right">
-                <span className="block text-[10px] font-medium text-stone-400">
-                  Saldo Kas Saat Iniaa
+                <span className="block text-xs font-medium text-stone-400">
+                  Saldo Kas Saat Ini
                 </span>
                 <span className="text-lg font-bold tracking-tight text-white">
                   {formatRupiah(kpis.currentCash)}
@@ -667,7 +611,7 @@ export default function DashboardPage() {
             )}
 
             <Link
-              href="/tagihan"
+              href="/catat?tab=tagihan"
               className="clay-card-sm flex items-center justify-between px-4 py-3 text-xs font-semibold text-stone-100 transition hover:border-blue-400/40"
             >
               <span>Kelola & Kirim Pengingat WA</span>

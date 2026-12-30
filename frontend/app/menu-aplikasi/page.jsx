@@ -7,6 +7,7 @@ import {
   Award,
   Calculator,
   ChefHat,
+  ChevronDown,
   Flame,
   History,
   Package,
@@ -44,30 +45,42 @@ export default function MenuAplikasiPage() {
     saveMenu,
     deleteMenu,
     addIngredient,
+    updateIngredient,
+    deleteIngredient,
     updateIngredientPrice,
     triggerIngredientImpactApproval,
     createAppPriceProposal,
   } = useFinance();
 
   const [activeTab, setActiveTab] = useState("RESEP");
+  const [expandedMenuIds, setExpandedMenuIds] = useState({});
+
+  const toggleMenuDetail = (id) => {
+    setExpandedMenuIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // State Form Resep & Konversi Satuan Otomatis (Tab 1)
   const [editingMenu, setEditingMenu] = useState(null);
   const [menuQuote, setMenuQuote] = useState(null);
   const [selectedIngId, setSelectedIngId] = useState(ingredients[0]?.id || "");
-  const [inputQty, setInputQty] = useState("100");
+  const [inputQty, setInputQty] = useState("0");
   const [inputUnit, setInputUnit] = useState("gram");
 
   // State Update Harga Bahan & Tambah Bahan (Tab 2)
   const [priceModalIng, setPriceModalIng] = useState(null);
-  const [newPackPrice, setNewPackPrice] = useState("");
-  const [priceNote, setPriceNote] = useState("");
+  const [editIngForm, setEditIngForm] = useState({
+    name: "",
+    unit: "gram",
+    packPrice: "",
+    supplier: "",
+    note: "Pembaruan data bahan",
+  });
 
   const [showAddIng, setShowAddIng] = useState(false);
   const [newIngForm, setNewIngForm] = useState({
     name: "",
     unit: "gram",
-    packPrice: "25000",
+    packPrice: "0",
     supplier: "",
   });
 
@@ -102,10 +115,11 @@ export default function MenuAplikasiPage() {
         id: "",
         name: "",
         category: "Makanan Utama",
-        basePrice: 20000,
-        appPrices: { GOFOOD: 25000, GRABFOOD: 25000, SHOPEEFOOD: 25000 },
+        basePrice: 0,
+        appPrices: { GOFOOD: 0, GRABFOOD: 0, SHOPEEFOOD: 0 },
         recipe: [],
       });
+      setInputQty("0");
     }
     if (ingredients[0]) {
       setSelectedIngId(ingredients[0].id);
@@ -184,7 +198,7 @@ export default function MenuAplikasiPage() {
                 Daftar Menu & Modal Bahan per Porsi ({menus.length})
               </h2>
               <p className="text-xs font-medium text-clay-muted">
-                Modal bahan dihitung otomatis dari takaran resep × harga bahan baku terbaruuu.
+                Modal bahan dihitung otomatis dari takaran resep × harga bahan baku terbaru.
               </p>
             </div>
             <button
@@ -197,11 +211,15 @@ export default function MenuAplikasiPage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {menus.map((menu) => {
+          {(() => {
+            const renderMenuCard = (menu) => {
               const hpp = menu.hpp;
               const profit = menu.directProfit;
               const marginPct = menu.marginPct;
+              const isExpanded = Boolean(expandedMenuIds[menu.id]);
+              const gofoodPrice = menu.appPrices?.GOFOOD ?? menu.basePrice;
+              const grabfoodPrice = menu.appPrices?.GRABFOOD ?? menu.basePrice;
+              const shopeefoodPrice = menu.appPrices?.SHOPEEFOOD ?? menu.basePrice;
 
               return (
                 <SpotlightCard key={menu.id} className="p-5">
@@ -237,8 +255,8 @@ export default function MenuAplikasiPage() {
                     </div>
                   </div>
 
-                  {/* Ringkasan Harga Jual, Modal Bahan, Untung Bersih */}
-                  <div className="mt-3.5 grid grid-cols-3 gap-2 text-xs tabular-nums">
+                  {/* Harga Jual Semua Kanal: Warung, GoFood, GrabFood, ShopeeFood */}
+                  <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs tabular-nums sm:grid-cols-4">
                     <div className="clay-inset p-2.5">
                       <span className="block text-[10px] font-bold text-clay-muted">
                         Harga Warung
@@ -249,55 +267,124 @@ export default function MenuAplikasiPage() {
                     </div>
                     <div className="clay-inset p-2.5">
                       <span className="block text-[10px] font-bold text-clay-muted">
-                        Modal Bahan
+                        GoFood
                       </span>
-                      <span className="text-sm font-extrabold text-clay-coralDark">
-                        {formatRupiah(hpp)}
+                      <span className="text-sm font-extrabold text-clay-ink">
+                        {formatRupiah(gofoodPrice)}
                       </span>
                     </div>
-                    <div className="rounded-2xl bg-clay-mintSoft/70 p-2.5">
-                      <span className="block text-[10px] font-bold text-clay-mintDark">
-                        Untung ({marginPct}%)
+                    <div className="clay-inset p-2.5">
+                      <span className="block text-[10px] font-bold text-clay-muted">
+                        GrabFood
                       </span>
-                      <span className="text-sm font-extrabold text-clay-mintDark">
-                        {formatRupiah(profit)}
+                      <span className="text-sm font-extrabold text-clay-ink">
+                        {formatRupiah(grabfoodPrice)}
+                      </span>
+                    </div>
+                    <div className="clay-inset p-2.5">
+                      <span className="block text-[10px] font-bold text-clay-muted">
+                        ShopeeFood
+                      </span>
+                      <span className="text-sm font-extrabold text-clay-ink">
+                        {formatRupiah(shopeefoodPrice)}
                       </span>
                     </div>
                   </div>
 
-                  {/* Rincian Resep */}
-                  <div className="mt-3.5">
-                    <p className="text-[11px] font-extrabold text-clay-muted">
-                      Rincian Takaran Bahan per Porsi:
-                    </p>
-                    <div className="mt-1.5 space-y-1">
-                      {menu.recipe.map((r) => {
-                        const ing = ingMap.get(r.ingredientId);
-                        if (!ing) return null;
-                        const cost = r.cost;
-                        return (
-                          <div
-                            key={r.ingredientId}
-                            className="flex items-center justify-between rounded-xl bg-[#F6F8FD] px-3 py-1.5 text-xs tabular-nums"
-                          >
-                            <span className="font-semibold text-clay-ink">
-                              {ing.name}{" "}
-                              <span className="text-clay-muted">
-                                ({r.qtyBase} {ing.unit})
-                              </span>
-                            </span>
-                            <span className="font-bold text-clay-ink">
-                              {formatRupiah(cost)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  {/* Tombol Toggle Detail */}
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => toggleMenuDetail(menu.id)}
+                      className="clay-button-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#1E3A5F]"
+                    >
+                      <span>{isExpanded ? "Tutup Detail" : "Lihat Detail"}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
                   </div>
+
+                  {/* Isi Detail: Modal Bahan, Untung, dan Rincian Takaran */}
+                  {isExpanded && (
+                    <div className="mt-3.5 space-y-3.5 border-t border-slate-100 pt-3.5">
+                      <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+                        <div className="clay-inset p-2.5">
+                          <span className="block text-[10px] font-bold text-clay-muted">
+                            Modal Bahan
+                          </span>
+                          <span className="text-sm font-extrabold text-clay-coralDark">
+                            {formatRupiah(hpp)}
+                          </span>
+                        </div>
+                        <div className="rounded-2xl bg-clay-mintSoft/70 p-2.5">
+                          <span className="block text-[10px] font-bold text-clay-mintDark">
+                            Untung ({marginPct}%)
+                          </span>
+                          <span className="text-sm font-extrabold text-clay-mintDark">
+                            {formatRupiah(profit)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-extrabold text-clay-muted">
+                          Rincian Takaran Bahan per Porsi:
+                        </p>
+                        <div className="mt-1.5 space-y-1">
+                          {menu.recipe.length > 0 ? (
+                            menu.recipe.map((r) => {
+                              const ing = ingMap.get(r.ingredientId);
+                              if (!ing) return null;
+                              const cost = r.cost;
+                              return (
+                                <div
+                                  key={r.ingredientId}
+                                  className="flex items-center justify-between rounded-xl bg-[#F6F8FD] px-3 py-1.5 text-xs tabular-nums"
+                                >
+                                  <span className="font-semibold text-clay-ink">
+                                    {ing.name}{" "}
+                                    <span className="text-clay-muted">
+                                      ({r.qtyBase} {ing.unit})
+                                    </span>
+                                  </span>
+                                  <span className="font-bold text-clay-ink">
+                                    {formatRupiah(cost)}
+                                  </span>
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <p className="rounded-xl bg-[#F6F8FD] px-3 py-2 text-xs text-clay-muted">
+                              Belum ada takaran bahan. Klik tombol Resep untuk menambahkan.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </SpotlightCard>
               );
-            })}
-          </div>
+            };
+
+            return (
+              <>
+                <div className="space-y-4 md:hidden">
+                  {menus.map(renderMenuCard)}
+                </div>
+                <div className="hidden grid-cols-2 items-start gap-4 md:grid">
+                  <div className="space-y-4">
+                    {menus.filter((_, idx) => idx % 2 === 0).map(renderMenuCard)}
+                  </div>
+                  <div className="space-y-4">
+                    {menus.filter((_, idx) => idx % 2 === 1).map(renderMenuCard)}
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </section>
       )}
 
@@ -327,7 +414,15 @@ export default function MenuAplikasiPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => setShowAddIng((v) => !v)}
+                onClick={() => {
+                  setNewIngForm({
+                    name: "",
+                    unit: "gram",
+                    packPrice: "0",
+                    supplier: "",
+                  });
+                  setShowAddIng(true);
+                }}
                 className="clay-button-primary px-4 py-2 text-xs"
               >
                 <Plus className="h-4 w-4" />
@@ -337,91 +432,157 @@ export default function MenuAplikasiPage() {
           </div>
 
           {showAddIng && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const mult = newIngForm.unit === "pcs" ? 1 : 1000;
-                addIngredient({
-                  name: newIngForm.name,
-                  unit: newIngForm.unit,
-                  pricePerUnit: Number(newIngForm.packPrice) / mult,
-                  supplier: newIngForm.supplier,
-                });
-                setShowAddIng(false);
-                setNewIngForm({
-                  name: "",
-                  unit: "gram",
-                  packPrice: "25000",
-                  supplier: "",
-                });
-              }}
-              className="clay-card grid grid-cols-1 gap-3 p-4 sm:grid-cols-5"
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tambah Bahan Baku Baru"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+              onClick={() => setShowAddIng(false)}
             >
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                  Nama Bahan Baku
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Keju Parut / Tepung Bumbu"
-                  value={newIngForm.name}
-                  onChange={(e) =>
-                    setNewIngForm({ ...newIngForm, name: e.target.value })
-                  }
-                  className="clay-inset w-full px-3 py-2 text-xs font-bold"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                  Satuan Dasar Resep
-                </label>
-                <select
-                  value={newIngForm.unit}
-                  onChange={(e) =>
-                    setNewIngForm({ ...newIngForm, unit: e.target.value })
-                  }
-                  className="clay-inset w-full px-3 py-2 text-xs font-bold"
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_28px_70px_-14px_rgba(15,23,42,0.32)] sm:p-6"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-extrabold text-clay-ink">
+                      Tambah Bahan Baku Baru
+                    </h3>
+                    <p className="mt-0.5 text-xs font-medium text-clay-muted">
+                      Masukkan nama bahan, satuan resep, dan harga beli pasarnya.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddIng(false)}
+                    aria-label="Tutup pop-up"
+                    className="clay-button-secondary h-8 w-8 rounded-full p-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const mult = newIngForm.unit === "pcs" ? 1 : 1000;
+                    addIngredient({
+                      name: newIngForm.name,
+                      unit: newIngForm.unit,
+                      pricePerUnit: Number(newIngForm.packPrice) / mult,
+                      supplier: newIngForm.supplier,
+                    });
+                    setShowAddIng(false);
+                    setNewIngForm({
+                      name: "",
+                      unit: "gram",
+                      packPrice: "0",
+                      supplier: "",
+                    });
+                  }}
+                  className="mt-5 space-y-4"
                 >
-                  <option value="gram">gram (beli per kg)</option>
-                  <option value="ml">ml (beli per liter)</option>
-                  <option value="pcs">pcs (satuan)</option>
-                </select>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-clay-ink">
+                      Nama Bahan Baku
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      placeholder="Contoh: Keju Parut / Tepung Bumbu"
+                      value={newIngForm.name}
+                      onChange={(e) =>
+                        setNewIngForm({ ...newIngForm, name: e.target.value })
+                      }
+                      className="clay-inset w-full px-3.5 py-2.5 text-sm font-bold text-clay-ink"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-clay-ink">
+                        Satuan Dasar Resep
+                      </label>
+                      <select
+                        value={newIngForm.unit}
+                        onChange={(e) =>
+                          setNewIngForm({ ...newIngForm, unit: e.target.value })
+                        }
+                        className="clay-inset w-full px-3.5 py-2.5 text-sm font-bold text-clay-ink"
+                      >
+                        <option value="gram">gram (beli per kg)</option>
+                        <option value="ml">ml (beli per liter)</option>
+                        <option value="pcs">pcs (satuan)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold text-clay-ink">
+                        Harga per{" "}
+                        {newIngForm.unit === "pcs"
+                          ? "pcs"
+                          : newIngForm.unit === "ml"
+                          ? "1 Liter"
+                          : "1 Kg"}{" "}
+                        (Rp)
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        value={newIngForm.packPrice}
+                        onChange={(e) =>
+                          setNewIngForm({
+                            ...newIngForm,
+                            packPrice: e.target.value,
+                          })
+                        }
+                        className="clay-inset w-full px-3.5 py-2.5 text-sm font-extrabold tabular-nums text-clay-ink"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-clay-ink">
+                      Langganan / Pemasok (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: Pasar Pagi"
+                      value={newIngForm.supplier}
+                      onChange={(e) =>
+                        setNewIngForm({
+                          ...newIngForm,
+                          supplier: e.target.value,
+                        })
+                      }
+                      className="clay-inset w-full px-3.5 py-2.5 text-sm font-medium text-clay-ink"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddIng(false)}
+                      className="clay-button-secondary px-4 py-2.5 text-xs font-bold sm:text-sm"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      className="clay-button-primary px-5 py-2.5 text-xs font-bold sm:text-sm"
+                    >
+                      Simpan Bahan
+                    </button>
+                  </div>
+                </form>
               </div>
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                  Harga per {newIngForm.unit === "pcs" ? "pcs" : newIngForm.unit === "ml" ? "1 Liter" : "1 Kg"} (Rp)
-                </label>
-                <input
-                  type="number"
-                  required
-                  min="100"
-                  value={newIngForm.packPrice}
-                  onChange={(e) =>
-                    setNewIngForm({ ...newIngForm, packPrice: e.target.value })
-                  }
-                  className="clay-inset w-full px-3 py-2 text-xs font-extrabold tabular-nums"
-                />
-              </div>
-              <div className="flex items-end gap-2">
-                <button
-                  type="submit"
-                  className="clay-button-mint w-full py-2 text-xs"
-                >
-                  Simpan Bahan
-                </button>
-              </div>
-            </form>
+            </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             {ingredients.map((ing) => {
-              const prev = Number(ing.previousPricePerUnit) || ing.pricePerUnit;
-              const pct =
-                prev > 0
-                  ? Number((((ing.pricePerUnit - prev) / prev) * 100).toFixed(1))
-                  : 0;
-              const isAlert = pct >= profile.ingredientAlertThreshold;
               const packMult = ing.unit === "pcs" ? 1 : 1000;
               const packUnitName =
                 ing.unit === "pcs" ? "pcs" : ing.unit === "ml" ? "liter" : "kg";
@@ -430,109 +591,74 @@ export default function MenuAplikasiPage() {
                 <div key={ing.id} className="clay-card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-extrabold text-clay-ink">
-                          {ing.name}
-                        </h3>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                            isAlert
-                              ? "bg-clay-coralSoft text-clay-coralDark"
-                              : pct > 0
-                              ? "bg-clay-amberSoft text-clay-amberDark"
-                              : "bg-clay-mintSoft text-clay-mintDark"
-                          }`}
-                        >
-                          {pct > 0 ? `Naik +${pct}%` : "Stabil 0%"}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] font-medium text-clay-muted">
-                        Langganan: {ing.supplier} • Satuan dasar:{" "}
+                      <h3 className="text-base font-extrabold text-clay-ink">
+                        {ing.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-medium text-clay-muted">
+                        Langganan: {ing.supplier || "-"} • Satuan dasar:{" "}
                         <strong>{ing.unit}</strong>
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPriceModalIng(ing);
-                        setNewPackPrice(String(Math.round(ing.pricePerUnit * packMult)));
-                        setPriceNote("Update harga belanja terbaru");
-                      }}
-                      className="clay-button-secondary px-3 py-1.5 text-xs"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                      Ubah Harga
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPriceModalIng(ing);
+                          setEditIngForm({
+                            name: ing.name || "",
+                            unit: ing.unit || "gram",
+                            packPrice: String(Math.round(ing.pricePerUnit * packMult)),
+                            supplier: ing.supplier || "",
+                            note: "Pembaruan data bahan",
+                          });
+                        }}
+                        className="clay-button-secondary px-3 py-1.5 text-xs"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteIngredient(ing.id)}
+                        aria-label={`Hapus ${ing.name}`}
+                        className="clay-button-secondary px-2.5 py-1.5 text-xs text-clay-coralDark"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Harga per Kemasan & Satuan Dasar */}
                   <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs tabular-nums">
                     <div className="clay-inset p-3">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                      <span className="block text-xs font-bold text-clay-muted">
                         Harga Beli Pasar (/{packUnitName})
                       </span>
                       <span className="text-sm font-extrabold text-clay-ink">
                         {formatRupiah(ing.pricePerUnit * packMult)}/{packUnitName}
                       </span>
-                      {prev !== ing.pricePerUnit && (
-                        <span className="mt-0.5 block text-[10px] font-semibold text-clay-muted">
-                          Sebelumnya {formatRupiah(prev * packMult)}/{packUnitName}
-                        </span>
-                      )}
                     </div>
                     <div className="clay-inset p-3">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                      <span className="block text-xs font-bold text-clay-muted">
                         Harga Satuan Resep (/{ing.unit})
                       </span>
                       <span className="text-sm font-extrabold text-clay-indigo">
                         {formatRupiah(ing.pricePerUnit)}/{ing.unit}
                       </span>
-                      <span className="mt-0.5 block text-[10px] font-semibold text-clay-muted">
+                      <span className="mt-0.5 block text-xs font-medium text-clay-muted">
                         Update {formatTanggalIndo(ing.lastUpdated)}
                       </span>
                     </div>
                   </div>
 
-                  {/* Riwayat Harga */}
-                  <div className="mt-3">
-                    <p className="flex items-center gap-1 text-[11px] font-extrabold text-clay-muted">
-                      <History className="h-3.5 w-3.5" />
-                      Riwayat Perubahan Harga:
-                    </p>
-                    <div className="mt-1.5 space-y-1">
-                      {ing.priceHistory.slice(-3).map((h, idx) => (
-                        <div
-                          key={`${h.date}-${idx}`}
-                          className="flex items-center justify-between rounded-xl bg-[#F6F8FD] px-3 py-1.5 text-[11px] tabular-nums"
-                        >
-                          <span className="font-semibold text-clay-muted">
-                            {formatTanggalIndo(h.date)} • {h.note}
-                          </span>
-                          <span className="font-extrabold text-clay-ink">
-                            {formatRupiah(h.packPrice)}/{packUnitName}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
                   {/* Tombol Cek Dampak Harga */}
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                    <span className="text-[11px] font-semibold text-clay-muted">
-                      {isAlert
-                        ? "Melewati ambang 5%! Cek pengaruh ke menu."
-                        : "Simulasikan opsi harga & takaran menu."}
-                    </span>
+                  <div className="mt-4 flex items-center justify-end border-t border-slate-100 pt-3">
                     <ClickSpark sparkColor="#6C63FF">
                       <button
                         type="button"
                         onClick={() => triggerIngredientImpactApproval(ing.id)}
-                        className={`px-3.5 py-2 text-xs ${
-                          isAlert
-                            ? "clay-button-primary"
-                            : "clay-button-secondary text-clay-indigoDark"
-                        }`}
+                        className="clay-button-secondary px-3.5 py-2 text-xs text-clay-indigoDark"
                       >
                         <Flame className="h-3.5 w-3.5" />
                         Cek Dampak Harga
@@ -963,13 +1089,19 @@ export default function MenuAplikasiPage() {
         </div>
       )}
 
-      {/* Modal Ubah Harga Bahan Baku */}
+      {/* Modal Ubah Bahan Baku (Selaras dengan Form Tambah Bahan) */}
       {priceModalIng && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-clay-ink/30 p-4 backdrop-blur-[2px]">
-          <div className="clay-card w-full max-w-md p-5">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+          onClick={() => setPriceModalIng(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_28px_70px_-14px_rgba(15,23,42,0.32)] sm:p-6"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-clay-ink">
-                Perbarui Harga: {priceModalIng.name}
+              <h3 className="text-base font-bold text-[#1E3A5F]">
+                Ubah Bahan Baku
               </h3>
               <button
                 type="button"
@@ -981,68 +1113,138 @@ export default function MenuAplikasiPage() {
             </div>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                const mult = priceModalIng.unit === "pcs" ? 1 : 1000;
-                const perUnit = Number(newPackPrice) / mult;
-                updateIngredientPrice(priceModalIng.id, perUnit, priceNote);
-                setPriceModalIng(null);
+                const mult = editIngForm.unit === "pcs" ? 1 : 1000;
+                const perUnit = Number(editIngForm.packPrice) / mult;
+                const updated = await updateIngredient(priceModalIng.id, {
+                  name: editIngForm.name.trim(),
+                  unit: editIngForm.unit,
+                  pricePerUnit: perUnit,
+                  supplier: editIngForm.supplier.trim(),
+                  note: editIngForm.note.trim() || "Pembaruan data bahan",
+                });
+                if (updated) setPriceModalIng(null);
               }}
-              className="mt-4 space-y-3"
+              className="mt-4 space-y-3.5"
             >
               <div>
-                <label className="mb-1 block text-xs font-bold text-clay-muted">
-                  Harga Beli Baru per{" "}
-                  {priceModalIng.unit === "pcs"
-                    ? "1 pcs"
-                    : priceModalIng.unit === "ml"
-                    ? "1 Liter (1.000 ml)"
-                    : "1 Kg (1.000 gram)"}{" "}
-                  (Rp)
-                </label>
-                <input
-                  type="number"
-                  required
-                  min="100"
-                  value={newPackPrice}
-                  onChange={(e) => setNewPackPrice(e.target.value)}
-                  className="clay-inset w-full px-3 py-2.5 text-sm font-extrabold tabular-nums"
-                />
-                <p className="mt-1 text-[11px] font-semibold text-clay-indigo tabular-nums">
-                  Setara{" "}
-                  {formatRupiah(
-                    Number(newPackPrice) /
-                      (priceModalIng.unit === "pcs" ? 1 : 1000)
-                  )}
-                  /{priceModalIng.unit}
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-clay-muted">
-                  Catatan Pasar
+                <label className="mb-1 block text-xs font-bold text-clay-ink">
+                  Nama Bahan Baku
                 </label>
                 <input
                   type="text"
-                  value={priceNote}
-                  onChange={(e) => setPriceNote(e.target.value)}
-                  className="clay-inset w-full px-3 py-2 text-xs font-bold"
+                  required
+                  value={editIngForm.name}
+                  onChange={(e) =>
+                    setEditIngForm({ ...editIngForm, name: e.target.value })
+                  }
+                  placeholder="Contoh: Daging Ayam Fillet"
+                  className="clay-inset w-full px-3.5 py-2.5 text-sm font-semibold"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-clay-ink">
+                    Satuan Dasar Resep
+                  </label>
+                  <select
+                    value={editIngForm.unit}
+                    onChange={(e) =>
+                      setEditIngForm({ ...editIngForm, unit: e.target.value })
+                    }
+                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-semibold"
+                  >
+                    <option value="gram">gram (beli per kg)</option>
+                    <option value="ml">ml (beli per liter)</option>
+                    <option value="pcs">pcs (satuan)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-clay-ink">
+                    Harga per{" "}
+                    {editIngForm.unit === "pcs"
+                      ? "1 pcs"
+                      : editIngForm.unit === "ml"
+                      ? "1 Liter"
+                      : "1 Kg"}{" "}
+                    (Rp)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="100"
+                    value={editIngForm.packPrice}
+                    onChange={(e) =>
+                      setEditIngForm({
+                        ...editIngForm,
+                        packPrice: e.target.value,
+                      })
+                    }
+                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-bold tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <p className="text-xs font-semibold text-[#0D9488] tabular-nums">
+                Setara{" "}
+                {formatRupiah(
+                  Number(editIngForm.packPrice || 0) /
+                    (editIngForm.unit === "pcs" ? 1 : 1000)
+                )}
+                /{editIngForm.unit}
+              </p>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-clay-ink">
+                    Langganan / Pemasok
+                  </label>
+                  <input
+                    type="text"
+                    value={editIngForm.supplier}
+                    onChange={(e) =>
+                      setEditIngForm({
+                        ...editIngForm,
+                        supplier: e.target.value,
+                      })
+                    }
+                    placeholder="Contoh: Pasar Pagi"
+                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-clay-ink">
+                    Catatan Perubahan (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={editIngForm.note}
+                    onChange={(e) =>
+                      setEditIngForm({ ...editIngForm, note: e.target.value })
+                    }
+                    placeholder="Contoh: Harga pasar terbaru"
+                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-medium"
+                  />
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setPriceModalIng(null)}
-                  className="clay-button-secondary px-4 py-2 text-xs"
+                  className="clay-button-secondary px-4 py-2 text-xs font-bold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="clay-button-primary px-4 py-2 text-xs"
+                  className="clay-button-primary px-5 py-2 text-xs font-bold"
                 >
-                  Simpan Harga Baru
+                  Simpan Perubahan
                 </button>
               </div>
             </form>

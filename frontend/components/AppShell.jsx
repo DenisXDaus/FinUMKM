@@ -13,6 +13,7 @@ import {
   Info,
   LayoutGrid,
   LogOut,
+  Menu,
   PencilLine,
   Receipt,
   Search,
@@ -50,6 +51,7 @@ export default function AppShell({ children }) {
   } = useFinance();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const isPublicRoute = ["/", "/landing", "/login"].includes(pathname);
@@ -63,85 +65,54 @@ export default function AppShell({ children }) {
     }
   }, [authStatus, isPublicRoute, pathname, router]);
 
+  const unpaidCount = useMemo(
+    () => receivables.filter((r) => r.status !== "LUNAS").length,
+    [receivables]
+  );
+
   const navItems = [
     {
       href: "/dashboard",
-      label: "Dasbor",
-      shortLabel: "Dasbor",
+      label: "Beranda",
+      shortLabel: "Beranda",
       icon: LayoutGrid,
-    },
-    {
-      href: "/catat",
-      label: "Catat Cepat",
-      shortLabel: "Catat",
-      icon: PencilLine,
-    },
-    {
-      href: "/persetujuan",
-      label:
-        pendingApprovalsCount > 0
-          ? `Persetujuan AI (${pendingApprovalsCount})`
-          : "Persetujuan AI",
-      shortLabel: "Persetujuan",
-      icon: Sparkles,
       badge: pendingApprovalsCount,
     },
     {
+      href: "/catat",
+      label: "Catat & Tagihan",
+      shortLabel: "Catat",
+      icon: PencilLine,
+      badge: unpaidCount,
+    },
+    {
       href: "/menu-aplikasi",
-      label: "Menu & Aplikasi",
+      label: "Menu & Harga",
       shortLabel: "Menu",
       icon: UtensilsCrossed,
     },
     {
-      href: "/tagihan",
-      label: "Tagihan & Pelunasan",
-      shortLabel: "Tagihan",
-      icon: Receipt,
-    },
-    {
-      href: "/prediksi",
-      label: "Prediksi Kas",
-      shortLabel: "Prediksi",
-      icon: TrendingUp,
-    },
-    {
       href: "/rekap",
-      label: "Rekap PDF",
-      shortLabel: "Rekap",
+      label: "Laporan",
+      shortLabel: "Laporan",
       icon: FileText,
     },
   ];
 
-  const mobileDockItems = [
-    navItems[0],
-    navItems[1],
-    navItems[2],
-    navItems[4],
-    {
-      id: "more-menu",
-      label: "Menu Lain",
-      shortLabel: "Lainnya",
-      icon: Grid,
-      isMoreTrigger: true,
-      isActive:
-        ["/menu-aplikasi", "/prediksi", "/rekap", "/profil"].includes(pathname) ||
-        mobileMenuOpen,
-      onClick: () => setMobileMenuOpen((v) => !v),
-    },
-  ];
+  const mobileDockItems = navItems;
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     const items = [
-      { label: "Dasbor Utama", sub: "Ringkasan usaha", href: "/dashboard" },
-      { label: "Catat Cepat & Potongan", sub: "Input rekap harian", href: "/catat" },
-      { label: "Persetujuan AI (HITL)", sub: "Tinjau usulan harga & resep", href: "/persetujuan" },
-      { label: "Menu, HPP & Komisi Aplikasi", sub: "GoFood, GrabFood, ShopeeFood", href: "/menu-aplikasi" },
-      { label: "Tagihan & Pengingat WA", sub: "Bu Sari & Kantor Pak Budi", href: "/tagihan" },
-      { label: "Prediksi Arus Kas 30 Hari", sub: "Jadwal sewa tanggal 25", href: "/prediksi" },
-      { label: "Rekap Laba Rugi & PDF", sub: "Laporan 3 bulan & cicilan aman", href: "/rekap" },
-      { label: "Profil Usaha & Preset Komisi", sub: "Pengaturan warung", href: "/profil" },
+      { label: "Beranda (Ringkasan)", sub: "Kondisi warung & hal perlu perhatian", href: "/dashboard" },
+      { label: "Catat & Riwayat", sub: "Input penjualan, belanja & komisi aplikasi", href: "/catat" },
+      { label: "Tagihan Belum Lunas", sub: "Pelunasan DP & pengingat WhatsApp", href: "/catat?tab=tagihan" },
+      { label: "Menu & Harga Jual", sub: "Modal bahan & untung GoFood, Grab, Shopee", href: "/menu-aplikasi" },
+      { label: "Laporan Untung-Rugi & PDF", sub: "Rekap 3 bulan & cicilan aman", href: "/rekap" },
+      { label: "Perkiraan Kas 30 Hari", sub: "Jadwal sewa & pengeluaran rutin", href: "/rekap?tab=kas" },
+      { label: "Saran & Persetujuan", sub: "Tinjau usulan penyesuaian harga", href: "/persetujuan" },
+      { label: "Profil Usaha & Komisi", sub: "Pengaturan warung", href: "/profil" },
       ...menus.map((m) => ({
         label: m.name,
         sub: `Menu • Harga warung Rp${m.basePrice.toLocaleString("id-ID")}`,
@@ -252,212 +223,226 @@ export default function AppShell({ children }) {
       <div className="flex w-full flex-col px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-8 lg:pb-28 lg:pt-6">
         {/* Area Utama (Full Width — Navigasi Dipindah ke Floating Bottom Dock) */}
         <div className="min-w-0 flex-1">
-          {/* Top Bar Mobile */}
-          <header className="no-print mb-4 flex items-center justify-between gap-2 lg:hidden">
-            <Link href="/dashboard" className="flex items-center gap-2.5">
-              <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
-              <div>
-                <span className="block text-base font-bold leading-tight text-stone-50">
-                  finUMKM
-                </span>
-                <span className="block text-[11px] font-medium text-stone-400">
-                  {profile.businessName}
-                </span>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-2">
+          {/* Top Bar Terpadu (Mobile, Tablet & Desktop): Pencarian + Hamburger Menu */}
+          <header className="no-print relative mb-5 lg:mb-6">
+            <div className="flex items-center justify-between gap-3">
               <Link
-                href="/persetujuan"
-                aria-label="Notifikasi Persetujuan AI"
-                className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+                href="/dashboard"
+                className="flex items-center gap-2.5 rounded-2xl transition hover:opacity-95 sm:gap-3"
               >
-                <Bell className="h-4 w-4 text-stone-200" />
-                {pendingApprovalsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
-                    {pendingApprovalsCount}
+                <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
+                <div className="min-w-0">
+                  <span className="block text-base font-bold leading-tight tracking-tight text-stone-50 sm:text-[17px]">
+                    finUMKM
                   </span>
-                )}
-              </Link>
-            </div>
-          </header>
-
-          {/* Top Bar Desktop */}
-          <header className="no-print mb-6 hidden items-center justify-between gap-4 lg:flex">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-3 rounded-2xl transition hover:opacity-95"
-            >
-              <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
-              <div className="min-w-0">
-                <span className="block text-[17px] font-bold tracking-tight text-stone-50">
-                  finUMKM
-                </span>
-                <span className="block text-[11px] font-medium text-stone-400">
-                  {profile.businessName}
-                </span>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-3">
-              <div className="relative w-64">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onFocus={() => setSearchFocused(true)}
-                  onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari menu, tagihan..."
-                  className="clay-inset w-full rounded-full py-2 pl-9 pr-3.5 text-xs font-medium text-stone-100 placeholder:text-stone-400"
-                />
-
-                {searchFocused && searchResults.length > 0 && (
-                  <div className="clay-card-sm absolute right-0 top-11 z-50 w-72 overflow-hidden p-1.5">
-                    {searchResults.map((res, idx) => (
-                      <button
-                        key={`${res.href}-${idx}`}
-                        type="button"
-                        onMouseDown={() => {
-                          router.push(res.href);
-                          setSearchQuery("");
-                        }}
-                        className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-white/10"
-                      >
-                        <span className="text-xs font-semibold text-stone-100">
-                          {res.label}
-                        </span>
-                        <span className="text-[11px] text-stone-400">
-                          {res.sub}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <Link
-                href="/persetujuan"
-                aria-label="Notifikasi Persetujuan AI"
-                className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
-              >
-                <Bell className="h-4 w-4 text-stone-200" />
-                {pendingApprovalsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
-                    {pendingApprovalsCount}
+                  <span className="block truncate text-[11px] font-medium text-stone-400">
+                    {profile.businessName}
                   </span>
-                )}
+                </div>
               </Link>
 
-              <Link
-                href="/profil"
-                title="Profil Usaha & Komisi"
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1 pr-3 transition hover:border-blue-400/50"
-              >
-                <ClayOwnerAvatar className="h-7 w-7 shrink-0" />
-                <span className="max-w-[120px] truncate text-xs font-semibold text-stone-100">
-                  Profil
-                </span>
-              </Link>
+              <div className="flex items-center gap-2 sm:gap-3">
+                {/* Kotak Pencarian Langsung (Tablet & Desktop) */}
+                <div className="relative hidden sm:block sm:w-64 lg:w-72">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari menu, tagihan, halaman..."
+                    className="clay-inset w-full rounded-full py-2 pl-9 pr-3.5 text-xs font-medium text-clay-ink placeholder:text-slate-400"
+                  />
 
-              <Link
-                href="/login"
-                onClick={async (event) => {
-                  event.preventDefault();
-                  await logout();
-                  router.replace("/login");
-                }}
-                title="Keluar"
-                aria-label="Keluar"
-                className="clay-button-secondary h-9 w-9 rounded-full p-0 text-stone-300 hover:text-rose-400"
-              >
-                <LogOut className="h-4 w-4" />
-              </Link>
+                  {searchFocused && searchResults.length > 0 && (
+                    <div className="absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
+                      {searchResults.map((res, idx) => (
+                        <button
+                          key={`desk-${res.href}-${idx}`}
+                          type="button"
+                          onMouseDown={() => {
+                            router.push(res.href);
+                            setSearchQuery("");
+                          }}
+                          className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-slate-100"
+                        >
+                          <span className="text-xs font-bold text-[#0F172A]">
+                            {res.label}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {res.sub}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Tombol Pencarian (Mobile) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSearchOpen((v) => !v);
+                    setMobileMenuOpen(false);
+                  }}
+                  aria-label="Cari menu atau tagihan"
+                  className={`clay-button-secondary h-9 w-9 rounded-full p-0 sm:hidden ${
+                    mobileSearchOpen ? "border-[#0D9488] text-[#0D9488]" : ""
+                  }`}
+                >
+                  {mobileSearchOpen ? (
+                    <X className="h-4 w-4" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                </button>
+
+                {/* Tombol Hamburger Menu (Semua Layar) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen((v) => !v);
+                    setMobileSearchOpen(false);
+                  }}
+                  aria-label="Buka menu"
+                  aria-expanded={mobileMenuOpen}
+                  className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+                >
+                  {mobileMenuOpen ? (
+                    <X className="h-4 w-4" />
+                  ) : (
+                    <Menu className="h-4 w-4" />
+                  )}
+                  {pendingApprovalsCount > 0 && !mobileMenuOpen && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
+                      {pendingApprovalsCount}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
+
+            {/* Kotak Pencarian Expandable (Mobile) */}
+            <AnimatePresence>
+              {mobileSearchOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="relative mt-3 sm:hidden"
+                >
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={searchQuery}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari menu, tagihan, halaman..."
+                    className="clay-inset w-full rounded-2xl py-2.5 pl-10 pr-4 text-sm font-medium text-clay-ink placeholder:text-slate-400"
+                  />
+
+                  {searchResults.length > 0 && (
+                    <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
+                      {searchResults.map((res, idx) => (
+                        <button
+                          key={`mob-${res.href}-${idx}`}
+                          type="button"
+                          onMouseDown={() => {
+                            router.push(res.href);
+                            setSearchQuery("");
+                            setMobileSearchOpen(false);
+                          }}
+                          className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-slate-100"
+                        >
+                          <span className="text-xs font-bold text-[#0F172A]">
+                            {res.label}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {res.sub}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Dropdown Hamburger Menu (Mobile & Desktop) */}
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-[1px]"
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                    className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)]"
+                  >
+                    <Link
+                      href="/profil"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-100"
+                    >
+                      <ClayOwnerAvatar className="h-9 w-9 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-[#0F172A]">
+                          Profil Usaha
+                        </p>
+                        <p className="truncate text-[11px] font-medium text-slate-500">
+                          {profile.businessName}
+                        </p>
+                      </div>
+                    </Link>
+
+                    <div className="my-1.5 border-t border-slate-100" />
+
+                    <Link
+                      href="/persetujuan"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-[#0F172A] transition hover:bg-slate-100"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Bell className="h-4 w-4 text-[#1E3A5F]" />
+                        <span>Notifikasi &amp; Saran</span>
+                      </span>
+                      {pendingApprovalsCount > 0 && (
+                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-500 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                          {pendingApprovalsCount}
+                        </span>
+                      )}
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMobileMenuOpen(false);
+                        await logout();
+                        router.replace("/login");
+                      }}
+                      className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Keluar</span>
+                    </button>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
           </header>
 
           <main>{children}</main>
         </div>
       </div>
-
-      {/* Drawer Navigasi Lengkap Mobile */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="no-print fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] lg:hidden"
-            />
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.96 }}
-              className="no-print clay-card fixed inset-x-3 bottom-24 z-50 p-4 lg:hidden"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-bold text-stone-300">
-                  Menu Lengkap FinUMKM
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="clay-button-secondary h-7 w-7 rounded-full p-0"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  ...navItems,
-                  { href: "/profil", label: "Profil Usaha", icon: Settings },
-                  { href: "/login", label: "Halaman Login", icon: LogOut },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const active =
-                    item.href === "/dashboard"
-                      ? pathname === "/dashboard"
-                      : pathname.startsWith(item.href);
-                  if (item.href === "/login") {
-                    return (
-                      <button
-                        key={item.href}
-                        type="button"
-                        onClick={async () => {
-                          await logout();
-                          router.replace("/login");
-                          setMobileMenuOpen(false);
-                        }}
-                        className="clay-button-secondary flex items-center justify-start gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold"
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span className="truncate">Keluar</span>
-                      </button>
-                    );
-                  }
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold ${
-                        active
-                          ? "clay-button-primary justify-start text-white"
-                          : "clay-button-secondary justify-start"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
 
       <Dock
         items={mobileDockItems}

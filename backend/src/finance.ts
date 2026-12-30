@@ -303,6 +303,7 @@ export async function getBusinessState(businessId: string) {
     const latestLog = payment.reminderLogs[0];
     return {
       id: payment.id,
+      transactionId: payment.transactionId,
       customerName: payment.customer.name,
       customerType: payment.customer.type,
       phone: payment.customer.phone,

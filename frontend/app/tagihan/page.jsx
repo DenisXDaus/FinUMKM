@@ -100,9 +100,6 @@ export default function TagihanPelunasanPage() {
             <div className="mt-1 text-2xl font-extrabold text-clay-coralDark">
               {formatRupiah(totalTertahan)}
             </div>
-            <span className="text-[11px] font-bold text-clay-muted tabular-nums">
-              Dari {unpaidItems.length} pesanan aktif • {paidItems.length} sudah lunas
-            </span>
           </div>
         </div>
       </section>
