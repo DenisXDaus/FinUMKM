@@ -10,36 +10,36 @@ import InteractiveClayRobot from "@/components/InteractiveClayRobot";
 
 const PAGE_CONTEXT_MAP = {
   "/dashboard": {
-    label: "Membaca: Dasbor",
-    chips: ["Cek menu boncos GoFood", "Prediksi Kas", "Pengingat WA Bu Sari"],
+    label: "Halaman: Beranda",
+    chips: ["Menu mana yang untungnya tipis?", "Apakah uang kas aman 30 hari?", "Bantu ingatkan tagihan Bu Sari"],
   },
   "/catat": {
-    label: "Membaca: Catat Cepat",
-    chips: ["Cek menu boncos GoFood", "Prediksi Kas"],
+    label: "Halaman: Catat & Tagihan",
+    chips: ["Menu mana yang untungnya tipis?", "Apakah uang kas aman 30 hari?"],
   },
   "/persetujuan": {
-    label: "Membaca: Persetujuan AI",
-    chips: ["Cek dampak telur naik", "Cek menu boncos GoFood"],
+    label: "Halaman: Saran Harga",
+    chips: ["Cek dampak harga telur naik", "Menu mana yang untungnya tipis?"],
   },
   "/menu": {
-    label: "Membaca: Menu & Aplikasi",
-    chips: ["Menu mana boncos di GoFood?", "Cek dampak telur naik"],
+    label: "Halaman: Menu & Harga",
+    chips: ["Menu mana yang untungnya tipis?", "Cek dampak harga telur naik"],
   },
   "/tagihan": {
-    label: "Membaca: Tagihan",
-    chips: ["Siapkan WA untuk Bu Sari", "Apakah kas aman 30 hari?"],
+    label: "Halaman: Pesanan Belum Lunas",
+    chips: ["Bantu ingatkan tagihan Bu Sari", "Apakah uang kas aman 30 hari?"],
   },
   "/prediksi": {
-    label: "Membaca: Prediksi Kas",
-    chips: ["Apakah kas aman 30 hari?", "Siapkan WA untuk Bu Sari"],
+    label: "Halaman: Perkiraan Kas",
+    chips: ["Apakah uang kas aman 30 hari?", "Bantu ingatkan tagihan Bu Sari"],
   },
   "/rekap": {
-    label: "Membaca: Rekap PDF",
-    chips: ["Berapa cicilan aman usaha?", "Prediksi Kas"],
+    label: "Halaman: Laporan",
+    chips: ["Berapa batas cicilan aman?", "Apakah uang kas aman 30 hari?"],
   },
   "/profil": {
-    label: "Membaca: Profil Usaha",
-    chips: ["Cek menu boncos GoFood", "Prediksi Kas"],
+    label: "Halaman: Pengaturan Warung",
+    chips: ["Menu mana yang untungnya tipis?", "Apakah uang kas aman 30 hari?"],
   },
 };
 
@@ -131,28 +131,28 @@ export default function FloatingAiCopilot() {
 
   return (
     <>
-      {/* Tombol Pemicu Maskot Ringan (Robot 3D penuh aktif saat jendela chat dibuka) */}
+      {/* Tombol Pemicu Asisten Warung */}
       {!copilotOpen && (
-        <div className="no-print fixed bottom-[84px] right-3 z-40 lg:bottom-5 lg:right-6">
+        <div className="no-print fixed bottom-[88px] right-3 z-40 lg:bottom-5 lg:right-6">
           <button
             type="button"
-            aria-label="Buka Fin AI"
+            aria-label="Buka Asisten Warung"
             onClick={() => setCopilotOpen(true)}
-            className="clay-card group relative flex items-center gap-2 overflow-visible rounded-full px-2.5 py-1.5 transition-transform duration-150 hover:scale-[1.03] active:scale-95 focus:outline-none lg:pl-2.5 lg:pr-4"
+            className="clay-card group relative flex items-center gap-2.5 overflow-visible rounded-full px-3 py-2 transition-transform duration-150 hover:scale-[1.03] active:scale-95 focus:outline-none lg:pl-3 lg:pr-4"
           >
             <InteractiveClayRobot size="sm" headOnly still className="h-10 w-10 shrink-0" />
             <div className="hidden text-left lg:block">
-              <span className="block text-xs font-bold text-slate-100">
-                Fin AI
+              <span className="block text-sm font-bold text-slate-100">
+                Asisten Warung
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-medium text-slate-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Tanya saya
+              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Bantuan &amp; Tanya Kas
               </span>
             </div>
 
             {pendingApprovalsCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border border-slate-900 bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums shadow">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border border-slate-900 bg-red-500 px-1 text-xs font-bold text-white tabular-nums shadow">
                 {pendingApprovalsCount}
               </span>
             )}
@@ -174,7 +174,7 @@ export default function FloatingAiCopilot() {
 
             <motion.aside
               role="dialog"
-              aria-label="Fin AI"
+              aria-label="Asisten Warung"
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
@@ -189,13 +189,13 @@ export default function FloatingAiCopilot() {
               transition={{ type: "spring", stiffness: 320, damping: 26 }}
               className={`no-print fixed z-50 flex flex-col ${
                 isExpanded
-                  ? "inset-x-3 bottom-4 top-14 lg:bottom-6 lg:left-auto lg:right-6 lg:top-auto lg:h-[630px] lg:w-[440px]"
-                  : "inset-x-3 bottom-[84px] max-h-[76vh] lg:bottom-6 lg:left-auto lg:right-6 lg:h-[530px] lg:w-[355px]"
+                  ? "inset-x-3 bottom-4 top-14 lg:bottom-6 lg:left-auto lg:right-6 lg:top-auto lg:h-[650px] lg:w-[460px]"
+                  : "inset-x-3 bottom-[88px] max-h-[78vh] lg:bottom-6 lg:left-auto lg:right-6 lg:h-[550px] lg:w-[390px]"
               }`}
             >
-              {/* Maskot Robot Barista 3D Interaktif Menyembul di Atas Kartu (Bisa disentuh/diklik!) */}
+              {/* Maskot 3D Interaktif */}
               <div
-                title="Klik robot untuk menyapa!"
+                title="Klik maskot untuk menyapa!"
                 className="-mb-8 flex justify-end pr-3 lg:justify-center lg:pr-0"
               >
                 <InteractiveClayRobot
@@ -206,25 +206,25 @@ export default function FloatingAiCopilot() {
                 />
               </div>
 
-              {/* Kartu Utama Chat — Smoked Frosted Glass */}
+              {/* Kartu Utama Chat */}
               <div className="clay-card relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
                   <div className="flex items-center gap-2.5">
-                    <InteractiveClayRobot size="sm" headOnly still className="h-9 w-9 shrink-0" />
+                    <InteractiveClayRobot size="sm" headOnly still className="h-10 w-10 shrink-0" />
                     <div>
-                      <h2 className="text-xs font-bold text-slate-100 sm:text-sm">
-                        Fin AI
+                      <h2 className="text-sm font-bold text-slate-100 sm:text-base">
+                        Asisten Warung
                       </h2>
-                      <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
                         <span
                           className={`h-2 w-2 rounded-full ${
                             isTyping
                               ? "animate-ping bg-sky-400"
-                              : "bg-emerald-400"
+                              : "bg-emerald-500"
                           }`}
                         />
-                        {isTyping ? "Sedang menghitung..." : pageMeta.label}
+                        {isTyping ? "Sedang menyiapkan jawaban..." : pageMeta.label}
                       </p>
                     </div>
                   </div>
@@ -268,34 +268,36 @@ export default function FloatingAiCopilot() {
                         }`}
                       >
                         <div
-                          className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                          className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
                             isUser
-                              ? "bg-gradient-to-b from-blue-400 to-blue-600 font-medium text-white shadow-[0_6px_14px_rgba(59, 130, 246,0.35)]"
+                              ? "bg-[#1E3A5F] font-medium text-white shadow-sm"
                               : "border border-white/10 bg-stone-900/75 text-stone-200"
                           }`}
                         >
                           {renderFormattedText(msg.text)}
 
-                          {/* Kartu Usulan HITL Mini di Dalam Chat */}
+                          {/* Kartu Saran Perubahan Harga di Dalam Chat */}
                           {msg.proposal && (
-                            <div className="mt-2.5 rounded-xl border border-white/15 bg-slate-900/75 p-2.5">
-                              <p className="text-[11px] font-bold text-white">
+                            <div className="mt-3 rounded-xl border border-white/15 bg-slate-900/75 p-3">
+                              <p className="text-xs font-bold text-white sm:text-sm">
                                 {msg.proposal.title}
                               </p>
-                              <p className="mt-0.5 text-[11px] font-medium text-slate-400 tabular-nums">
-                                {msg.proposal.beforeText} →{" "}
-                                <span className="font-bold text-emerald-400">
-                                  {msg.proposal.afterText}
-                                </span>
-                              </p>
+                              {(msg.proposal.beforeText || msg.proposal.afterText) && (
+                                <p className="mt-1 text-xs font-medium text-slate-400 tabular-nums">
+                                  {msg.proposal.beforeText} →{" "}
+                                  <span className="font-bold text-emerald-400">
+                                    {msg.proposal.afterText}
+                                  </span>
+                                </p>
+                              )}
 
                               {editingMsgId === msg.id && (
-                                <div className="mt-2 flex items-center gap-1.5">
+                                <div className="mt-2.5 flex items-center gap-2">
                                   <input
                                     type="number"
                                     value={editValue}
                                     onChange={(e) => setEditValue(e.target.value)}
-                                    className="clay-inset w-full px-2.5 py-1 text-xs font-bold tabular-nums"
+                                    className="clay-inset w-full px-3 py-1.5 text-sm font-bold tabular-nums"
                                   />
                                   <button
                                     type="button"
@@ -308,16 +310,16 @@ export default function FloatingAiCopilot() {
                                       setEditingMsgId(null);
                                       triggerHappyCelebration();
                                     }}
-                                    className="clay-button-mint rounded-lg px-2.5 py-1 text-[11px]"
+                                    className="clay-button-mint rounded-lg px-3 py-1.5 text-xs"
                                   >
-                                    OK
+                                    Simpan
                                   </button>
                                 </div>
                               )}
 
                               {msg.proposal.status === "MENUNGGU" &&
                                 editingMsgId !== msg.id && (
-                                  <div className="mt-2 flex items-center justify-end gap-1.5">
+                                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                                     {msg.proposal.suggestedPrice && (
                                       <button
                                         type="button"
@@ -327,10 +329,10 @@ export default function FloatingAiCopilot() {
                                             String(msg.proposal.suggestedPrice)
                                           );
                                         }}
-                                        className="rounded-lg bg-white/10 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-white/20"
+                                        className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20"
                                       >
-                                        <Pencil className="mr-0.5 inline h-2.5 w-2.5" />
-                                        Edit
+                                        <Pencil className="mr-1 inline h-3 w-3" />
+                                        Ubah Harga
                                       </button>
                                     )}
                                     <button
@@ -341,7 +343,7 @@ export default function FloatingAiCopilot() {
                                           "DITOLAK"
                                         )
                                       }
-                                      className="rounded-lg bg-red-500/20 px-2 py-1 text-[10px] font-semibold text-red-300 hover:bg-red-500/30"
+                                      className="rounded-lg bg-red-500/20 px-2.5 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/30"
                                     >
                                       Tolak
                                     </button>
@@ -355,24 +357,24 @@ export default function FloatingAiCopilot() {
                                           );
                                           triggerHappyCelebration();
                                         }}
-                                        className="clay-button-mint rounded-lg px-3 py-1 text-[11px]"
+                                        className="clay-button-mint rounded-lg px-3.5 py-1.5 text-xs"
                                       >
-                                        Setujui
+                                        Pakai Harga Ini
                                       </button>
                                     </ClickSpark>
                                   </div>
                                 )}
 
                               {msg.proposal.status !== "MENUNGGU" && (
-                                <div className="mt-1.5 text-right">
+                                <div className="mt-2 text-right">
                                   <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                                       msg.proposal.status === "DISETUJUI"
                                         ? "bg-emerald-500/20 text-emerald-300"
                                         : "bg-red-500/20 text-red-300"
                                     }`}
                                   >
-                                    {msg.proposal.status}
+                                    {msg.proposal.status === "DISETUJUI" ? "Sudah Dipakai" : "Ditolak"}
                                   </span>
                                 </div>
                               )}
@@ -395,14 +397,14 @@ export default function FloatingAiCopilot() {
                 </div>
 
                 {/* Chip Pertanyaan Cepat & Input */}
-                <div className="border-t border-white/10 bg-slate-900/50 px-3 pb-3 pt-2">
-                  <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-2">
+                <div className="border-t border-white/10 bg-slate-900/50 px-3.5 pb-3.5 pt-2.5">
+                  <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2.5">
                     {pageMeta.chips.map((chip) => (
                       <button
                         key={chip}
                         type="button"
                         onClick={() => handleSend(chip)}
-                        className="clay-button-secondary shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-200"
+                        className="clay-button-secondary shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-200"
                       >
                         {chip}
                       </button>
@@ -414,22 +416,22 @@ export default function FloatingAiCopilot() {
                       e.preventDefault();
                       handleSend();
                     }}
-                    className="flex items-center gap-1.5"
+                    className="flex items-center gap-2"
                   >
                     <input
                       type="text"
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="Tanya Fin AI..."
-                      className="clay-inset flex-1 rounded-full px-3.5 py-2 text-xs font-medium text-slate-100 placeholder:text-slate-400"
+                      placeholder="Tulis pertanyaan Bapak/Ibu di sini..."
+                      className="clay-inset flex-1 rounded-full px-4 py-2.5 text-sm font-medium text-slate-100 placeholder:text-slate-400"
                     />
                     <button
                       type="submit"
                       disabled={!input.trim() || isTyping}
                       aria-label="Kirim"
-                      className="clay-button-primary h-8 w-8 shrink-0 rounded-full p-0"
+                      className="clay-button-primary h-10 w-10 shrink-0 rounded-full p-0"
                     >
-                      <Send className="h-3.5 w-3.5" />
+                      <Send className="h-4 w-4" />
                     </button>
                   </form>
                 </div>

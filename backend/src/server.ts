@@ -94,6 +94,12 @@ const refreshState = async (res: express.Response, businessId: string) => {
   res.json(await getBusinessState(businessId));
 };
 
+function formatRp(value: number) {
+  const num = Math.round(Number(value) || 0);
+  const formatted = new Intl.NumberFormat("id-ID").format(Math.abs(num));
+  return num < 0 ? `-Rp${formatted}` : `Rp${formatted}`;
+}
+
 const feeShape = z.object({
   GOFOOD: z.object({ percent: z.number().int().min(0).max(100), fixedFee: money }),
   GRABFOOD: z.object({ percent: z.number().int().min(0).max(100), fixedFee: money }),
@@ -323,12 +329,19 @@ app.post("/api/menus", requireAuth, asyncRoute(async (req, res) => {
   await prisma.$transaction(async (tx) => {
     const existing = input.id
       ? await tx.menuItem.findFirst({ where: { id: input.id, businessId } })
-      : null;
+      : await tx.menuItem.findFirst({ where: { businessId, name: input.name } });
     if (input.id && !existing) throw new HttpError("Menu tidak ditemukan.", 404);
+    if (!input.id && existing && existing.active) {
+      throw new HttpError(
+        "Nama menu ini sudah terdaftar. Silakan ubah menu yang sudah ada.",
+        409,
+      );
+    }
     if (existing) {
       const updated = await tx.menuItem.update({
         where: { id: existing.id },
         data: {
+          active: true,
           name: input.name,
           category: input.category,
           basePrice: input.basePrice,
@@ -537,26 +550,26 @@ async function createIngredientImpactProposal(
       options: [
         {
           id: "OPSI_1",
-          shortTitle: `Naikkan Harga +${suggestedPrice - menu.basePrice}`,
-          badge: "Opsi 1 • Naikkan Harga",
-          title: `Naikkan harga jual ${menu.basePrice} → ${suggestedPrice}`,
+          shortTitle: `Naikkan Harga +${formatRp(suggestedPrice - menu.basePrice)}`,
+          badge: "Pilihan 1 • Naikkan Harga",
+          title: `Naikkan harga warung ${formatRp(menu.basePrice)} → ${formatRp(suggestedPrice)}`,
           newPrice: suggestedPrice,
           newMarginRp: suggestedPrice - newHpp,
           newMarginPct: Math.round(((suggestedPrice - newHpp) / suggestedPrice) * 100),
-          summary: `Margin baru ${suggestedPrice - newHpp} per porsi setelah kenaikan HPP.`,
+          summary: `Untung tetap aman ${formatRp(suggestedPrice - newHpp)} per porsi walau harga bahan naik.`,
           actionPatch: { type: "UPDATE_BASE_PRICE", basePrice: suggestedPrice },
         },
         {
           id: "OPSI_2",
-          shortTitle: "Kurangi Porsi",
-          badge: "Opsi 2 • Kurangi Porsi",
-          title: `Sesuaikan takaran ${ingredient.name} ${affectedLine?.quantityBaseUnit ?? 0}${ingredient.baseUnit} → ${savingQty}${ingredient.baseUnit}`,
+          shortTitle: "Sesuaikan Takaran",
+          badge: "Pilihan 2 • Kurangi Takaran",
+          title: `Kurangi sedikit takaran ${ingredient.name} (${affectedLine?.quantityBaseUnit ?? 0} ${ingredient.baseUnit} → ${savingQty} ${ingredient.baseUnit})`,
           newPrice: menu.basePrice,
           newMarginRp: menu.basePrice - (newHpp - savedByPortion),
           newMarginPct: Math.round(
             ((menu.basePrice - (newHpp - savedByPortion)) / menu.basePrice) * 100,
           ),
-          summary: `Harga jual tetap, penghematan bahan sekitar ${savedByPortion} per porsi.`,
+          summary: `Harga jual tetap ${formatRp(menu.basePrice)}, hemat bahan sekitar ${formatRp(savedByPortion)} per porsi.`,
           actionPatch: {
             type: "UPDATE_RECIPE_QTY",
             ingredientId,
@@ -565,19 +578,28 @@ async function createIngredientImpactProposal(
         },
         {
           id: "OPSI_3",
-          shortTitle: "Cari Supplier Lain",
-          badge: "Opsi 3 • Saran",
-          title: `Bandingkan harga ${ingredient.name} dari pemasok lain`,
+          shortTitle: "Cari Langganan Lain",
+          badge: "Pilihan 3 • Cari Toko Lain",
+          title: `Harga & resep tetap, cari penjual ${ingredient.name} yang lebih murah`,
           newPrice: menu.basePrice,
           newMarginRp: menu.basePrice - oldHpp,
           newMarginPct: Math.round(((menu.basePrice - oldHpp) / menu.basePrice) * 100),
-          summary: "Saran kualitatif; tidak mengubah harga atau resep.",
+          summary: "Tidak mengubah harga menu maupun takaran resep di aplikasi.",
           actionPatch: { type: "NOTE_ONLY" },
         },
       ],
       oldLinePrice,
     };
   });
+  const packMult = ingredient.baseUnit === "pcs" ? 1 : 1000;
+  const packLabel =
+    ingredient.baseUnit === "pcs"
+      ? "pcs"
+      : ingredient.baseUnit === "ml"
+        ? "liter"
+        : "kg";
+  const oldPackRp = formatRp(oldUnitPrice * packMult);
+  const newPackRp = formatRp(currentUnitPrice * packMult);
   const payload = {
     ingredientId,
     selectedOptions: Object.fromEntries(
@@ -585,18 +607,32 @@ async function createIngredientImpactProposal(
     ),
     affectedMenus,
   };
-  const proposal = await prisma.agentProposal.create({
-    data: {
-      businessId,
-      type: "KENAIKAN_BAHAN",
-      title: `Dampak Harga ${ingredient.name} (${increasePct >= 0 ? "+" : ""}${increasePct}%)`,
-      triggerReason: `Harga terbaru ${currentUnitPrice} per ${ingredient.baseUnit}; kenaikan ${increasePct}% dibanding catatan sebelumnya.`,
-      beforeLabel: `Harga lama ${oldUnitPrice}/${ingredient.baseUnit}`,
-      afterLabel: `Harga sekarang ${currentUnitPrice}/${ingredient.baseUnit}`,
-      payload,
-      expiresAt: new Date(Date.now() + 7 * 86_400_000),
-    },
+  const proposalData = {
+    title: `Harga ${ingredient.name} Naik (${increasePct >= 0 ? "+" : ""}${increasePct}%)`,
+    triggerReason: `Harga beli naik dari ${oldPackRp}/${packLabel} menjadi ${newPackRp}/${packLabel} (${increasePct >= 0 ? "+" : ""}${increasePct}%).`,
+    beforeLabel: `Harga lama ${oldPackRp}/${packLabel}`,
+    afterLabel: `Harga baru ${newPackRp}/${packLabel}`,
+    payload,
+    expiresAt: new Date(Date.now() + 7 * 86_400_000),
+  };
+  const existingPending = await prisma.agentProposal.findMany({
+    where: { businessId, type: "KENAIKAN_BAHAN", status: "MENUNGGU" },
   });
+  const duplicate = existingPending.find(
+    (item) => (item.payload as Record<string, unknown>)?.ingredientId === ingredientId,
+  );
+  const proposal = duplicate
+    ? await prisma.agentProposal.update({
+        where: { id: duplicate.id },
+        data: proposalData,
+      })
+    : await prisma.agentProposal.create({
+        data: {
+          businessId,
+          type: "KENAIKAN_BAHAN",
+          ...proposalData,
+        },
+      });
   await audit(businessId, actor, "INGREDIENT_IMPACT_PROPOSED", {
     proposalId: proposal.id,
     ingredientId,
@@ -1066,22 +1102,88 @@ function parseBaseQuantity(text: string, unit: string) {
   return null;
 }
 
+function findMenuInText<T extends { name: string }>(
+  segmentLower: string,
+  menus: T[],
+): T | undefined {
+  const exact = menus.find((menu) =>
+    segmentLower.includes(menu.name.toLowerCase()),
+  );
+  if (exact) return exact;
+  const normalized = segmentLower
+    .replace(/\bnasgor\b/g, "nasi goreng")
+    .replace(/\besteh\b/g, "es teh");
+  let best: { menu: T; score: number } | null = null;
+  for (const menu of menus) {
+    const words = menu.name
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length >= 4);
+    let score = 0;
+    for (const word of words) {
+      if (normalized.includes(word)) score += word.length;
+    }
+    if (score > 0 && (!best || score > best.score)) {
+      best = { menu, score };
+    }
+  }
+  return best?.menu;
+}
+
+function findIngredientInText<T extends { name: string }>(
+  textLower: string,
+  ingredients: T[],
+): T | undefined {
+  const exact = ingredients.find((item) =>
+    textLower.includes(item.name.toLowerCase()),
+  );
+  if (exact) return exact;
+  const stopWords = new Set(["negeri", "pulen", "setra", "ramos", "fillet", "segar", "merah", "putih"]);
+  let best: { item: T; score: number } | null = null;
+  for (const item of ingredients) {
+    const tokens = item.name
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !stopWords.has(w));
+    for (const token of tokens) {
+      if (textLower.includes(token)) {
+        const score = token.length;
+        if (!best || score > best.score) {
+          best = { item, score };
+        }
+      }
+    }
+  }
+  return best?.item;
+}
+
 app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => {
   const input = bodyOf(z.object({ text: z.string().trim().min(1).max(3000) }), req);
   const state = await getBusinessState(businessIdOf(req));
   const text = input.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ");
   const lower = text.toLowerCase();
   const drafts: Record<string, unknown>[] = [];
-  const mentionedMenu =
-    state.menus.find((menu) => lower.includes(menu.name.toLowerCase())) ??
-    state.menus.find((menu) => lower.includes("nasi goreng") && menu.name.toLowerCase().includes("nasi goreng")) ??
-    state.menus[0];
+  const defaultMenu = findMenuInText(lower, state.menus) ?? state.menus[0];
 
   for (const platform of ["GOFOOD", "GRABFOOD", "SHOPEEFOOD"] as const) {
     const label = platform === "GOFOOD" ? "gofood" : platform === "GRABFOOD" ? "grabfood" : "shopeefood";
+    const prettyLabel =
+      platform === "GOFOOD"
+        ? "GoFood"
+        : platform === "GRABFOOD"
+          ? "GrabFood"
+          : "ShopeeFood";
     const quantity = lower.match(new RegExp(`${label}[^0-9]{0,40}(\\d+)`, "i"));
-    if (!quantity || !mentionedMenu) continue;
-    const appPrice = mentionedMenu.appPrices[platform] ?? mentionedMenu.basePrice;
+    if (!quantity || !defaultMenu) continue;
+    const matchStart = quantity.index ?? 0;
+    const rest = lower.slice(matchStart + label.length);
+    const nextPlatformIdx = rest.search(/\b(gofood|grabfood|shopeefood)\b|[,.;]/i);
+    const clause =
+      nextPlatformIdx >= 0
+        ? lower.slice(matchStart, matchStart + label.length + nextPlatformIdx)
+        : lower.slice(matchStart);
+    const matchedMenu = findMenuInText(clause, state.menus) ?? defaultMenu;
+    const appPrice = matchedMenu.appPrices[platform] ?? matchedMenu.basePrice;
     const grossAmount = appPrice * Number(quantity[1]);
     const commissionCut = calculateCommission(
       grossAmount,
@@ -1092,12 +1194,12 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
       draftId: `${platform.toLowerCase()}-${Date.now()}-${drafts.length}`,
       type: "PEMASUKAN",
       channel: platform,
-      title: `Penjualan ${quantity[1]} porsi ${mentionedMenu.name} via ${label}`,
+      title: `Penjualan ${quantity[1]} porsi ${matchedMenu.name} via ${prettyLabel}`,
       grossAmount,
       receivedAmount: grossAmount,
       commissionCut,
       netAmount: grossAmount - commissionCut,
-      notes: "Draf hasil pemilahan teks; mohon periksa sebelum disimpan.",
+      notes: "Mohon periksa angka ini sebelum disimpan.",
     });
   }
 
@@ -1121,7 +1223,7 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
         receivedAmount: paidAmount,
         commissionCut: 0,
         netAmount: paidAmount,
-        notes: `Total pesanan ${totalAmount}; DP diterima ${paidAmount}.`,
+        notes: `Total pesanan ${formatRp(totalAmount)}; DP diterima ${formatRp(paidAmount)}.`,
         newReceivable: {
           customerName,
           customerType: "LANGGANAN",
@@ -1137,7 +1239,7 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
   }
 
   if (/(beli|belanja)/i.test(text)) {
-    const ingredient = state.ingredients.find((item) => lower.includes(item.name.toLowerCase()));
+    const ingredient = findIngredientInText(lower, state.ingredients);
     if (ingredient) {
       const quantityBaseUnit = parseBaseQuantity(text, ingredient.unit);
       const purchaseTotal = numberFromText(text);
@@ -1146,12 +1248,12 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
           draftId: `purchase-${Date.now()}`,
           type: "PENGELUARAN",
           channel: "LANGSUNG",
-          title: `Pembelian ${ingredient.name}`,
+          title: `Belanja ${ingredient.name}`,
           grossAmount: purchaseTotal,
           receivedAmount: purchaseTotal,
           commissionCut: 0,
           netAmount: purchaseTotal,
-          notes: "Catatan pembelian bahan; harga satuan diperbarui saat disimpan.",
+          notes: "Catatan belanja bahan; harga bahan terbaru ikut diperbarui saat disimpan.",
           ingredientPurchase: {
             ingredientId: ingredient.id,
             packPrice: Math.round((purchaseTotal * (ingredient.unit === "pcs" ? 1 : 1000)) / quantityBaseUnit),
@@ -1165,7 +1267,7 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
 
   if (!drafts.length) {
     const amount = numberFromText(text);
-    if (amount <= 0) throw new HttpError("Nominal atau rincian transaksi belum terbaca. Tambahkan nominal lalu coba lagi.");
+    if (amount <= 0) throw new HttpError("Nominal transaksi belum terbaca. Contoh: Beli telur 5 kg 170rb.");
     const isExpense = /(beli|belanja|bayar|pengeluaran)/i.test(text);
     const channel = lower.includes("gofood")
       ? "GOFOOD"
@@ -1186,7 +1288,7 @@ app.post("/api/transactions/parse", requireAuth, asyncRoute(async (req, res) => 
       receivedAmount: amount,
       commissionCut,
       netAmount: amount - commissionCut,
-      notes: "Draf teks otomatis; periksa detail sebelum disimpan.",
+      notes: "Mohon periksa angka ini sebelum disimpan.",
     });
   }
   await audit(businessIdOf(req), actorOf(req), "TRANSACTION_TEXT_PARSED", {
@@ -1204,6 +1306,59 @@ app.get("/api/approvals", requireAuth, asyncRoute(async (req, res) => {
   res.json(proposals);
 }));
 
+async function upsertPlatformPriceProposal(params: {
+  businessId: string;
+  menuId: string;
+  menuName: string;
+  menuHpp: number;
+  platform: "GOFOOD" | "GRABFOOD" | "SHOPEEFOOD";
+  platformLabel: string;
+  currentPrice: number;
+  currentProfit: number;
+  suggestedPrice: number;
+  preset: { percent: number; fixedFee: number };
+}) {
+  const newCut = calculateCommission(
+    params.suggestedPrice,
+    params.platform,
+    params.preset,
+  );
+  const newProfit = params.suggestedPrice - newCut - params.menuHpp;
+  const proposalData = {
+    title: `Sesuaikan Harga ${params.menuName} di ${params.platformLabel}`,
+    triggerReason: `Agar untung bersih di ${params.platformLabel} setelah potongan ${params.preset.percent}% setara dengan makan di warung.`,
+    beforeLabel: `Harga sekarang ${formatRp(params.currentPrice)} (Untung ${formatRp(params.currentProfit)}/porsi)`,
+    afterLabel: `Saran harga ${formatRp(params.suggestedPrice)} (Untung ${formatRp(newProfit)}/porsi)`,
+    payload: {
+      menuId: params.menuId,
+      platform: params.platform,
+      beforeValue: params.currentPrice,
+      afterValue: params.suggestedPrice,
+    },
+    expiresAt: new Date(Date.now() + 7 * 86_400_000),
+  };
+  const existingPending = await prisma.agentProposal.findMany({
+    where: { businessId: params.businessId, type: "HARGA_APLIKASI", status: "MENUNGGU" },
+  });
+  const duplicate = existingPending.find((item) => {
+    const p = item.payload as Record<string, unknown>;
+    return p?.menuId === params.menuId && p?.platform === params.platform;
+  });
+  if (duplicate) {
+    return prisma.agentProposal.update({
+      where: { id: duplicate.id },
+      data: proposalData,
+    });
+  }
+  return prisma.agentProposal.create({
+    data: {
+      businessId: params.businessId,
+      type: "HARGA_APLIKASI",
+      ...proposalData,
+    },
+  });
+}
+
 app.post("/api/platform-price-proposals", requireAuth, asyncRoute(async (req, res) => {
   const input = bodyOf(
     z.object({ menuId: z.string().min(1), platform: platformSchema }),
@@ -1215,22 +1370,17 @@ app.post("/api/platform-price-proposals", requireAuth, asyncRoute(async (req, re
   if (!menu) throw new HttpError("Menu tidak ditemukan.", 404);
   const analysis = menu.platformAnalysis.find((item) => item.key === input.platform);
   if (!analysis) throw new HttpError("Kanal aplikasi tidak ditemukan.", 404);
-  const proposal = await prisma.agentProposal.create({
-    data: {
-      businessId,
-      type: "HARGA_APLIKASI",
-      title: `Sesuaikan Harga ${menu.name} di ${analysis.label}`,
-      triggerReason: `Saran harga dihitung untuk menyamai untung bersih makan langsung setelah komisi ${state.profile.commissionPresets[input.platform].percent}%.`,
-      beforeLabel: `Harga ${analysis.price} • Untung Bersih ${analysis.profit}`,
-      afterLabel: `Harga ${analysis.suggestedPrice} • Untung Bersih ${analysis.suggestedPrice - calculateCommission(analysis.suggestedPrice, input.platform, state.profile.commissionPresets[input.platform]) - menu.hpp}`,
-      payload: {
-        menuId: menu.id,
-        platform: input.platform,
-        beforeValue: analysis.price,
-        afterValue: analysis.suggestedPrice,
-      },
-      expiresAt: new Date(Date.now() + 7 * 86_400_000),
-    },
+  const proposal = await upsertPlatformPriceProposal({
+    businessId,
+    menuId: menu.id,
+    menuName: menu.name,
+    menuHpp: menu.hpp,
+    platform: input.platform,
+    platformLabel: analysis.label,
+    currentPrice: analysis.price,
+    currentProfit: analysis.profit,
+    suggestedPrice: analysis.suggestedPrice,
+    preset: state.profile.commissionPresets[input.platform],
   });
   await audit(businessId, actorOf(req), "PLATFORM_PRICE_PROPOSED", {
     proposalId: proposal.id,
@@ -1353,6 +1503,10 @@ async function decideProposal(
               throw new HttpError("Harga menu tidak valid.");
             }
             await tx.menuItem.update({ where: { id: menu.id }, data: { basePrice: newPrice } });
+            await tx.menuPlatformPrice.updateMany({
+              where: { menuItemId: menu.id, salePrice: { lt: newPrice } },
+              data: { salePrice: newPrice },
+            });
             await tx.menuPriceHistory.create({
               data: {
                 menuItemId: menu.id,
@@ -1630,9 +1784,264 @@ app.post("/api/reports/export", requireAuth, asyncRoute(async (req, res) => {
 
 app.post("/api/demo/reset", requireAuth, asyncRoute(async (req, res) => {
   if (authOf(req).email !== (process.env.DEMO_EMAIL || "demo@finumkm.local")) {
-    throw new HttpError("Reset demo hanya tersedia untuk akun demo.", 403);
+    throw new HttpError("Fitur ini hanya untuk akun contoh (demo).", 403);
   }
-  throw new HttpError("Untuk mengulang seed demo, jalankan perintah database seed pada database yang dikosongkan.", 409);
+  const businessId = businessIdOf(req);
+  const dayOffset = (days: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    d.setHours(12, 0, 0, 0);
+    return d;
+  };
+  const dateForMonthOffset = (monthOffset: number) => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth() + monthOffset, 15, 12));
+  };
+
+  await prisma.$transaction(async (tx) => {
+    await tx.paymentReminderLog.deleteMany({ where: { pendingPayment: { businessId } } });
+    await tx.pendingPayment.deleteMany({ where: { businessId } });
+    await tx.transactionItem.deleteMany({ where: { transaction: { businessId } } });
+    await tx.transaction.deleteMany({ where: { businessId } });
+    await tx.customer.deleteMany({ where: { businessId } });
+    await tx.agentProposal.deleteMany({ where: { businessId } });
+    await tx.recurringObligation.deleteMany({ where: { businessId } });
+    await tx.monthlyReportAdjustment.deleteMany({ where: { businessId } });
+    await tx.menuPriceHistory.deleteMany({ where: { menuItem: { businessId } } });
+    await tx.menuPlatformPrice.deleteMany({ where: { menuItem: { businessId } } });
+    await tx.recipeLine.deleteMany({ where: { menuItem: { businessId } } });
+    await tx.menuItem.deleteMany({ where: { businessId } });
+    await tx.ingredientPrice.deleteMany({ where: { ingredient: { businessId } } });
+    await tx.ingredient.deleteMany({ where: { businessId } });
+    await tx.platformFee.deleteMany({ where: { businessId } });
+
+    await tx.business.update({
+      where: { id: businessId },
+      data: {
+        name: "Warung Nusantara Berkah",
+        culinaryType: "Kuliner Nusantara & Katering",
+        location: "Jl. Margonda Raya No. 48, Depok",
+        startDate: new Date("2024-03-10T12:00:00.000Z"),
+        initialCashBalance: 3_400_000,
+        ingredientAlertThreshold: 5,
+        safeInstallmentRatio: 30,
+        owner: { update: { name: "Bu Berkah" } },
+      },
+    });
+
+    await tx.platformFee.createMany({
+      data: [
+        { businessId, platform: "GOFOOD", percent: 20, fixedFee: 1000 },
+        { businessId, platform: "GRABFOOD", percent: 20, fixedFee: 0 },
+        { businessId, platform: "SHOPEEFOOD", percent: 20, fixedFee: 0 },
+      ],
+    });
+
+    const eggs = await tx.ingredient.create({
+      data: {
+        businessId,
+        name: "Telur Ayam Negeri",
+        baseUnit: "gram",
+        supplier: "Agen Telur Pasar Kemiri",
+        prices: {
+          create: [
+            {
+              packPrice: 28_000,
+              quantityBaseUnit: 1000,
+              source: "Catatan pemilik",
+              note: "Harga awal normal",
+              effectiveAt: dayOffset(-30),
+            },
+          ],
+        },
+      },
+    });
+    const rice = await tx.ingredient.create({
+      data: {
+        businessId,
+        name: "Beras Pulen Setra Ramos",
+        baseUnit: "gram",
+        supplier: "Toko Beras Makmur",
+        prices: {
+          create: [
+            {
+              packPrice: 15_000,
+              quantityBaseUnit: 1000,
+              source: "Catatan pemilik",
+              note: "Harga stabil",
+            },
+          ],
+        },
+      },
+    });
+    const chicken = await tx.ingredient.create({
+      data: {
+        businessId,
+        name: "Daging Ayam Fillet",
+        baseUnit: "gram",
+        supplier: "Potong Ayam H. Ridwan",
+        prices: {
+          create: [
+            {
+              packPrice: 40_000,
+              quantityBaseUnit: 1000,
+              source: "Catatan pemilik",
+              note: "Harga langganan",
+            },
+          ],
+        },
+      },
+    });
+
+    await tx.menuItem.create({
+      data: {
+        businessId,
+        name: "Nasi Goreng Spesial",
+        category: "Makanan Utama",
+        basePrice: 22_000,
+        platformPrices: {
+          create: [
+            { platform: "GOFOOD", salePrice: 22_000 },
+            { platform: "GRABFOOD", salePrice: 25_000 },
+            { platform: "SHOPEEFOOD", salePrice: 25_000 },
+          ],
+        },
+        recipe: {
+          create: [
+            { ingredientId: eggs.id, quantityBaseUnit: 60 },
+            { ingredientId: rice.id, quantityBaseUnit: 160 },
+          ],
+        },
+      },
+    });
+    await tx.menuItem.create({
+      data: {
+        businessId,
+        name: "Ayam Geprek Sambal Matah",
+        category: "Makanan Utama",
+        basePrice: 24_000,
+        platformPrices: {
+          create: [
+            { platform: "GOFOOD", salePrice: 28_500 },
+            { platform: "GRABFOOD", salePrice: 27_500 },
+            { platform: "SHOPEEFOOD", salePrice: 27_500 },
+          ],
+        },
+        recipe: {
+          create: [
+            { ingredientId: chicken.id, quantityBaseUnit: 130 },
+            { ingredientId: rice.id, quantityBaseUnit: 150 },
+          ],
+        },
+      },
+    });
+
+    const customer = await tx.customer.create({
+      data: {
+        businessId,
+        name: "Bu Sari",
+        type: "LANGGANAN",
+        phone: "081288903341",
+      },
+    });
+    const officeCustomer = await tx.customer.create({
+      data: {
+        businessId,
+        name: "Kantor Pak Budi",
+        type: "BARU",
+        phone: "081377129018",
+      },
+    });
+
+    const demoTrx = [
+      { type: "PEMASUKAN", channel: "GOFOOD", title: "Penjualan 15 Nasi Goreng Spesial via GoFood", grossAmount: 330_000, commissionCut: 67_000, netAmount: 263_000, daysAgo: 0 },
+      { type: "PEMASUKAN", channel: "GRABFOOD", title: "Penjualan 10 Ayam Geprek via GrabFood", grossAmount: 275_000, commissionCut: 55_000, netAmount: 220_000, daysAgo: 0 },
+      { type: "PEMASUKAN", channel: "LANGSUNG", title: "DP Pesanan Nasi Kotak Bu Sari", grossAmount: 500_000, commissionCut: 0, netAmount: 500_000, daysAgo: 0 },
+      { type: "PENGELUARAN", channel: "LANGSUNG", title: "Beli Telur Ayam Negeri 5 kg", grossAmount: 170_000, commissionCut: 0, netAmount: 170_000, daysAgo: 0 },
+      { type: "PEMASUKAN", channel: "GOFOOD", title: "Rekap Mingguan GoFood", grossAmount: 7_695_000, commissionCut: 1_538_000, netAmount: 6_157_000, daysAgo: 1 },
+      { type: "PEMASUKAN", channel: "GRABFOOD", title: "Rekap Mingguan GrabFood", grossAmount: 4_700_000, commissionCut: 940_000, netAmount: 3_760_000, daysAgo: 2 },
+      { type: "PEMASUKAN", channel: "SHOPEEFOOD", title: "Rekap Mingguan ShopeeFood", grossAmount: 3_000_000, commissionCut: 600_000, netAmount: 2_400_000, daysAgo: 3 },
+      { type: "PEMASUKAN", channel: "LANGSUNG", title: "Penjualan Makan di Warung & Katering", grossAmount: 8_000_000, commissionCut: 0, netAmount: 8_000_000, daysAgo: 4 },
+      { type: "PENGELUARAN", channel: "LANGSUNG", title: "Belanja Bahan Pokok", grossAmount: 6_480_000, commissionCut: 0, netAmount: 6_480_000, daysAgo: 5 },
+      { type: "PENGELUARAN", channel: "LANGSUNG", title: "Kemasan & Operasional Dapur", grossAmount: 3_200_000, commissionCut: 0, netAmount: 3_200_000, daysAgo: 6 },
+    ];
+    let dpTransactionId: string | undefined;
+    for (const [index, item] of demoTrx.entries()) {
+      const created = await tx.transaction.create({
+        data: {
+          businessId,
+          customerId: index === 2 ? customer.id : null,
+          type: item.type,
+          channel: item.channel,
+          title: item.title,
+          grossAmount: item.grossAmount,
+          receivedAmount: item.grossAmount,
+          commissionCut: item.commissionCut,
+          netAmount: item.netAmount,
+          date: dayOffset(-item.daysAgo),
+          notes: index === 2 ? "Total Rp1.000.000, sisa DP Rp500.000" : "",
+        },
+      });
+      if (index === 2) dpTransactionId = created.id;
+    }
+
+    await tx.pendingPayment.create({
+      data: {
+        businessId,
+        customerId: customer.id,
+        transactionId: dpTransactionId,
+        orderDescription: "Sisa DP Pesanan 40 Paket Nasi Kotak",
+        orderDate: dayOffset(0),
+        dueDate: dayOffset(4),
+        totalAmount: 1_000_000,
+        paidAmount: 500_000,
+        remainingAmount: 500_000,
+      },
+    });
+    await tx.pendingPayment.create({
+      data: {
+        businessId,
+        customerId: officeCustomer.id,
+        orderDescription: "Langganan Makan Siang Karyawan (20 Pax)",
+        orderDate: dayOffset(-14),
+        dueDate: dayOffset(10),
+        totalAmount: 900_000,
+        paidAmount: 500_000,
+        remainingAmount: 400_000,
+      },
+    });
+
+    await tx.recurringObligation.createMany({
+      data: [
+        { businessId, name: "Listrik, Air & Gas Dapur", category: "Operasional Dapur", amount: 950_000, dueDay: 15, notes: "Tagihan rutin pertengahan bulan" },
+        { businessId, name: "Gaji Tim Dapur (2 Orang)", category: "Tenaga Kerja", amount: 4_000_000, dueDay: 20, notes: "Gaji juru masak & asisten bungkus" },
+        { businessId, name: "Sewa Tempat", category: "Sewa & Tempat", amount: 12_500_000, dueDay: 25, notes: "Termin sewa ruko jatuh tempo tanggal 25" },
+        { businessId, name: "Cicilan Freezer Dapur", category: "Cicilan Alat", amount: 650_000, dueDay: 28, notes: "Angsuran ke-7 dari 12 bulan" },
+      ],
+    });
+
+    for (const [offset, grossRevenue, appCommissionCut, operationalExpenses] of [
+      [-2, 21_800_000, 2_750_000, 9_400_000],
+      [-1, 23_400_000, 3_020_000, 9_680_000],
+    ] as const) {
+      const d = dateForMonthOffset(offset);
+      const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      await tx.monthlyReportAdjustment.create({
+        data: { businessId, month, grossRevenue, appCommissionCut, operationalExpenses },
+      });
+    }
+
+    await tx.auditLog.create({
+      data: {
+        businessId,
+        actor: actorOf(req),
+        action: "DEMO_DATA_RESET",
+        detail: { resetAt: new Date().toISOString() },
+      },
+    });
+  }, { maxWait: 10_000, timeout: 60_000 });
+
+  await refreshState(res, businessId);
 }));
 
 app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
@@ -1717,28 +2126,17 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
       const analysis = menu.platformAnalysis.find((item) => item.key === platform);
       if (!analysis) throw new HttpError("Gemini memilih platform yang tidak tersedia.", 502);
 
-      const moneyLabel = (value: number) =>
-        new Intl.NumberFormat("id-ID", {
-          style: "currency",
-          currency: "IDR",
-          maximumFractionDigits: 0,
-        }).format(value);
-      const created = await prisma.agentProposal.create({
-        data: {
-          businessId,
-          type: "HARGA_APLIKASI",
-          title: `Sesuaikan Harga ${menu.name} di ${analysis.label}`,
-          triggerReason: "Usulan harga dibuat berdasarkan analisis backend dan menunggu persetujuan pemilik.",
-          beforeLabel: `Harga ${moneyLabel(analysis.price)} • Untung ${moneyLabel(analysis.profit)}`,
-          afterLabel: `Saran ${moneyLabel(analysis.suggestedPrice)}`,
-          payload: {
-            menuId: menu.id,
-            platform,
-            beforeValue: analysis.price,
-            afterValue: analysis.suggestedPrice,
-          },
-          expiresAt: new Date(Date.now() + 7 * 86_400_000),
-        },
+      const created = await upsertPlatformPriceProposal({
+        businessId,
+        menuId: menu.id,
+        menuName: menu.name,
+        menuHpp: menu.hpp,
+        platform,
+        platformLabel: analysis.label,
+        currentPrice: analysis.price,
+        currentProfit: analysis.profit,
+        suggestedPrice: analysis.suggestedPrice,
+        preset: state.profile.commissionPresets[platform],
       });
       proposal = {
         kind: "CRUD_MUTATION",
@@ -1750,7 +2148,7 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
         status: "MENUNGGU",
       };
       if (!reply) {
-        reply = `Saya menyiapkan usulan harga untuk ${menu.name} di ${analysis.label}. Perubahan belum diterapkan dan menunggu persetujuan Anda.`;
+        reply = `Saya sudah menyiapkan saran harga baru untuk ${menu.name} di ${analysis.label}. Harga belum berubah sampai Bapak/Ibu menekan tombol Pakai Harga Ini.`;
       }
     }
   }
@@ -1759,14 +2157,10 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
     reply = appHelpReply;
   } else if (
     !geminiApiKey &&
-    /(saldo kas|kas saat ini|saldo sekarang|uang tunai)/.test(message) &&
-    !/(30 hari|prediksi|minus|aman)/.test(message)
+    /(saldo kas|kas saat ini|saldo sekarang|uang tunai|uang kas)/.test(message) &&
+    !/(30 hari|prediksi|minus|aman|cukup)/.test(message)
   ) {
-    reply = `Saldo kas saat ini ${new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(state.kpis.currentCash)}.`;
+    reply = `Uang kas Bapak/Ibu saat ini sebesar ${formatRp(state.kpis.currentCash)}.`;
   } else if (!geminiApiKey && /(komisi|potongan)/.test(message)) {
     const platforms = [
       ["GOFOOD", /\bgofood\b/],
@@ -1777,74 +2171,71 @@ app.post("/api/chat", requireAuth, asyncRoute(async (req, res) => {
     const fees = selected.length
       ? selected
       : platforms;
-    reply = fees
-      .map(([platform]) => {
-        const fee = state.profile.commissionPresets[platform];
-        return `${fee.label}: ${fee.percent}%${fee.fixedFee ? ` + Rp${new Intl.NumberFormat("id-ID").format(fee.fixedFee)}` : ""}`;
-      })
-      .join(". ");
-  } else if (!geminiApiKey && /(boncos|menu mana|margin terendah|untung paling rendah)/.test(message)) {
+    reply =
+      "Potongan aplikasi saat ini: " +
+      fees
+        .map(([platform]) => {
+          const fee = state.profile.commissionPresets[platform];
+          return `${fee.label} ${fee.percent}%${fee.fixedFee ? ` + ${formatRp(fee.fixedFee)}` : ""}`;
+        })
+        .join(", ") +
+      ".";
+  } else if (!geminiApiKey && /(boncos|menu mana|margin terendah|untung paling rendah|untungnya tipis|untung tipis)/.test(message)) {
     const worst = state.menus
       .flatMap((menu) => menu.platformAnalysis.slice(1).map((platform) => ({ menu, platform })))
       .sort((left, right) => left.platform.profit - right.platform.profit)[0];
     if (worst) {
-      const moneyLabel = (value: number) =>
-        new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
-      reply = `${worst.menu.name} memiliki untung paling rendah di ${worst.platform.label}: ${moneyLabel(worst.platform.profit)} per porsi setelah komisi dan HPP. Harga saat ini ${moneyLabel(worst.platform.price)}; saran harga agar margin mendekati makan langsung adalah ${moneyLabel(worst.platform.suggestedPrice)}.`;
-      const created = await prisma.agentProposal.create({
-        data: {
-          businessId,
-          type: "HARGA_APLIKASI",
-          title: `Sesuaikan Harga ${worst.menu.name} di ${worst.platform.label}`,
-          triggerReason: `Analisis backend menemukan margin ${moneyLabel(worst.platform.profit)} per porsi setelah komisi.`,
-          beforeLabel: `Harga ${moneyLabel(worst.platform.price)} • Untung ${moneyLabel(worst.platform.profit)}`,
-          afterLabel: `Saran ${moneyLabel(worst.platform.suggestedPrice)}`,
-          payload: {
-            menuId: worst.menu.id,
-            platform: worst.platform.key,
-            beforeValue: worst.platform.price,
-            afterValue: worst.platform.suggestedPrice,
-          },
-          expiresAt: new Date(Date.now() + 7 * 86_400_000),
-        },
+      const platformKey = worst.platform.key as "GOFOOD" | "GRABFOOD" | "SHOPEEFOOD";
+      reply = `${worst.menu.name} di ${worst.platform.label} untung bersihnya paling tipis: ${formatRp(worst.platform.profit)} per porsi setelah dikurangi potongan aplikasi dan modal bahan. Harga sekarang ${formatRp(worst.platform.price)}; saran harga aman agar untungnya setara makan di warung adalah ${formatRp(worst.platform.suggestedPrice)}.`;
+      const created = await upsertPlatformPriceProposal({
+        businessId,
+        menuId: worst.menu.id,
+        menuName: worst.menu.name,
+        menuHpp: worst.menu.hpp,
+        platform: platformKey,
+        platformLabel: worst.platform.label,
+        currentPrice: worst.platform.price,
+        currentProfit: worst.platform.profit,
+        suggestedPrice: worst.platform.suggestedPrice,
+        preset: state.profile.commissionPresets[platformKey],
       });
       proposal = {
         kind: "CRUD_MUTATION",
         proposalId: created.id,
         title: created.title,
-        action: "UPDATE",
-        entity: "menu",
-        matchName: worst.menu.name,
+        beforeText: created.beforeLabel,
+        afterText: created.afterLabel,
+        suggestedPrice: worst.platform.suggestedPrice,
         status: "MENUNGGU",
       };
     }
-  } else if (!geminiApiKey && /(kas|30 hari|minus|sewa|aman)/.test(message)) {
+  } else if (!geminiApiKey && /(kas|30 hari|minus|sewa|aman|cukup)/.test(message)) {
     const deficit = state.cashProjection30Days.firstDeficit;
     if (deficit) {
-      const amount = new Intl.NumberFormat("id-ID").format(Math.abs(deficit.saldo));
+      const amount = formatRp(Math.abs(deficit.saldo));
       const candidates = state.cashProjection30Days.suggestions
-        .map((item) => `${item.customerName} Rp${new Intl.NumberFormat("id-ID").format(item.remainingAmount)}`)
+        .map((item) => `${item.customerName} (${formatRp(item.remainingAmount)})`)
         .join(" dan ");
-      reply = `Kas diproyeksikan minus ${amount} pada ${deficit.dateLabel}${deficit.dueNames.length ? ` saat ${deficit.dueNames.join(", ")}` : ""}. Tagihan yang dapat ditindaklanjuti: ${candidates || "belum ada tagihan jatuh tempo"}. Buka halaman Tagihan & Pelunasan untuk menyiapkan pengingat; proyeksi tidak menganggap tagihan lunas sebelum pembayaran dicatat.`;
+      reply = `Pada ${deficit.dateLabel}, uang kas diperkirakan kurang ${amount}${deficit.dueNames.length ? ` untuk bayar ${deficit.dueNames.join(", ")}` : ""}. Pesanan belum lunas yang bisa segera ditagih: ${candidates || "belum ada"}. Bapak/Ibu bisa buka menu Catat & Tagihan untuk mengirim pengingat WhatsApp.`;
     } else {
-      reply = `Saldo kas diproyeksikan tetap positif selama 30 hari ke depan. Rata-rata arus kas operasional harian yang dipakai adalah Rp${new Intl.NumberFormat("id-ID").format(state.cashProjection30Days.dailyOperatingNet)}.`;
+      reply = `Alhamdulillah, perkiraan uang kas Bapak/Ibu aman untuk 30 hari ke depan (rata-rata arus kas harian ${formatRp(state.cashProjection30Days.dailyOperatingNet)}/hari).`;
     }
-  } else if (!geminiApiKey && /(tagih|pengingat|wa|pelunasan|bu sari)/.test(message)) {
+  } else if (!geminiApiKey && /(tagih|pengingat|wa|pelunasan|bu sari|belum lunas)/.test(message)) {
     const unpaid = state.receivables.filter((item) => item.status !== "LUNAS");
     const total = unpaid.reduce((sum, item) => sum + item.remainingAmount, 0);
-    reply = `Ada ${unpaid.length} tagihan belum lunas dengan total Rp${new Intl.NumberFormat("id-ID").format(total)}. Nomor kontak tidak digunakan untuk analisis AI; buka halaman Tagihan untuk membuat dan mengedit draf pengingat.`;
-  } else if (!geminiApiKey && /(hpp|bahan|telur|harga bahan)/.test(message)) {
+    reply = `Saat ini ada ${unpaid.length} pesanan yang belum lunas dengan total sisa ${formatRp(total)}. Bapak/Ibu bisa buka menu Catat & Tagihan lalu pilih tab Tagihan Belum Lunas untuk mengirim pesan WhatsApp yang sopan.`;
+  } else if (!geminiApiKey && /(hpp|bahan|telur|harga bahan|modal bahan)/.test(message)) {
     const alerts = state.elevatedIngredients;
     reply = alerts.length
-      ? `Bahan yang melewati ambang kenaikan harga: ${alerts.map((item) => `${item.name} (+${item.increasePct}%)`).join(", ")}. Klik Cek Dampak Harga untuk menghitung opsi perubahan menu sebelum menyetujuinya.`
-      : "Belum ada kenaikan harga bahan yang melewati ambang usaha.";
+      ? `Harga bahan yang naik cukup tinggi: ${alerts.map((item) => `${item.name} (+${item.increasePct}%)`).join(", ")}. Bapak/Ibu bisa buka menu Menu & Harga lalu klik Hitung Dampak Kenaikan Harga untuk melihat pilihan penyesuaiannya.`
+      : "Saat ini belum ada kenaikan harga bahan pokok yang melewati batas peringatan.";
   } else if (!geminiApiKey && /(cicilan|laporan|untung|laba)/.test(message)) {
-    reply = `Rata-rata untung bersih tiga bulan terakhir adalah Rp${new Intl.NumberFormat("id-ID").format(state.threeMonthSummary.avgMonthlyNet)}. Batas cicilan aman berdasarkan rasio ${state.threeMonthSummary.ratio}% adalah Rp${new Intl.NumberFormat("id-ID").format(state.threeMonthSummary.safeInstallmentLimit)} per bulan.`;
+    reply = `Rata-rata untung bersih 3 bulan terakhir sebesar ${formatRp(state.threeMonthSummary.avgMonthlyNet)} per bulan. Batas cicilan yang aman (${state.threeMonthSummary.ratio}%) adalah sekitar ${formatRp(state.threeMonthSummary.safeInstallmentLimit)} per bulan.`;
   }
 
   if (!reply) {
     reply =
-      "Saya bisa membantu menjelaskan halaman dan cara memakai fitur FinUMKM, serta menjawab pertanyaan keuangan berdasarkan data usaha. Sebutkan nama fitur atau halaman yang ingin Anda tanyakan.";
+      "Halo Bapak/Ibu, saya siap membantu cek uang kas, untung menu di GoFood/Grab/Shopee, tagihan pelanggan belum lunas, atau cara pakai menu di aplikasi ini. Silakan pilih pertanyaan di bawah atau ketik saja pertanyaan Bapak/Ibu.";
   }
 
   await audit(businessId, actorOf(req), "COPILOT_QUERY", {

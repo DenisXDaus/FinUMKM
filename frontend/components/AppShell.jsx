@@ -105,23 +105,23 @@ export default function AppShell({ children }) {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     const items = [
-      { label: "Beranda (Ringkasan)", sub: "Kondisi warung & hal perlu perhatian", href: "/dashboard" },
-      { label: "Catat & Riwayat", sub: "Input penjualan, belanja & komisi aplikasi", href: "/catat" },
-      { label: "Tagihan Belum Lunas", sub: "Pelunasan DP & pengingat WhatsApp", href: "/catat?tab=tagihan" },
-      { label: "Menu & Harga Jual", sub: "Modal bahan & untung GoFood, Grab, Shopee", href: "/menu" },
-      { label: "Laporan Untung-Rugi & PDF", sub: "Rekap 3 bulan & cicilan aman", href: "/rekap" },
-      { label: "Perkiraan Kas 30 Hari", sub: "Jadwal sewa & pengeluaran rutin", href: "/rekap?tab=kas" },
-      { label: "Saran & Persetujuan", sub: "Tinjau usulan penyesuaian harga", href: "/persetujuan" },
-      { label: "Profil Usaha & Komisi", sub: "Pengaturan warung", href: "/profil" },
+      { label: "Beranda (Ringkasan Kas)", sub: "Uang kas, penjualan & hal perlu dicek", href: "/dashboard" },
+      { label: "Catat Penjualan & Belanja", sub: "Tulis catatan harian & potongan aplikasi", href: "/catat" },
+      { label: "Pesanan Belum Lunas (DP)", sub: "Catat pelunasan & kirim pengingat WhatsApp", href: "/catat?tab=tagihan" },
+      { label: "Menu, Resep & Harga", sub: "Modal bahan & untung GoFood, Grab, Shopee", href: "/menu" },
+      { label: "Laporan Untung-Rugi & PDF", sub: "Rekap 3 bulan & batas cicilan aman", href: "/rekap" },
+      { label: "Perkiraan Kas 30 Hari", sub: "Jadwal sewa, gaji & biaya rutin bulanan", href: "/rekap?tab=kas" },
+      { label: "Saran Penyesuaian Harga", sub: "Periksa saran kenaikan harga menu", href: "/persetujuan" },
+      { label: "Data Warung & Potongan Aplikasi", sub: "Atur nama warung & potongan komisi", href: "/profil" },
       ...menus.map((m) => ({
         label: m.name,
         sub: `Menu • Harga warung Rp${m.basePrice.toLocaleString("id-ID")}`,
         href: "/menu",
       })),
       ...receivables.map((r) => ({
-        label: `Tagihan ${r.customerName}`,
-        sub: `${r.customerType} • Sisa Rp${r.remainingAmount.toLocaleString("id-ID")}`,
-        href: "/tagihan",
+        label: `Pesanan ${r.customerName}`,
+        sub: `${r.customerType === "LANGGANAN" ? "Pelanggan Tetap" : "Pelanggan Baru"} • Sisa Rp${r.remainingAmount.toLocaleString("id-ID")}`,
+        href: "/catat?tab=tagihan",
       })),
     ];
     return items
@@ -135,37 +135,37 @@ export default function AppShell({ children }) {
   const toastOverlay = (
     <div
       aria-live="polite"
-      className="no-print pointer-events-none fixed right-3 top-4 z-[60] flex w-[calc(100%-1.5rem)] max-w-md flex-col gap-2.5 sm:right-5 sm:top-5 lg:inset-0 lg:right-0 lg:top-0 lg:w-auto lg:max-w-none lg:items-center lg:justify-center"
+      className="no-print pointer-events-none fixed right-3 top-4 z-[60] flex w-[calc(100%-1.5rem)] max-w-md flex-col gap-2.5 sm:right-5 sm:top-5"
     >
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
             key={t.id}
-            initial={{ opacity: 0, y: -14, scale: 0.94 }}
+            initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.94 }}
-            className="pointer-events-auto relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-[#0F172A] shadow-[0_18px_42px_-10px_rgba(15,23,42,0.22)] lg:min-h-[240px] lg:w-[290px] lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:rounded-3xl lg:p-6 lg:text-center lg:shadow-[0_28px_70px_-14px_rgba(15,23,42,0.28)]"
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            className="pointer-events-auto relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-[#0F172A] shadow-[0_18px_42px_-10px_rgba(15,23,42,0.22)]"
           >
-            <div className="flex min-w-0 items-center gap-2.5 lg:flex-col lg:gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <span
-                className={`flex shrink-0 items-center justify-center lg:h-14 lg:w-14 lg:rounded-2xl ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                   t.variant === "info"
-                    ? "lg:bg-teal-50"
-                    : "lg:bg-emerald-50"
+                    ? "bg-teal-50"
+                    : "bg-emerald-50"
                 }`}
               >
                 {t.variant === "info" ? (
-                  <Info className="h-5 w-5 text-[#0D9488] lg:h-7 lg:w-7" />
+                  <Info className="h-5 w-5 text-[#0D9488]" />
                 ) : (
-                  <CheckCircle2 className="h-5 w-5 text-[#15803D] lg:h-7 lg:w-7" />
+                  <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
                 )}
               </span>
-              <span className="leading-snug text-[#0F172A] lg:text-base lg:font-bold">
+              <span className="leading-snug text-[#0F172A]">
                 {t.message}
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 lg:w-full lg:justify-center">
+            <div className="flex shrink-0 items-center gap-1.5">
               {t.action && (
                 <button
                   type="button"
@@ -173,7 +173,7 @@ export default function AppShell({ children }) {
                     dismissToast(t.id);
                     t.action.onClick?.();
                   }}
-                  className="rounded-full bg-[#1E3A5F] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#152B47] active:scale-95 lg:w-full lg:py-2.5 lg:text-sm"
+                  className="rounded-full bg-[#1E3A5F] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#152B47] active:scale-95"
                 >
                   {t.action.label || "Urungkan"}
                 </button>
@@ -182,7 +182,7 @@ export default function AppShell({ children }) {
                 type="button"
                 onClick={() => dismissToast(t.id)}
                 aria-label="Tutup notifikasi"
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:absolute lg:right-3.5 lg:top-3.5"
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -241,22 +241,22 @@ export default function AppShell({ children }) {
                 </div>
               </Link>
 
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2 sm:gap-2.5">
                 {/* Kotak Pencarian Langsung (Tablet & Desktop) */}
-                <div className="relative hidden sm:block sm:w-64 lg:w-72">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <div className="relative hidden lg:block lg:w-72">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     value={searchQuery}
                     onFocus={() => setSearchFocused(true)}
                     onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari menu, tagihan, halaman..."
-                    className="clay-inset w-full rounded-full py-2 pl-9 pr-3.5 text-xs font-medium text-clay-ink placeholder:text-slate-400"
+                    placeholder="Cari menu, pelanggan, halaman..."
+                    className="clay-inset w-full rounded-full py-2.5 pl-10 pr-4 text-sm font-medium text-clay-ink placeholder:text-slate-400"
                   />
 
                   {searchFocused && searchResults.length > 0 && (
-                    <div className="absolute right-0 top-11 z-50 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
+                    <div className="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
                       {searchResults.map((res, idx) => (
                         <button
                           key={`desk-${res.href}-${idx}`}
@@ -265,12 +265,12 @@ export default function AppShell({ children }) {
                             router.push(res.href);
                             setSearchQuery("");
                           }}
-                          className="flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-slate-100"
+                          className="flex w-full flex-col rounded-xl px-3.5 py-2.5 text-left hover:bg-slate-100"
                         >
-                          <span className="text-xs font-bold text-[#0F172A]">
+                          <span className="text-sm font-bold text-[#0F172A]">
                             {res.label}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             {res.sub}
                           </span>
                         </button>
@@ -279,15 +279,31 @@ export default function AppShell({ children }) {
                   )}
                 </div>
 
-                {/* Tombol Pencarian (Mobile) */}
+                {/* Tombol Langsung Saran Harga (Terlihat Jelas tanpa Harus Cari di Menu) */}
+                <Link
+                  href="/persetujuan"
+                  className={`clay-button-secondary relative inline-flex min-h-[40px] items-center gap-2 rounded-full px-3.5 py-2 text-xs font-bold sm:text-sm ${
+                    pathname === "/persetujuan" ? "border-[#1E3A5F] text-[#1E3A5F]" : ""
+                  }`}
+                >
+                  <Bell className="h-4 w-4 text-[#1E3A5F]" />
+                  <span className="hidden sm:inline">Saran Harga</span>
+                  {pendingApprovalsCount > 0 && (
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-600 px-1.5 text-xs font-bold text-white tabular-nums">
+                      {pendingApprovalsCount}
+                    </span>
+                  )}
+                </Link>
+
+                {/* Tombol Pencarian (Mobile & Tablet) */}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileSearchOpen((v) => !v);
                     setMobileMenuOpen(false);
                   }}
-                  aria-label="Cari menu atau tagihan"
-                  className={`clay-button-secondary h-9 w-9 rounded-full p-0 sm:hidden ${
+                  aria-label="Cari menu atau pelanggan"
+                  className={`clay-button-secondary h-10 w-10 rounded-full p-0 lg:hidden ${
                     mobileSearchOpen ? "border-[#0D9488] text-[#0D9488]" : ""
                   }`}
                 >
@@ -298,27 +314,23 @@ export default function AppShell({ children }) {
                   )}
                 </button>
 
-                {/* Tombol Hamburger Menu (Semua Layar) */}
+                {/* Tombol Menu Usaha / Pengaturan (Label Jelas) */}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen((v) => !v);
                     setMobileSearchOpen(false);
                   }}
-                  aria-label="Buka menu"
+                  aria-label="Buka menu pengaturan usaha"
                   aria-expanded={mobileMenuOpen}
-                  className="clay-button-secondary relative h-9 w-9 rounded-full p-0"
+                  className="clay-button-secondary relative inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm"
                 >
                   {mobileMenuOpen ? (
                     <X className="h-4 w-4" />
                   ) : (
                     <Menu className="h-4 w-4" />
                   )}
-                  {pendingApprovalsCount > 0 && !mobileMenuOpen && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white tabular-nums">
-                      {pendingApprovalsCount}
-                    </span>
-                  )}
+                  <span className="hidden sm:inline">Pengaturan</span>
                 </button>
               </div>
             </div>
@@ -386,19 +398,19 @@ export default function AppShell({ children }) {
                     initial={{ opacity: 0, y: -8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.96 }}
-                    className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)]"
+                    className="absolute right-0 top-13 z-50 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)]"
                   >
                     <Link
                       href="/profil"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-100"
+                      className="flex items-center gap-3 rounded-xl px-3.5 py-3 transition hover:bg-slate-100"
                     >
-                      <ClayOwnerAvatar className="h-9 w-9 shrink-0" />
+                      <ClayOwnerAvatar className="h-10 w-10 shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#0F172A]">
-                          Profil Usaha
+                        <p className="truncate text-sm font-bold text-[#0F172A]">
+                          Data &amp; Pengaturan Warung
                         </p>
-                        <p className="truncate text-[11px] font-medium text-slate-500">
+                        <p className="truncate text-xs font-medium text-slate-500">
                           {profile.businessName}
                         </p>
                       </div>
@@ -409,14 +421,14 @@ export default function AppShell({ children }) {
                     <Link
                       href="/persetujuan"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-[#0F172A] transition hover:bg-slate-100"
+                      className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-100"
                     >
                       <span className="flex items-center gap-2.5">
                         <Bell className="h-4 w-4 text-[#1E3A5F]" />
-                        <span>Notifikasi &amp; Saran</span>
+                        <span>Saran Penyesuaian Harga</span>
                       </span>
                       {pendingApprovalsCount > 0 && (
-                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-500 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                        <span className="flex h-5 min-w-[22px] items-center justify-center rounded-full bg-amber-600 px-1.5 text-xs font-bold text-white tabular-nums">
                           {pendingApprovalsCount}
                         </span>
                       )}
@@ -429,10 +441,10 @@ export default function AppShell({ children }) {
                         await logout();
                         router.replace("/login");
                       }}
-                      className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-rose-600 transition hover:bg-rose-50"
+                      className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm font-bold text-rose-600 transition hover:bg-rose-50"
                     >
                       <LogOut className="h-4 w-4" />
-                      <span>Keluar</span>
+                      <span>Keluar Akun</span>
                     </button>
                   </motion.div>
                 </>

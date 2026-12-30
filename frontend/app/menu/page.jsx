@@ -30,9 +30,9 @@ import {
 } from "@/utils/format";
 
 const TABS = [
-  { id: "RESEP", label: "1. Menu & Resep (Modal Bahan)", icon: ChefHat },
-  { id: "BAHAN", label: "2. Bahan Baku & Riwayat Harga", icon: Package },
-  { id: "APLIKASI", label: "3. Analisis Potongan Aplikasi", icon: Store },
+  { id: "RESEP", label: "1. Daftar Menu & Resep", icon: ChefHat },
+  { id: "BAHAN", label: "2. Harga Bahan Pokok", icon: Package },
+  { id: "APLIKASI", label: "3. Untung di GoFood / Grab / Shopee", icon: Store },
 ];
 
 export default function MenuAplikasiPage() {
@@ -100,7 +100,7 @@ export default function MenuAplikasiPage() {
         if (active) setMenuQuote(quote);
       })
       .catch((error) => {
-        if (active) showToast(error.message || "HPP menu gagal dihitung.", "info");
+        if (active) showToast(error.message || "Modal bahan gagal dihitung.", "info");
       });
     return () => {
       active = false;
@@ -160,9 +160,9 @@ export default function MenuAplikasiPage() {
       {/* Header Halaman + Navigasi 3 Tab */}
       <section className="clay-card p-5">
         <h2 className="text-lg font-bold text-[#1E2438] sm:text-xl">
-          Menu, Bahan Baku & Komisi Aplikasi
+          Daftar Menu, Bahan Pokok &amp; Untung Aplikasi
         </h2>
-        <p className="mt-0.5 text-xs font-medium text-[#6E7791]">
+        <p className="mt-1 text-sm font-medium text-[#6E7791]">
           Hitung modal bahan per porsi dan bandingkan untung bersih di warung vs GoFood, GrabFood, dan ShopeeFood.
         </p>
 
@@ -175,7 +175,7 @@ export default function MenuAplikasiPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition active:scale-95 ${
+                className={`flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition active:scale-95 sm:text-sm ${
                   active
                     ? "clay-button-primary text-white"
                     : "clay-button-secondary text-clay-muted"
@@ -189,32 +189,32 @@ export default function MenuAplikasiPage() {
         </div>
       </section>
 
-      {/* ==================== TAB 1: MENU & RESEP (MODAL BAHAN / HPP) ==================== */}
+      {/* ==================== TAB 1: MENU & RESEP (MODAL BAHAN) ==================== */}
       {activeTab === "RESEP" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-clay-ink">
-                Daftar Menu & Modal Bahan per Porsi ({menus.length})
+              <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
+                Daftar Menu &amp; Modal Bahan per Porsi ({menus.length})
               </h2>
-              <p className="text-xs font-medium text-clay-muted">
-                Modal bahan dihitung otomatis dari takaran resep × harga bahan baku terbaru.
+              <p className="text-xs font-medium text-clay-muted sm:text-sm">
+                Modal bahan dihitung otomatis dari takaran resep dikali harga bahan pokok terbaru.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/profil"
-                className="clay-button-secondary px-3.5 py-2.5 text-xs"
+                className="clay-button-secondary min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
               >
-                Atur Preset Komisi →
+                Atur Potongan Aplikasi →
               </Link>
               <button
                 type="button"
                 onClick={() => openMenuEditor(null)}
-                className="clay-button-primary px-4 py-2.5 text-xs"
+                className="clay-button-primary min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
               >
                 <Plus className="h-4 w-4" />
-                Tambah Menu & Resep
+                Tambah Menu &amp; Resep
               </button>
             </div>
           </div>
@@ -264,36 +264,36 @@ export default function MenuAplikasiPage() {
                   </div>
 
                   {/* Harga Jual Semua Kanal: Warung, GoFood, GrabFood, ShopeeFood */}
-                  <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs tabular-nums sm:grid-cols-4">
-                    <div className="clay-inset p-2.5">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                  <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-xs tabular-nums sm:grid-cols-4">
+                    <div className="clay-inset p-3">
+                      <span className="block text-xs font-bold text-clay-muted">
                         Harga Warung
                       </span>
-                      <span className="text-sm font-extrabold text-clay-ink">
+                      <span className="text-sm font-extrabold text-clay-ink sm:text-base">
                         {formatRupiah(menu.basePrice)}
                       </span>
                     </div>
-                    <div className="clay-inset p-2.5">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                    <div className="clay-inset p-3">
+                      <span className="block text-xs font-bold text-clay-muted">
                         GoFood
                       </span>
-                      <span className="text-sm font-extrabold text-clay-ink">
+                      <span className="text-sm font-extrabold text-clay-ink sm:text-base">
                         {formatRupiah(gofoodPrice)}
                       </span>
                     </div>
-                    <div className="clay-inset p-2.5">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                    <div className="clay-inset p-3">
+                      <span className="block text-xs font-bold text-clay-muted">
                         GrabFood
                       </span>
-                      <span className="text-sm font-extrabold text-clay-ink">
+                      <span className="text-sm font-extrabold text-clay-ink sm:text-base">
                         {formatRupiah(grabfoodPrice)}
                       </span>
                     </div>
-                    <div className="clay-inset p-2.5">
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                    <div className="clay-inset p-3">
+                      <span className="block text-xs font-bold text-clay-muted">
                         ShopeeFood
                       </span>
-                      <span className="text-sm font-extrabold text-clay-ink">
+                      <span className="text-sm font-extrabold text-clay-ink sm:text-base">
                         {formatRupiah(shopeefoodPrice)}
                       </span>
                     </div>
@@ -401,15 +401,15 @@ export default function MenuAplikasiPage() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-clay-ink">
-                Bahan Baku & Pantauan Kenaikan Harga
+              <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
+                Harga Bahan Pokok &amp; Pantauan Kenaikan
               </h2>
-              <p className="text-xs font-medium text-clay-muted">
-                Ambang peringatan aktif:{" "}
+              <p className="text-xs font-medium text-clay-muted sm:text-sm">
+                Batas peringatan aktif:{" "}
                 <strong className="text-clay-indigo">
                   +{profile.ingredientAlertThreshold}%
                 </strong>
-                . Klik &ldquo;Cek Dampak Harga&rdquo; untuk membuat 3 opsi solusi di halaman Persetujuan AI.
+                . Klik &ldquo;Hitung Dampak Kenaikan Harga&rdquo; untuk menyiapkan pilihan penyesuaian harga menu.
               </p>
             </div>
 
@@ -654,16 +654,16 @@ export default function MenuAplikasiPage() {
                     </div>
                   </div>
 
-                  {/* Tombol Cek Dampak Harga */}
+                  {/* Tombol Hitung Dampak Kenaikan Harga */}
                   <div className="mt-4 flex items-center justify-end border-t border-slate-100 pt-3">
                     <ClickSpark sparkColor="#6C63FF">
                       <button
                         type="button"
                         onClick={() => triggerIngredientImpactApproval(ing.id)}
-                        className="clay-button-secondary px-3.5 py-2 text-xs text-clay-indigoDark"
+                        className="clay-button-secondary min-h-[40px] px-4 py-2 text-xs text-clay-indigoDark sm:text-sm"
                       >
-                        <Flame className="h-3.5 w-3.5" />
-                        Cek Dampak Harga
+                        <Flame className="h-4 w-4" />
+                        Hitung Dampak Kenaikan Harga
                       </button>
                     </ClickSpark>
                   </div>
@@ -674,24 +674,24 @@ export default function MenuAplikasiPage() {
         </section>
       )}
 
-      {/* ==================== TAB 3: ANALISIS POTONGAN APLIKASI ==================== */}
+      {/* ==================== TAB 3: UNTUNG DI GOFOOD / GRAB / SHOPEE ==================== */}
       {activeTab === "APLIKASI" && (
         <section className="space-y-4">
-          <div className="clay-card p-4">
+          <div className="clay-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-extrabold text-clay-ink sm:text-base">
-                  Perbandingan Untung Bersih per Porsi di Semua Kanal
+                <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
+                  Perbandingan Untung Bersih per Porsi di Warung vs Aplikasi
                 </h2>
-                <p className="text-xs font-medium text-clay-muted">
-                  Rumus: <strong>Harga Kanal − Potongan Komisi − Modal Bahan (HPP)</strong>. Menu dengan untung tipis ditandai merah/kuning beserta saran harga khusus aplikasi.
+                <p className="mt-0.5 text-xs font-medium text-clay-muted sm:text-sm">
+                  Cara hitung: <strong>Harga Jual dikurangi Potongan Aplikasi dikurangi Modal Bahan</strong>. Menu dengan untung tipis langsung ditandai agar tidak rugi.
                 </p>
               </div>
               <Link
                 href="/persetujuan"
-                className="clay-button-secondary px-3 py-1.5 text-xs text-clay-indigoDark"
+                className="clay-button-secondary min-h-[40px] px-4 py-2 text-xs text-clay-indigoDark sm:text-sm"
               >
-                Lihat Saran →
+                Lihat Saran Harga →
               </Link>
             </div>
           </div>
@@ -711,16 +711,16 @@ export default function MenuAplikasiPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-extrabold text-clay-ink">
+                        <h3 className="text-base font-extrabold text-clay-ink sm:text-lg">
                           {menu.name}
                         </h3>
-                        <span className="clay-pill bg-clay-mintSoft py-0.5 text-[10px] text-clay-mintDark">
+                        <span className="clay-pill bg-clay-mintSoft py-1 text-xs text-clay-mintDark">
                           <Award className="h-3.5 w-3.5" />
-                          Aplikasi Paling Untung: {bestApp.label} (
+                          Paling Untung: {bestApp.label} (
                           {formatRupiah(bestApp.profit)}/porsi)
                         </span>
                         {isThinOrLoss && (
-                          <span className="clay-pill bg-clay-coralSoft py-0.5 text-[10px] text-clay-coralDark">
+                          <span className="clay-pill bg-clay-coralSoft py-1 text-xs text-clay-coralDark">
                             <AlertTriangle className="h-3.5 w-3.5" />
                             {weakestApp.profit <= 0
                               ? `Rugi di ${weakestApp.label}!`
@@ -728,8 +728,8 @@ export default function MenuAplikasiPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-clay-muted tabular-nums">
-                        Modal Bahan (HPP): <strong>{formatRupiah(hpp)}</strong>/porsi • Patokan Untung Beli Langsung:{" "}
+                      <p className="mt-1.5 text-xs font-semibold text-clay-muted tabular-nums sm:text-sm">
+                        Modal Bahan: <strong>{formatRupiah(hpp)}</strong>/porsi • Patokan Untung di Warung:{" "}
                         <strong className="text-clay-mintDark">
                           {formatRupiah(directProfit)}
                         </strong>
@@ -737,7 +737,7 @@ export default function MenuAplikasiPage() {
                     </div>
                   </div>
 
-                  {/* Grid 4 Kanal */}
+                  {/* Grid 4 Sumber Penjualan */}
                   <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {channelsData.map((ch) => {
                       const isBestOnline =
@@ -749,7 +749,7 @@ export default function MenuAplikasiPage() {
                       return (
                         <div
                           key={ch.key}
-                          className={`rounded-2xl border p-3.5 tabular-nums ${
+                          className={`rounded-2xl border p-4 tabular-nums ${
                             isThin
                               ? "border-clay-coral/35 bg-clay-coralSoft/35"
                               : isBestOnline
@@ -758,22 +758,22 @@ export default function MenuAplikasiPage() {
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-extrabold text-clay-ink">
+                            <span className="text-sm font-extrabold text-clay-ink">
                               {ch.label}
                             </span>
                             {isBestOnline && (
-                              <span className="rounded-full bg-clay-mint px-2 py-0.5 text-[9px] font-extrabold text-white">
+                              <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
                                 Terbaik
                               </span>
                             )}
                             {isThin && (
-                              <span className="rounded-full bg-clay-coral px-2 py-0.5 text-[9px] font-extrabold text-white">
+                              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
                                 Tipis
                               </span>
                             )}
                           </div>
 
-                          <div className="mt-2.5 space-y-1 text-xs">
+                          <div className="mt-3 space-y-1.5 text-xs sm:text-sm">
                             <div className="flex justify-between">
                               <span className="text-clay-muted">Harga Jual:</span>
                               <span className="font-bold text-clay-ink">
@@ -792,7 +792,7 @@ export default function MenuAplikasiPage() {
                                 -{formatRupiah(hpp)}
                               </span>
                             </div>
-                            <div className="flex justify-between border-t border-slate-200/70 pt-1.5 text-sm font-extrabold">
+                            <div className="flex justify-between border-t border-slate-200/70 pt-2 text-sm font-extrabold sm:text-base">
                               <span>Untung Bersih:</span>
                               <span
                                 className={
@@ -810,18 +810,18 @@ export default function MenuAplikasiPage() {
                     })}
                   </div>
 
-                  {/* Baris Saran Harga Khusus Aplikasi + Tombol Ajukan HITL */}
+                  {/* Baris Saran Harga Khusus Aplikasi */}
                   {suggestedAppPrice > weakestApp.price && (
-                    <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-clay-indigo/20 bg-[#F6F7FF] p-3.5 sm:flex-row sm:items-center">
-                      <div className="flex items-start gap-2.5 text-xs">
+                    <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-clay-indigo/20 bg-[#F6F7FF] p-4 sm:flex-row sm:items-center">
+                      <div className="flex items-start gap-2.5 text-xs sm:text-sm">
                         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-clay-indigo" />
                         <p className="font-semibold text-clay-ink tabular-nums">
-                          <strong>Saran Harga Khusus {weakestApp.label}:</strong>{" "}
+                          <strong>Saran Harga {weakestApp.label}:</strong>{" "}
                           Naikkan dari {formatRupiah(weakestApp.price)} ke{" "}
                           <strong className="text-clay-indigo">
                             {formatRupiah(suggestedAppPrice)}
                           </strong>{" "}
-                          agar untung bersih setelah potongan komisi setara beli langsung ({formatRupiah(
+                          supaya untung bersihnya setara makan di warung ({formatRupiah(
                             directProfit
                           )}/porsi).
                         </p>
@@ -831,16 +831,12 @@ export default function MenuAplikasiPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            createAppPriceProposal(
-                              menu.id,
-                              weakestApp.key,
-                              suggestedAppPrice
-                            )
+                            createAppPriceProposal(menu.id, weakestApp.key)
                           }
-                          className="clay-button-primary shrink-0 px-4 py-2 text-xs"
+                          className="clay-button-primary min-h-[42px] shrink-0 px-4 py-2.5 text-xs sm:text-sm"
                         >
-                          <Send className="h-3.5 w-3.5" />
-                          Ajukan ke AI
+                          <Send className="h-4 w-4" />
+                          Siapkan Perubahan Harga
                         </button>
                       </ClickSpark>
                     </div>
@@ -1059,9 +1055,9 @@ export default function MenuAplikasiPage() {
                 })}
               </div>
 
-              <div className="flex items-center justify-between rounded-2xl bg-clay-mintSoft/70 p-3 text-xs font-extrabold tabular-nums">
-                <span>Total Modal Bahan (HPP):</span>
-                <span className="text-sm text-clay-mintDark">
+              <div className="flex items-center justify-between rounded-2xl bg-clay-mintSoft/70 p-3.5 text-sm font-extrabold tabular-nums">
+                <span>Total Modal Bahan per Porsi:</span>
+                <span className="text-base text-clay-mintDark">
                   {formatRupiah(menuQuote?.hpp ?? editingMenu.hpp ?? 0)}
                 </span>
               </div>

@@ -80,43 +80,43 @@ export default function PrediksiKasPage() {
       {/* Header Halaman */}
       <div className="px-0.5">
         <h2 className="text-lg font-bold text-[#1E2438] sm:text-xl">
-          Prediksi Arus Kas 30 Hari
+          Perkiraan Uang Kas 30 Hari ke Depan
         </h2>
-        <p className="mt-0.5 text-xs font-medium text-[#6E7791]">
-          Deteksi tanggal rawan kas minus sebelum jadwal sewa tempat, gaji, listrik, dan cicilan jatuh tempo.
+        <p className="mt-1 text-sm font-medium text-[#6E7791]">
+          Melihat apakah uang kas cukup untuk membayar sewa tempat, gaji, listrik, dan biaya bulanan lainnya.
         </p>
       </div>
 
-      {/* Banner Peringatan Clay bila Kas Diprediksi Minus + Pintasan ke /tagihan */}
+      {/* Banner Peringatan bila Kas Diperkirakan Kurang */}
       {firstDeficit ? (
         <section className="clay-alert-warm p-5">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E68A00]" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
               <div>
-                <h3 className="text-sm font-bold text-sky-100 tabular-nums sm:text-base">
-                  Tanggal {firstDeficit.dateLabel} kas diperkirakan kurang{" "}
-                  <span className="text-red-400">
-                    -{formatRupiah(Math.abs(firstDeficit.saldo))}
+                <h3 className="text-sm font-bold text-amber-950 tabular-nums sm:text-base">
+                  Pada {firstDeficit.dateLabel}, uang kas diperkirakan kurang{" "}
+                  <span className="font-extrabold text-red-700">
+                    {formatRupiah(Math.abs(firstDeficit.saldo))}
                   </span>{" "}
-                  karena {(firstDeficit.dueNames.join(", ") || "sewa tempat").toLowerCase()}
+                  untuk bayar {(firstDeficit.dueNames.join(", ") || "biaya rutin").toLowerCase()}
                 </h3>
-                <p className="mt-1 text-xs font-medium text-sky-200/80 tabular-nums">
+                <p className="mt-1 text-xs font-semibold text-amber-900 tabular-nums sm:text-sm">
                   Titik terendah pada {worstDeficit.dateLabel}:{" "}
-                  {formatRupiah(worstDeficit.saldo)}. Tagihan belum lunas pelanggan ({formatRupiah(unpaidTotal)}) cukup menutup kekurangan ini.
+                  {formatRupiah(worstDeficit.saldo)}. Pesanan pelanggan yang belum lunas ({formatRupiah(unpaidTotal)}) bisa membantu menutup kekurangan ini.
                 </p>
               </div>
             </div>
 
             <Link
-              href="/tagihan"
-              className="clay-button-secondary shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold text-[#262D45]"
+              href="/catat?tab=tagihan"
+              className="clay-button-secondary min-h-[44px] shrink-0 rounded-full px-4 py-2.5 text-xs font-bold text-[#1E3A5F] sm:text-sm"
             >
-              <Receipt className="h-4 w-4 text-[#6C63FF]" />
+              <Receipt className="h-4 w-4 text-[#1E3A5F]" />
               <span>
                 Tagih Pesanan Belum Lunas ({formatRupiah(unpaidTotal)})
               </span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>
@@ -128,10 +128,10 @@ export default function PrediksiKasPage() {
             </div>
             <div>
               <h2 className="text-base font-extrabold text-clay-ink">
-                Alhamdulillah! Kas 30 Hari ke Depan Diprediksi Aman Tanpa Minus
+                Alhamdulillah! Perkiraan Uang Kas 30 Hari Aman
               </h2>
-              <p className="text-xs font-medium text-clay-muted tabular-nums">
-                Saldo kas saat ini ({formatRupiah(kpis.currentCash)}) ditambah arus kas harian sanggup membayar seluruh pengeluaran rutin termasuk sewa tempat tanggal 25.
+              <p className="text-sm font-medium text-clay-muted tabular-nums">
+                Uang kas saat ini ({formatRupiah(kpis.currentCash)}) ditambah pemasukan harian cukup untuk membayar seluruh biaya bulanan.
               </p>
             </div>
           </div>
@@ -235,29 +235,29 @@ export default function PrediksiKasPage() {
         </div>
       </section>
 
-      {/* Panel CRUD Pengeluaran Rutin Bulanan */}
+      {/* Panel Daftar Biaya Rutin Bulanan */}
       <section className="clay-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-extrabold text-clay-ink">
-              Daftar Pengeluaran Rutin Bulanan ({recurringExpenses.length})
+            <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
+              Jadwal Biaya Rutin Bulanan ({recurringExpenses.length})
             </h2>
-            <p className="text-xs font-medium text-clay-muted tabular-nums">
-              Total beban rutin per bulan:{" "}
+            <p className="text-xs font-medium text-clay-muted tabular-nums sm:text-sm">
+              Total biaya rutin tiap bulan:{" "}
               <strong className="text-clay-ink">
                 {formatRupiah(totalMonthlyRoutine)}
               </strong>
-              . Ubah nominal atau tanggal jatuh tempo untuk melihat perubahan grafik secara instan.
+              . Ubah nominal atau tanggal jatuh tempo untuk langsung melihat perubahan grafik di atas.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => openExpenseModal(null)}
-            className="clay-button-primary px-4 py-2.5 text-xs"
+            className="clay-button-primary min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
           >
             <Plus className="h-4 w-4" />
-            Tambah Pengeluaran Rutin
+            Tambah Biaya Rutin
           </button>
         </div>
 
@@ -277,8 +277,8 @@ export default function PrediksiKasPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-clay-indigoSoft text-clay-indigo tabular-nums">
-                      <span className="text-[9px] font-extrabold uppercase leading-none">
+                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-clay-indigoSoft text-clay-indigo tabular-nums">
+                      <span className="text-[10px] font-extrabold uppercase leading-none">
                         TGL
                       </span>
                       <span className="text-base font-extrabold leading-tight">
@@ -287,37 +287,38 @@ export default function PrediksiKasPage() {
                     </div>
 
                     <div>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-clay-muted">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-clay-muted">
                         {item.category}
                       </span>
-                      <h3 className="mt-1 text-sm font-extrabold text-clay-ink">
+                      <h3 className="mt-1 text-base font-extrabold text-clay-ink">
                         {item.name}
                       </h3>
-                      <p className="text-[11px] font-medium text-clay-muted">
+                      <p className="text-xs font-medium text-clay-muted">
                         {item.notes || `Jatuh tempo setiap tanggal ${item.dueDay}`}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right tabular-nums">
-                    <p className="text-sm font-extrabold text-clay-coralDark">
+                    <p className="text-base font-extrabold text-clay-coralDark">
                       {formatRupiah(item.amount)}
                     </p>
                     <div className="mt-2 flex items-center justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => openExpenseModal(item)}
-                        className="clay-button-secondary px-2.5 py-1 text-[11px]"
+                        className="clay-button-secondary min-h-[36px] px-3 py-1.5 text-xs"
                       >
-                        <Pencil className="h-3 w-3" />
+                        <Pencil className="h-3.5 w-3.5" />
                         Ubah
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteRecurringExpense(item.id)}
-                        className="clay-button-secondary px-2 py-1 text-[11px] text-clay-coralDark"
+                        aria-label={`Hapus ${item.name}`}
+                        className="clay-button-secondary min-h-[36px] px-2.5 py-1.5 text-xs text-clay-coralDark"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>

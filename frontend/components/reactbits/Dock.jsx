@@ -25,22 +25,22 @@ export default function Dock({
 
     const pill = (
       <motion.div
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
-        className={`relative flex min-w-[60px] flex-col items-center justify-center rounded-[1.15rem] px-2.5 py-1.5 text-[11px] font-semibold transition-all lg:min-w-[74px] lg:px-3.5 lg:py-2 ${
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+        className={`relative flex min-h-[50px] min-w-[70px] flex-col items-center justify-center rounded-[1.15rem] px-3 py-2 text-xs font-bold transition-all lg:min-w-[96px] lg:px-4 lg:py-2.5 lg:text-[13px] ${
           isActive
-            ? "bg-white/15 text-white ring-1 ring-white/25"
-            : "text-stone-400 hover:bg-white/[0.06] hover:text-white"
+            ? "bg-[#1E3A5F] text-white shadow-md"
+            : "text-slate-700 hover:bg-slate-100 hover:text-[#1E3A5F]"
         }`}
       >
         <div className="relative">
-          <Icon className="h-[18px] w-[18px] stroke-[2]" />
+          <Icon className="h-5 w-5 stroke-[2.1]" />
           {item.badge > 0 && (
-            <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white tabular-nums shadow">
+            <span className="absolute -right-2.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white tabular-nums shadow">
               {item.badge}
             </span>
           )}
         </div>
-        <span className="mt-0.5 truncate leading-tight">
+        <span className="mt-1 truncate leading-tight">
           {item.shortLabel || item.label}
         </span>
       </motion.div>

@@ -21,20 +21,20 @@ import { formatRupiah, formatTanggalIndo } from "@/utils/format";
 const BUCKETS = [
   {
     key: "0-7",
-    title: "Jatuh Tempo 0–7 Hari",
-    subtitle: "Prioritas dekat untuk segera diingatkan dengan sopan",
+    title: "Segera Jatuh Tempo (0–7 Hari)",
+    subtitle: "Sebaiknya segera diingatkan dengan sopan lewat WhatsApp",
     pillClass: "bg-clay-indigoSoft text-clay-indigo",
   },
   {
     key: "8-30",
     title: "Jatuh Tempo 8–30 Hari",
-    subtitle: "Tagihan berjalan sebelum pembayaran sewa tanggal 25",
+    subtitle: "Pesanan berjalan yang perlu dipantau sebelum bayar sewa tempat",
     pillClass: "bg-clay-amberSoft text-clay-amberDark",
   },
   {
     key: ">30",
-    title: "Lewat >30 Hari",
-    subtitle: "Perlu tindak lanjut pelunasan segera",
+    title: "Sudah Lewat >30 Hari",
+    subtitle: "Perlu segera dihubungi untuk pelunasan",
     pillClass: "bg-clay-coralSoft text-clay-coralDark",
   },
 ];
@@ -86,18 +86,18 @@ export default function TagihanPelunasanPage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-bold text-[#1E2438] sm:text-xl">
-              Tagihan & Pelunasan
+              Catatan Pesanan Belum Lunas (DP)
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-[#6E7791]">
-              Pantau sisa DP pesanan katering dan kirim pengingat WhatsApp sesuai kategori pelanggan.
+            <p className="mt-1 text-sm font-medium text-[#6E7791]">
+              Pantau sisa pembayaran pesanan katering dan kirim pesan pengingat WhatsApp yang sopan.
             </p>
           </div>
 
-          <div className="clay-inset min-w-[230px] p-4 text-left sm:text-right">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-clay-muted">
-              Total Uang Tertahan (Belum Lunas)
+          <div className="clay-inset min-w-[240px] p-4 text-left sm:text-right">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-clay-muted">
+              Total Uang Pelanggan Belum Lunas
             </span>
-            <div className="mt-1 text-2xl font-extrabold text-clay-coralDark">
+            <div className="mt-1 text-2xl font-extrabold text-clay-coralDark tabular-nums">
               {formatRupiah(totalTertahan)}
             </div>
           </div>
@@ -134,44 +134,44 @@ export default function TagihanPelunasanPage() {
                 items={groupItems}
                 keyExtractor={(item) => item.id}
                 emptyState={
-                  <div className="clay-inset p-4 text-center text-xs font-bold text-clay-muted">
-                    Tidak ada tagihan belum lunas pada kelompok usia {bucket.title.toLowerCase()}.
+                  <div className="clay-inset p-4 text-center text-sm font-semibold text-clay-muted">
+                    Tidak ada pesanan belum lunas di kelompok ini.
                   </div>
                 }
                 renderItem={(item) => (
                   <div className="clay-card-sm flex flex-col justify-between gap-4 p-4 lg:flex-row lg:items-center">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-clay-ink sm:text-base">
+                        <h3 className="text-base font-extrabold text-clay-ink">
                           {item.customerName}
                         </h3>
-                        {/* Badge Pemesan LANGGANAN atau BARU */}
+                        {/* Badge Pelanggan Tetap atau Baru */}
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                          className={`rounded-full px-3 py-0.5 text-xs font-bold ${
                             item.customerType === "LANGGANAN"
                               ? "bg-clay-indigoSoft text-clay-indigo"
                               : "bg-clay-amberSoft text-clay-amberDark"
                           }`}
                         >
-                          {item.customerType}
+                          {item.customerType === "LANGGANAN" ? "Pelanggan Tetap" : "Pelanggan Baru"}
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                          className={`rounded-full px-3 py-0.5 text-xs font-bold ${
                             item.waStatus === "DIBUKA_WA"
                               ? "bg-clay-mintSoft text-clay-mintDark"
                               : "bg-slate-100 text-clay-muted"
                           }`}
                         >
                           {item.waStatus === "DIBUKA_WA"
-                            ? `DIBUKA_WA • ${item.lastWaOpenedAt}`
-                            : "WA Belum Dikirim"}
+                            ? `Sudah diingatkan via WA${item.lastWaOpenedAt ? ` (${formatTanggalIndo(item.lastWaOpenedAt)})` : ""}`
+                            : "Belum dikirim pengingat WA"}
                         </span>
                       </div>
 
-                      <p className="text-xs font-bold text-clay-ink">
+                      <p className="text-sm font-bold text-clay-ink">
                         {item.orderDescription}
                       </p>
-                      <p className="text-[11px] font-semibold text-clay-muted tabular-nums">
+                      <p className="text-xs font-semibold text-clay-muted tabular-nums">
                         Total {formatRupiah(item.totalAmount)} • Sudah DP{" "}
                         {formatRupiah(item.paidAmount)} • Jatuh tempo{" "}
                         {formatTanggalIndo(item.dueDate)} ({item.daysInfo})
@@ -180,10 +180,10 @@ export default function TagihanPelunasanPage() {
 
                     <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
                       <div className="text-left tabular-nums lg:text-right">
-                        <span className="block text-[10px] font-extrabold uppercase text-clay-muted">
+                        <span className="block text-xs font-bold uppercase text-clay-muted">
                           Sisa Belum Lunas
                         </span>
-                        <span className="text-lg font-extrabold text-clay-coralDark">
+                        <span className="text-xl font-extrabold text-clay-coralDark">
                           {formatRupiah(item.remainingAmount)}
                         </span>
                       </div>
@@ -192,20 +192,20 @@ export default function TagihanPelunasanPage() {
                         <button
                           type="button"
                           onClick={() => openWaPanel(item)}
-                          className="clay-button-secondary px-3.5 py-2.5 text-xs text-clay-indigoDark"
+                          className="clay-button-secondary min-h-[42px] px-4 py-2.5 text-xs text-clay-indigoDark sm:text-sm"
                         >
                           <MessageCircle className="h-4 w-4 text-clay-mintDark" />
-                          Siapkan Pengingat WA
+                          Kirim Pengingat WA
                         </button>
 
                         <ClickSpark sparkColor="#22C55E">
                           <button
                             type="button"
                             onClick={() => markReceivablePaid(item.id)}
-                            className="clay-button-mint px-4 py-2.5 text-xs"
+                            className="clay-button-mint min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
                           >
                             <CheckCircle2 className="h-4 w-4" />
-                            Tandai Lunas
+                            Sudah Lunas
                           </button>
                         </ClickSpark>
                       </div>

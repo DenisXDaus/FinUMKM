@@ -188,10 +188,11 @@ export async function getBusinessState(businessId: string) {
         const profit = price - cut - hpp;
         const rate = (fee?.percent ?? 20) / 100;
         const fixed = fee?.fixedFee ?? 0;
+        const targetNet = Math.max(menu.basePrice, hpp + 2000);
         const suggestedPrice =
           rate >= 1
             ? price
-            : Math.ceil(((menu.basePrice + fixed) / (1 - rate)) / 500) * 500;
+            : Math.ceil(((targetNet + fixed) / (1 - rate)) / 500) * 500;
         return {
           key: platform,
           label:
@@ -252,7 +253,10 @@ export async function getBusinessState(businessId: string) {
   }));
   const income = transactionsDb.filter((transaction) => transaction.type === "PEMASUKAN");
   const expenses = transactionsDb.filter((transaction) => transaction.type === "PENGELUARAN");
-  const grossRevenue = income.reduce((sum, item) => sum + item.grossAmount, 0);
+  const grossRevenue = income.reduce(
+    (sum, item) => sum + (item.receivedAmount ?? item.grossAmount),
+    0,
+  );
   const totalCommissionCut = income.reduce((sum, item) => sum + item.commissionCut, 0);
   const netIncome = income.reduce((sum, item) => sum + item.netAmount, 0);
   const totalExpenses = expenses.reduce((sum, item) => sum + item.netAmount, 0);
@@ -359,16 +363,31 @@ export async function getBusinessState(businessId: string) {
   let firstDeficit: ProjectionDay | null = null;
   let worstDeficit: ProjectionDay | null = null;
 
+  const isObligationDueOnDate = (
+    item: (typeof recurringExpenses)[number],
+    date: Date,
+    index: number,
+  ) => {
+    if (index <= 0) return false;
+    if (item.frequency === "MINGGUAN") return index % 7 === 0;
+    const lastDayOfMonth = new Date(
+      date.getFullYear(),
+      date.getMonth() + 1,
+      0,
+    ).getDate();
+    return Math.min(item.dueDay, lastDayOfMonth) === date.getDate();
+  };
+
   for (let index = 0; index <= 30; index += 1) {
     const date = new Date(now);
     date.setDate(now.getDate() + index);
+    const dueItems = recurringExpenses.filter((item) =>
+      isObligationDueOnDate(item, date, index),
+    );
     let routineOut = 0;
     if (index > 0) {
       runningCash += dailyOperatingNet;
       runningCashWithPayments += dailyOperatingNet;
-      const dueItems = recurringExpenses.filter(
-        (item) => item.dueDay === date.getDate(),
-      );
       routineOut = dueItems.reduce((sum, item) => sum + item.amount, 0);
       runningCash -= routineOut;
       runningCashWithPayments -= routineOut;
@@ -386,9 +405,7 @@ export async function getBusinessState(businessId: string) {
       saldo: Math.round(runningCash),
       saldoDenganTagihan: Math.round(runningCashWithPayments),
       routineOut,
-      dueNames: recurringExpenses
-        .filter((item) => index > 0 && item.dueDay === date.getDate())
-        .map((item) => item.name),
+      dueNames: dueItems.map((item) => item.name),
       isMinus: runningCash < 0,
     };
     if (point.saldo < 0) {
@@ -434,7 +451,10 @@ export async function getBusinessState(businessId: string) {
     const savedAdjustment = adjustments.get(key);
     const rowGross =
       savedAdjustment?.grossRevenue ??
-      monthlyIncome.reduce((sum, transaction) => sum + transaction.grossAmount, 0);
+      monthlyIncome.reduce(
+        (sum, transaction) => sum + (transaction.receivedAmount ?? transaction.grossAmount),
+        0,
+      );
     const rowCommission =
       savedAdjustment?.appCommissionCut ??
       monthlyIncome.reduce((sum, transaction) => sum + transaction.commissionCut, 0);
@@ -450,7 +470,7 @@ export async function getBusinessState(businessId: string) {
       appCommissionCut: rowCommission,
       operationalExpenses: rowExpenses,
       netProfit: rowGross - rowCommission - rowExpenses,
-      notes: offset === 0 ? "Mengikuti pencatatan transaksi aktif bulan ini" : "Rekap tersimpan",
+      notes: offset === 0 ? "Catatan transaksi bulan berjalan" : "Rekap bulanan tersimpan",
     });
   }
   const totals = rows.reduce(

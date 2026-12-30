@@ -283,6 +283,7 @@ export function FinanceProvider({ children }) {
                         type: removed.type,
                         channel: removed.channel,
                         grossAmount: removed.grossAmount,
+                        receivedAmount: removed.receivedAmount ?? removed.grossAmount,
                         commissionCut: removed.commissionCut,
                         netAmount: removed.netAmount,
                         date: removed.date,
@@ -369,10 +370,13 @@ export function FinanceProvider({ children }) {
                       method: "POST",
                       body: {
                         name: removed.name,
-                        category: removed.category,
+                        category: removed.category || "Makanan Utama",
                         basePrice: removed.basePrice,
                         appPrices: removed.appPrices,
-                        recipes: removed.recipes,
+                        recipe: (removed.recipe || []).map((line) => ({
+                          ingredientId: line.ingredientId,
+                          qtyBase: Number(line.qtyBase) || 1,
+                        })),
                       },
                     },
                     "Menu berhasil dikembalikan.",
@@ -459,7 +463,7 @@ export function FinanceProvider({ children }) {
       const data = await mutate(
         `/api/ingredients/${encodeURIComponent(id)}/impact`,
         { method: "POST" },
-        "Usulan dampak harga berhasil dibuat.",
+        "Hitungan dampak kenaikan bahan siap Bapak/Ibu periksa di menu Saran Harga.",
       );
       return data?.proposal?.id ?? null;
     },
@@ -471,7 +475,7 @@ export function FinanceProvider({ children }) {
       mutate(
         "/api/platform-price-proposals",
         { method: "POST", body: { menuId, platform: channel } },
-        "Usulan harga aplikasi masuk ke antrean Persetujuan AI.",
+        "Saran penyesuaian harga siap Bapak/Ibu periksa di menu Saran Harga.",
       ),
     [mutate],
   );
@@ -611,10 +615,10 @@ export function FinanceProvider({ children }) {
           method: "POST",
           body: { periodStart, periodEnd },
         });
-        showToast("Snapshot laporan berhasil disimpan.");
+        showToast("Laporan berhasil disimpan.");
         return data.snapshot;
       } catch (error) {
-        showToast(error.message || "Snapshot laporan gagal disimpan.", "info");
+        showToast(error.message || "Laporan gagal disimpan.", "info");
         return null;
       }
     },
@@ -683,7 +687,7 @@ export function FinanceProvider({ children }) {
   );
 
   const resetAllDummyData = useCallback(async () => {
-    await mutate("/api/demo/reset", { method: "POST" }, "Data demo dikembalikan ke awal.");
+    await mutate("/api/demo/reset", { method: "POST" }, "Data contoh berhasil dikembalikan ke awal.");
   }, [mutate]);
 
   const value = useMemo(

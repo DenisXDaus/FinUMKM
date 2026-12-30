@@ -22,24 +22,23 @@ export const APP_HELP_GUIDE = [
   },
   {
     path: "/persetujuan",
-    title: "Persetujuan AI",
-    summary: "Meninjau usulan perubahan harga atau resep sebelum diterapkan.",
+    title: "Saran Penyesuaian Harga",
+    summary: "Memeriksa perbandingan harga lama dan saran harga baru sebelum dipakai di warung.",
     steps: [
-      "Pilih tab Menunggu untuk melihat usulan yang belum diputuskan.",
-      "Bandingkan kondisi sebelum dan sesudah; untuk usulan bahan, pilih opsi per menu.",
-      "Ubah nilai bila diperlukan, lalu Setujui untuk menerapkan atau Tolak untuk membatalkan.",
-      "Usulan yang sudah diputuskan dapat dilihat melalui tab status lainnya.",
+      "Pilih tab Perlu Dicek untuk melihat saran harga yang menunggu keputusan Bapak/Ibu.",
+      "Bandingkan harga lama dan harga baru; untuk kenaikan harga bahan, pilih 1 dari 3 solusi per menu.",
+      "Ubah angka bila ingin memakai harga sendiri, lalu klik Pakai Saran Ini atau Tolak.",
     ],
   },
   {
     path: "/menu-aplikasi",
     title: "Menu & Aplikasi",
-    summary: "Mengelola menu, resep, bahan baku, HPP, harga kanal, dan analisis komisi.",
+    summary: "Mengatur daftar menu, takaran bahan pokok (modal bahan), dan perbandingan untung di GoFood, GrabFood, serta ShopeeFood.",
     steps: [
-      "Gunakan tab Menu & Resep untuk menambah atau mengubah menu dan takaran bahan.",
-      "Gunakan tab Bahan Baku untuk menambah bahan atau mencatat harga terbaru.",
-      "Tinjau HPP dan untung per kanal; minta usulan dampak harga bila diperlukan.",
-      "Usulan perubahan harga atau resep tetap perlu ditinjau di Persetujuan AI.",
+      "Buka tab Menu & Resep untuk menambah atau mengubah menu dan takaran bahannya.",
+      "Buka tab Harga Bahan Pokok untuk mencatat harga beli terbaru di pasar.",
+      "Bandingkan untung bersih per porsi di warung vs aplikasi, lalu buat saran perubahan harga bila untungnya terlalu tipis.",
+      "Semua perubahan harga baru tetap perlu disetujui langsung oleh Bapak/Ibu terlebih dahulu.",
     ],
   },
   {
@@ -67,21 +66,20 @@ export const APP_HELP_GUIDE = [
   {
     path: "/rekap",
     title: "Rekap & PDF",
-    summary: "Meninjau ringkasan laba rugi tiga bulan dan menyiapkan PDF.",
+    summary: "Melihat laporan untung-rugi 3 bulan terakhir dan mengunduh file PDF.",
     steps: [
-      "Periksa angka rekap dan rata-rata untung bersih.",
-      "Gunakan mode koreksi bila angka perlu disesuaikan dengan catatan usaha.",
-      "Pilih Unduh PDF untuk menyimpan snapshot laporan dan membuat file.",
+      "Periksa angka penjualan, potongan aplikasi, belanja, dan rata-rata untung bersih.",
+      "Gunakan Mode Cek & Koreksi bila ada angka nota yang perlu disesuaikan.",
+      "Klik Unduh PDF untuk menyimpan laporan dan mengunduh filenya.",
     ],
   },
   {
     path: "/profil",
     title: "Profil Usaha",
-    summary: "Mengatur identitas usaha, saldo awal, parameter peringatan, rasio cicilan, dan preset komisi.",
+    summary: "Mengatur nama warung, uang kas awal, batas peringatan harga bahan, batas cicilan aman, dan potongan komisi aplikasi.",
     steps: [
-      "Ubah informasi atau parameter yang ingin disesuaikan.",
-      "Periksa persentase dan biaya tetap untuk tiap aplikasi pesan-antar.",
-      "Pilih Simpan Seluruh Pengaturan Profil agar perubahan tersimpan.",
+      "Ubah data warung atau persentase potongan GoFood, GrabFood, dan ShopeeFood.",
+      "Klik Simpan Pengaturan Warung agar semua perubahan tersimpan.",
     ],
   },
   {
@@ -156,7 +154,8 @@ function normalize(value: string) {
 }
 
 function pageFromPath(path: string) {
-  return APP_HELP_GUIDE.find((guide) => guide.path === path);
+  const normalizedPath = path === "/menu" ? "/menu-aplikasi" : path;
+  return APP_HELP_GUIDE.find((guide) => guide.path === normalizedPath);
 }
 
 export function getAppHelpReply(message: string, currentPage = ""): string | null {
@@ -173,9 +172,9 @@ export function getAppHelpReply(message: string, currentPage = ""): string | nul
 
   if (!guide) {
     return [
-      "FinUMKM membantu mencatat transaksi dan mengelola keuangan usaha.",
-      "Gunakan Dasbor untuk ringkasan, Catat Cepat untuk transaksi, Menu & Aplikasi untuk resep dan HPP, Persetujuan AI untuk meninjau usulan, Tagihan untuk pelunasan, Prediksi Kas untuk beban rutin, Rekap untuk laporan, dan Profil untuk pengaturan.",
-      "Sebutkan nama halaman atau fitur yang ingin Anda gunakan agar saya bisa memberi langkah yang lebih spesifik.",
+      "FinUMKM membantu Bapak/Ibu mencatat keuangan warung sehari-hari.",
+      "Gunakan Dasbor untuk ringkasan kas, Catat Cepat untuk mencatat penjualan dan belanja, Menu & Aplikasi untuk resep dan modal bahan, Saran Penyesuaian Harga untuk memeriksa perubahan harga, Tagihan untuk pesanan belum lunas, Prediksi Kas untuk biaya rutin, Rekap & PDF untuk laporan, dan Profil Usaha untuk pengaturan warung.",
+      "Sebutkan halaman atau hal yang ingin Bapak/Ibu tanyakan agar saya pandu langkah demi langkah.",
     ].join(" ");
   }
 

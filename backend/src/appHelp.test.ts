@@ -47,3 +47,10 @@ test("routes feature-specific how-to questions to their app pages", () => {
   assert.match(reminderReply ?? "", /Tagihan/);
   assert.match(fixedCostReply ?? "", /Profil Usaha/);
 });
+
+test("resolves the current /menu route to the Menu & Aplikasi help guide", () => {
+  const reply = getAppHelpReply("Bagaimana cara menggunakan halaman ini?", "/menu");
+
+  assert.match(reply ?? "", /Menu & Aplikasi/);
+  assert.match(reply ?? "", /tab Menu & Resep/);
+});

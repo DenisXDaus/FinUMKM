@@ -29,10 +29,17 @@ const TagihanSection = dynamic(() => import("@/app/tagihan/page"), {
 
 const CHANNELS = ["LANGSUNG", "GOFOOD", "GRABFOOD", "SHOPEEFOOD"];
 
+const CHANNEL_LABELS = {
+  LANGSUNG: "Di Warung",
+  GOFOOD: "GoFood",
+  GRABFOOD: "GrabFood",
+  SHOPEEFOOD: "ShopeeFood",
+};
+
 const QUICK_EXAMPLES = [
-  "GoFood hari ini laku 15 nasi goreng, GrabFood 10, terus pesanan nasi kotak Bu Sari total 1 juta baru DP 500rb",
   "Beli telur 5 kg 170rb",
-  "ShopeeFood sore laku 10 ayam geprek 270rb",
+  "GoFood hari ini laku 15 nasi goreng, GrabFood 10 ayam geprek",
+  "Pesanan nasi kotak Bu Sari total 1 juta baru DP 500rb",
 ];
 
 const TransactionHistoryList = memo(function TransactionHistoryList({
@@ -42,99 +49,111 @@ const TransactionHistoryList = memo(function TransactionHistoryList({
 }) {
   if (!items || items.length === 0) {
     return (
-      <div className="clay-inset p-6 text-center text-xs font-bold text-clay-muted">
-        Tidak ada transaksi yang cocok dengan filter ini.
+      <div className="clay-inset p-6 text-center text-sm font-bold text-clay-muted">
+        Belum ada catatan yang cocok dengan pilihan saringan ini.
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {items.map((trx) => (
-        <div
-          key={trx.id}
-          className="clay-card-sm flex flex-col justify-between gap-3 p-3.5 sm:flex-row sm:items-center"
-        >
-          <div className="flex min-w-0 items-start gap-3">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                trx.type === "PEMASUKAN"
-                  ? "bg-clay-mintSoft text-clay-mintDark"
-                  : "bg-clay-coralSoft text-clay-coral"
-              }`}
-            >
-              {trx.type === "PEMASUKAN" ? (
-                <ArrowUpRight className="h-5 w-5" />
-              ) : (
-                <ArrowDownRight className="h-5 w-5" />
-              )}
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-extrabold text-clay-ink sm:text-sm">
-                  {trx.title}
-                </h3>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                    trx.channel === "LANGSUNG"
-                      ? "bg-slate-100 text-clay-muted"
-                      : "bg-clay-indigoSoft text-clay-indigo"
-                  }`}
-                >
-                  {trx.channel}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[11px] font-medium text-clay-muted">
-                {formatTanggalIndo(trx.date)}
-                {trx.notes ? ` • ${trx.notes}` : ""}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-            <div className="text-left tabular-nums sm:text-right">
-              <p
-                className={`text-sm font-extrabold ${
+      {items.map((trx) => {
+        const isPartialDp =
+          trx.type === "PEMASUKAN" &&
+          trx.receivedAmount !== undefined &&
+          trx.receivedAmount !== null &&
+          Number(trx.receivedAmount) < Number(trx.grossAmount);
+        return (
+          <div
+            key={trx.id}
+            className="clay-card-sm flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+          >
+            <div className="flex min-w-0 items-start gap-3">
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                   trx.type === "PEMASUKAN"
-                    ? "text-clay-mintDark"
-                    : "text-clay-coralDark"
+                    ? "bg-clay-mintSoft text-clay-mintDark"
+                    : "bg-clay-coralSoft text-clay-coral"
                 }`}
               >
-                {trx.type === "PEMASUKAN" ? "+" : "-"}
-                {formatRupiah(trx.netAmount)}
-              </p>
-              {trx.commissionCut > 0 && (
-                <p className="text-[10px] font-bold text-clay-amberDark">
-                  Kotor {formatRupiah(trx.grossAmount)} • Potongan{" "}
-                  {formatRupiah(trx.commissionCut)}
+                {trx.type === "PEMASUKAN" ? (
+                  <ArrowUpRight className="h-5 w-5" />
+                ) : (
+                  <ArrowDownRight className="h-5 w-5" />
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-extrabold text-clay-ink sm:text-base">
+                    {trx.title}
+                  </h3>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      trx.channel === "LANGSUNG"
+                        ? "bg-slate-100 text-clay-muted"
+                        : "bg-clay-indigoSoft text-clay-indigo"
+                    }`}
+                  >
+                    {CHANNEL_LABELS[trx.channel] || trx.channel}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-medium text-clay-muted">
+                  {formatTanggalIndo(trx.date)}
+                  {trx.notes ? ` • ${trx.notes}` : ""}
                 </p>
-              )}
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onEdit(trx)}
-                aria-label={`Ubah ${trx.title}`}
-                className="clay-button-secondary px-2.5 py-1.5 text-xs"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                Ubah
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(trx.id)}
-                aria-label={`Hapus ${trx.title}`}
-                className="clay-button-secondary px-2.5 py-1.5 text-xs text-clay-coralDark"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Hapus
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+              <div className="text-left tabular-nums sm:text-right">
+                <p
+                  className={`text-base font-extrabold ${
+                    trx.type === "PEMASUKAN"
+                      ? "text-clay-mintDark"
+                      : "text-clay-coralDark"
+                  }`}
+                >
+                  {trx.type === "PEMASUKAN" ? "+" : "-"}
+                  {formatRupiah(trx.netAmount)}
+                </p>
+                {trx.commissionCut > 0 && (
+                  <p className="text-xs font-bold text-clay-amberDark">
+                    Penjualan {formatRupiah(trx.receivedAmount ?? trx.grossAmount)} • Potongan{" "}
+                    {formatRupiah(trx.commissionCut)}
+                  </p>
+                )}
+                {isPartialDp && (
+                  <p className="text-xs font-bold text-clay-amberDark">
+                    Baru DP {formatRupiah(trx.receivedAmount)} dari total {formatRupiah(trx.grossAmount)}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onEdit(trx)}
+                  aria-label={`Ubah ${trx.title}`}
+                  className="clay-button-secondary min-h-[38px] px-3 py-2 text-xs sm:text-sm"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Ubah
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(trx.id)}
+                  aria-label={`Hapus ${trx.title}`}
+                  className="clay-button-secondary min-h-[38px] px-3 py-2 text-xs text-clay-coralDark sm:text-sm"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Hapus
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 });
@@ -517,33 +536,33 @@ export default function CatatCepatPage() {
 
   return (
     <div className="space-y-5">
-      {/* Tab Penyederhanaan: Catat & Riwayat | Tagihan Belum Lunas */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Tab Penyederhanaan: Catat & Riwayat | Pesanan Belum Lunas */}
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => setActiveTab("CATAT")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition ${
             activeTab === "CATAT"
               ? "bg-[#1E3A5F] text-white shadow-sm"
               : "clay-button-secondary text-clay-ink"
           }`}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-4 w-4" />
           <span>Catat &amp; Riwayat</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("TAGIHAN")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition ${
             activeTab === "TAGIHAN"
               ? "bg-[#1E3A5F] text-white shadow-sm"
               : "clay-button-secondary text-clay-ink"
           }`}
         >
-          <Receipt className="h-3.5 w-3.5" />
-          <span>Tagihan Belum Lunas</span>
+          <Receipt className="h-4 w-4" />
+          <span>Pesanan Belum Lunas (DP)</span>
           {unpaidReceivablesCount > 0 && (
-            <span className="rounded-full bg-[#0D9488] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+            <span className="rounded-full bg-[#0D9488] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
               {unpaidReceivablesCount}
             </span>
           )}
@@ -554,25 +573,81 @@ export default function CatatCepatPage() {
         <TagihanSection />
       ) : (
       <>
-      {/* Header Ringkas + 1 Tombol "+ Tambah Pesanan" (Membuka Pop-up Form) */}
+      {/* Header Ringkas + Tombol "+ Isi Formulir Manual" */}
       <section className="clay-card flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-lg font-bold text-[#1E2438] sm:text-xl">
-            Catat Transaksi Harian
+            Catat Penjualan &amp; Belanja Harian
           </h2>
-          <p className="mt-0.5 text-xs font-medium text-[#6E7791]">
-            Catat penjualan warung, pesanan GoFood/Grab/Shopee, uang DP, atau belanja harian.
+          <p className="mt-1 text-sm font-medium text-[#6E7791]">
+            Bisa langsung ketik seperti catatan biasa di bawah, atau klik tombol isi formulir manual.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
-          className="clay-button-primary inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:text-sm"
+          className="clay-button-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
         >
           <Plus className="h-4 w-4" />
-          <span>Tambah Pesanan</span>
+          <span>Isi Formulir Manual</span>
         </button>
+      </section>
+
+      {/* Cara Cepat: Tulis Seperti Catatan Biasa (Ramah Pengguna Berumur) */}
+      <section className="clay-card p-5">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-base font-bold text-clay-ink">
+            Cara Cepat: Tulis Seperti Catatan Biasa
+          </h3>
+          <p className="text-sm font-medium text-clay-muted">
+            Tulis jualan atau belanja hari ini dengan kalimat sehari-hari, nanti potongan GoFood/Grab/Shopee dan sisa DP langsung dihitungkan.
+          </p>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAnalyzeNote();
+          }}
+          className="mt-3.5 space-y-3"
+        >
+          <textarea
+            rows={2}
+            value={rawNote}
+            onChange={(e) => setRawNote(e.target.value)}
+            placeholder="Contoh: Beli telur 5 kg 170rb, atau GoFood laku 15 nasi goreng..."
+            className="clay-inset w-full p-3.5 text-sm font-medium text-clay-ink sm:text-base"
+          />
+
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-clay-muted">Coba contoh:</span>
+              {QUICK_EXAMPLES.map((example, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setRawNote(example);
+                    handleAnalyzeNote(example);
+                  }}
+                  className="clay-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold text-clay-ink"
+                >
+                  {example.length > 34 ? `${example.slice(0, 34)}...` : example}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              disabled={!rawNote.trim() || isParsing}
+              className="clay-button-primary min-h-[44px] shrink-0 px-5 py-2.5 text-sm font-bold"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>{isParsing ? "Sedang Menghitung..." : "Bantu Hitung Otomatis"}</span>
+            </button>
+          </div>
+        </form>
       </section>
 
       {/* Pop-up Modal Form Tambah Pesanan / Transaksi */}
@@ -647,113 +722,133 @@ export default function CatatCepatPage() {
               </button>
             </div>
 
-            {/* Pilih Menu (Dropdown + Pencarian) untuk Uang Masuk, atau Input Teks untuk Uang Keluar */}
+            {/* Pilih Menu Cepat (Opsional) + Keterangan Penjualan untuk Uang Masuk, atau Input Teks untuk Uang Keluar */}
             {formType === "PEMASUKAN" ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
-                <div className="relative sm:col-span-8">
-                  <label className="mb-1.5 block text-xs font-bold text-clay-ink">
-                    Pilih Menu
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setMenuDropdownOpen((v) => !v)}
-                    className="clay-inset flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-clay-ink"
-                  >
-                    <span className={selectedMenu ? "truncate text-clay-ink" : "truncate text-slate-400"}>
-                      {selectedMenu
-                        ? `${selectedMenu.name} (${formatRupiah(getMenuPriceForChannel(selectedMenu, formChannel))})`
-                        : "Pilih menu dari daftar..."}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                        menuDropdownOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                  <div className="relative sm:col-span-8">
+                    <label className="mb-1.5 block text-xs font-bold text-clay-ink">
+                      Pilih Menu Cepat (Opsional)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setMenuDropdownOpen((v) => !v)}
+                      className="clay-inset flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-clay-ink"
+                    >
+                      <span className={selectedMenu ? "truncate text-clay-ink" : "truncate text-slate-400"}>
+                        {selectedMenu
+                          ? `${selectedMenu.name} (${formatRupiah(getMenuPriceForChannel(selectedMenu, formChannel))})`
+                          : "Pilih menu agar harga otomatis terisi..."}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                          menuDropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
 
-                  {menuDropdownOpen && (
-                    <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
-                      {/* Kotak Pencarian di Dalam Dropdown */}
-                      <div className="border-b border-slate-100 p-2">
-                        <div className="relative">
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                          <input
-                            type="text"
-                            autoFocus
-                            value={menuSearch}
-                            onChange={(e) => setMenuSearch(e.target.value)}
-                            placeholder="Cari nama menu..."
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#0D9488] focus:bg-white focus:outline-none"
-                          />
+                    {menuDropdownOpen && (
+                      <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)]">
+                        {/* Kotak Pencarian di Dalam Dropdown */}
+                        <div className="border-b border-slate-100 p-2">
+                          <div className="relative">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                            <input
+                              type="text"
+                              autoFocus
+                              value={menuSearch}
+                              onChange={(e) => setMenuSearch(e.target.value)}
+                              placeholder="Cari nama menu..."
+                              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#0D9488] focus:bg-white focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Daftar Menu Hasil Pencarian */}
+                        <div className="max-h-52 overflow-y-auto p-1.5">
+                          {filteredMenus.length > 0 ? (
+                            filteredMenus.map((m) => {
+                              const price = getMenuPriceForChannel(m, formChannel);
+                              const active = m.id === selectedMenuId;
+                              return (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedMenuId(m.id);
+                                    syncMenuToForm(m, formQty, formChannel);
+                                    setMenuDropdownOpen(false);
+                                    setMenuSearch("");
+                                  }}
+                                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                                    active
+                                      ? "bg-[#CCFBF1] font-bold text-[#0F766E]"
+                                      : "text-slate-700 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate font-bold">{m.name}</p>
+                                    {m.category && (
+                                      <p className="truncate text-xs text-slate-400">
+                                        {m.category}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <span className="shrink-0 font-bold tabular-nums text-[#1E3A5F]">
+                                    {formatRupiah(price)}
+                                  </span>
+                                </button>
+                              );
+                            })
+                          ) : (
+                            <p className="px-3 py-4 text-center text-xs text-slate-400">
+                              Menu tidak ditemukan.
+                            </p>
+                          )}
                         </div>
                       </div>
+                    )}
+                  </div>
 
-                      {/* Daftar Menu Hasil Pencarian */}
-                      <div className="max-h-52 overflow-y-auto p-1.5">
-                        {filteredMenus.length > 0 ? (
-                          filteredMenus.map((m) => {
-                            const price = getMenuPriceForChannel(m, formChannel);
-                            const active = m.id === selectedMenuId;
-                            return (
-                              <button
-                                key={m.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedMenuId(m.id);
-                                  syncMenuToForm(m, formQty, formChannel);
-                                  setMenuDropdownOpen(false);
-                                  setMenuSearch("");
-                                }}
-                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition ${
-                                  active
-                                    ? "bg-[#CCFBF1] font-bold text-[#0F766E]"
-                                    : "text-slate-700 hover:bg-slate-100"
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="truncate font-bold">{m.name}</p>
-                                  {m.category && (
-                                    <p className="truncate text-[11px] text-slate-400">
-                                      {m.category}
-                                    </p>
-                                  )}
-                                </div>
-                                <span className="shrink-0 font-bold tabular-nums text-[#1E3A5F]">
-                                  {formatRupiah(price)}
-                                </span>
-                              </button>
-                            );
-                          })
-                        ) : (
-                          <p className="px-3 py-4 text-center text-xs text-slate-400">
-                            Menu tidak ditemukan.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="trx-qty"
+                      className="mb-1.5 block text-xs font-bold text-clay-ink"
+                    >
+                      Jumlah Porsi
+                    </label>
+                    <input
+                      id="trx-qty"
+                      type="number"
+                      min={1}
+                      value={formQty}
+                      onChange={(e) => {
+                        const nextQty = e.target.value;
+                        setFormQty(nextQty);
+                        if (selectedMenu) {
+                          syncMenuToForm(selectedMenu, nextQty, formChannel);
+                        }
+                      }}
+                      className="clay-inset w-full px-3.5 py-2.5 text-sm font-bold tabular-nums text-clay-ink"
+                    />
+                  </div>
                 </div>
 
-                <div className="sm:col-span-4">
+                <div>
                   <label
-                    htmlFor="trx-qty"
+                    htmlFor="trx-income-title"
                     className="mb-1.5 block text-xs font-bold text-clay-ink"
                   >
-                    Jumlah Porsi
+                    Nama / Keterangan Penjualan
                   </label>
                   <input
-                    id="trx-qty"
-                    type="number"
-                    min={1}
-                    value={formQty}
-                    onChange={(e) => {
-                      const nextQty = e.target.value;
-                      setFormQty(nextQty);
-                      if (selectedMenu) {
-                        syncMenuToForm(selectedMenu, nextQty, formChannel);
-                      }
-                    }}
-                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-bold tabular-nums text-clay-ink"
+                    id="trx-income-title"
+                    type="text"
+                    required
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="Contoh: Penjualan Warung Siang / Pesanan Nasi Kotak Bu Sari"
+                    className="clay-inset w-full px-3.5 py-2.5 text-sm font-medium text-clay-ink"
                   />
                 </div>
               </div>
@@ -816,16 +911,16 @@ export default function CatatCepatPage() {
               </div>
             </div>
 
-            {/* Kanal Penjualan (Full Width 4 Tombol Lega — Hanya untuk Uang Masuk) */}
+            {/* Terjual Lewat Mana? (Hanya untuk Uang Masuk) */}
             {formType === "PEMASUKAN" && (
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-clay-ink">
-                    Kanal Penjualan
+                    Terjual Lewat Mana?
                   </span>
                   {formIsDp && (
-                    <span className="text-[11px] font-medium text-slate-500">
-                      Pembayaran DP hanya berlaku untuk pesanan Langsung
+                    <span className="text-xs font-medium text-slate-500">
+                      Pembayaran DP hanya untuk pesanan langsung di warung
                     </span>
                   )}
                 </div>
@@ -844,7 +939,7 @@ export default function CatatCepatPage() {
                             syncMenuToForm(selectedMenu, formQty, ch);
                           }
                         }}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                        className={`min-h-[42px] rounded-xl border px-3 py-2.5 text-xs font-bold transition sm:text-sm ${
                           formChannel === ch
                             ? "border-[#0D9488] bg-[#CCFBF1] text-[#0F766E]"
                             : isDisabled
@@ -852,13 +947,7 @@ export default function CatatCepatPage() {
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        {ch === "LANGSUNG"
-                          ? "Langsung"
-                          : ch === "GOFOOD"
-                          ? "GoFood"
-                          : ch === "GRABFOOD"
-                          ? "GrabFood"
-                          : "ShopeeFood"}
+                        {CHANNEL_LABELS[ch] || ch}
                       </button>
                     );
                   })}
@@ -1051,7 +1140,7 @@ export default function CatatCepatPage() {
         </div>
       )}
 
-      {/* Indikator Simulasi Parsing AI */}
+      {/* Indikator Sedang Menghitung */}
       {isParsing && (
         <div className="clay-card flex items-center gap-3 p-4">
           <div className="flex gap-1.5">
@@ -1059,22 +1148,22 @@ export default function CatatCepatPage() {
             <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-clay-indigo [animation-delay:-0.12s]" />
             <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-clay-indigo" />
           </div>
-          <span className="text-xs font-extrabold text-clay-ink">
-            AI sedang memilah kanal penjualan, menghitung komisi aplikasi, dan mengecek sisa DP...
+          <span className="text-sm font-bold text-clay-ink">
+            Sedang menghitung potongan aplikasi dan merapikan catatan Bapak/Ibu...
           </span>
         </div>
       )}
 
-      {/* Kartu Konfirmasi HITL sebelum Setujui & Simpan */}
+      {/* Kartu Pemeriksaan Pemilik Usaha sebelum Disimpan */}
       {drafts.length > 0 && (
         <section className="clay-card border-2 border-clay-indigo/20 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="rounded-full bg-clay-amberSoft px-2.5 py-0.5 text-[10px] font-extrabold text-clay-amberDark">
-                PERLU DICEK PEMILIK USAHA (HITL)
+              <span className="rounded-full bg-clay-amberSoft px-3 py-1 text-xs font-extrabold text-clay-amberDark">
+                MOHON BAPAK/IBU PERIKSA SEBELUM DISIMPAN
               </span>
-              <h2 className="mt-1 text-base font-extrabold text-clay-ink">
-                Konfirmasi {drafts.length} Draf Transaksi Sebelum Disimpan
+              <h2 className="mt-2 text-base font-extrabold text-clay-ink sm:text-lg">
+                Periksa {drafts.length} Catatan Transaksi Ini
               </h2>
             </div>
 
@@ -1083,10 +1172,10 @@ export default function CatatCepatPage() {
                 <button
                   type="button"
                   onClick={handleApproveAllDrafts}
-                  className="clay-button-mint px-4 py-2 text-xs"
+                  className="clay-button-mint min-h-[42px] px-4 py-2 text-xs sm:text-sm"
                 >
                   <Check className="h-4 w-4" />
-                  Setujui & Simpan Semua ({drafts.length})
+                  Simpan Semua ({drafts.length})
                 </button>
               </ClickSpark>
             )}
@@ -1100,7 +1189,7 @@ export default function CatatCepatPage() {
               >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] font-bold text-clay-muted">
+                    <label className="mb-1 block text-xs font-bold text-clay-muted">
                       Keterangan Transaksi
                     </label>
                     <input
@@ -1109,29 +1198,29 @@ export default function CatatCepatPage() {
                       onChange={(e) =>
                         handleDraftChange(draft.draftId, "title", e.target.value)
                       }
-                      className="clay-inset w-full px-3 py-2 text-xs font-bold text-clay-ink"
+                      className="clay-inset w-full px-3 py-2.5 text-sm font-bold text-clay-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                      Jenis Transaksi
+                    <label className="mb-1 block text-xs font-bold text-clay-muted">
+                      Jenis Catatan
                     </label>
                     <select
                       value={draft.type}
                       onChange={(e) =>
                         handleDraftChange(draft.draftId, "type", e.target.value)
                       }
-                      className="clay-inset w-full px-3 py-2 text-xs font-bold text-clay-ink"
+                      className="clay-inset w-full px-3 py-2.5 text-sm font-bold text-clay-ink"
                     >
-                      <option value="PEMASUKAN">PEMASUKAN</option>
-                      <option value="PENGELUARAN">PENGELUARAN</option>
+                      <option value="PEMASUKAN">Uang Masuk</option>
+                      <option value="PENGELUARAN">Uang Keluar</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                      Kanal Penjualan
+                    <label className="mb-1 block text-xs font-bold text-clay-muted">
+                      Terjual Lewat Mana?
                     </label>
                     <select
                       value={draft.channel}
@@ -1143,19 +1232,19 @@ export default function CatatCepatPage() {
                           e.target.value
                         )
                       }
-                      className="clay-inset w-full px-3 py-2 text-xs font-bold text-clay-ink disabled:opacity-60"
+                      className="clay-inset w-full px-3 py-2.5 text-sm font-bold text-clay-ink disabled:opacity-60"
                     >
                       {CHANNELS.map((ch) => (
                         <option key={ch} value={ch}>
-                          {ch}
+                          {CHANNEL_LABELS[ch] || ch}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-clay-muted">
-                      Nominal Kotor (Rp)
+                    <label className="mb-1 block text-xs font-bold text-clay-muted">
+                      Nominal Total (Rp)
                     </label>
                     <input
                       type="number"
@@ -1169,30 +1258,25 @@ export default function CatatCepatPage() {
                           e.target.value
                         )
                       }
-                      className="clay-inset w-full px-3 py-2 text-xs font-extrabold tabular-nums text-clay-ink"
+                      className="clay-inset w-full px-3 py-2.5 text-sm font-extrabold tabular-nums text-clay-ink"
                     />
                   </div>
                 </div>
 
                 {/* Ringkasan Potongan Komisi Otomatis & Uang Bersih */}
-                <div className="mt-3 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/55 p-3 sm:flex-row sm:items-center">
-                  <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
+                <div className="mt-3 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/55 p-3.5 sm:flex-row sm:items-center">
+                  <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums sm:text-sm">
                     <div>
-                      <span className="block text-[10px] font-bold text-clay-muted">
-                          Potongan Komisi (Otomatis)
+                      <span className="block text-xs font-bold text-clay-muted">
+                        Potongan Aplikasi (Otomatis)
                       </span>
-                      <input
-                        type="number"
-                        min="0"
-                          disabled
-                        value={draft.commissionCut}
-                          readOnly
-                          className="clay-inset mt-0.5 w-32 px-2.5 py-1 text-xs font-extrabold text-clay-amberDark disabled:opacity-70"
-                      />
+                      <span className="font-extrabold text-clay-amberDark">
+                        {formatRupiah(draft.commissionCut)}
+                      </span>
                     </div>
 
                     <div>
-                      <span className="block text-[10px] font-bold text-clay-muted">
+                      <span className="block text-xs font-bold text-clay-muted">
                         {draft.type === "PENGELUARAN"
                           ? "Uang Keluar"
                           : "Uang Bersih Diterima"}
@@ -1209,9 +1293,8 @@ export default function CatatCepatPage() {
                     </div>
 
                     {draft.newReceivable && (
-                      <span className="rounded-xl bg-clay-amberSoft px-2.5 py-1 text-[11px] font-bold text-clay-amberDark">
-                        + Otomatis catat sisa Belum Lunas{" "}
-                        {formatRupiah(draft.newReceivable.remainingAmount)} ke Tagihan
+                      <span className="rounded-xl bg-clay-amberSoft px-3 py-1.5 text-xs font-bold text-clay-amberDark">
+                        + Sisa belum lunas {formatRupiah(draft.newReceivable.remainingAmount)} otomatis masuk ke daftar Tagihan
                       </span>
                     )}
                   </div>
@@ -1224,18 +1307,18 @@ export default function CatatCepatPage() {
                           prev.filter((x) => x.draftId !== draft.draftId)
                         )
                       }
-                      className="clay-button-secondary px-3 py-2 text-xs text-clay-coralDark"
+                      className="clay-button-secondary min-h-[40px] px-3.5 py-2 text-xs text-clay-coralDark sm:text-sm"
                     >
-                      Buang
+                      Batal
                     </button>
                     <ClickSpark sparkColor="#22C55E">
                       <button
                         type="button"
                         onClick={() => handleApproveDraft(draft)}
-                        className="clay-button-mint px-4 py-2 text-xs"
+                        className="clay-button-mint min-h-[40px] px-4 py-2 text-xs sm:text-sm"
                       >
                         <Check className="h-4 w-4" />
-                        Setujui & Simpan
+                        Simpan Catatan
                       </button>
                     </ClickSpark>
                   </div>
@@ -1246,45 +1329,45 @@ export default function CatatCepatPage() {
         </section>
       )}
 
-      {/* Daftar Riwayat Transaksi + Filter Kanal & Jenis */}
+      {/* Daftar Riwayat Transaksi + Saringan */}
       <section className="clay-card p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-base font-extrabold text-clay-ink">
-              Riwayat Transaksi ({filteredTransactions.length})
+            <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
+              Riwayat Catatan ({filteredTransactions.length})
             </h2>
-            <p className="text-xs font-medium text-clay-muted">
-              Saring catatan berdasarkan kanal aplikasi atau jenis uang masuk/keluar
+            <p className="text-xs font-medium text-clay-muted sm:text-sm">
+              Pilih saringan untuk melihat penjualan warung, GoFood/Grab/Shopee, atau belanja saja.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <Filter className="h-3.5 w-3.5 text-clay-muted" />
+              <Filter className="h-4 w-4 text-clay-muted" />
               <select
-                aria-label="Filter Kanal"
+                aria-label="Saring Sumber Penjualan"
                 value={filterChannel}
                 onChange={(e) => setFilterChannel(e.target.value)}
-                className="clay-inset px-3 py-1.5 text-xs font-bold text-clay-ink"
+                className="clay-inset px-3 py-2 text-xs font-bold text-clay-ink sm:text-sm"
               >
-                <option value="SEMUA">Semua Kanal</option>
+                <option value="SEMUA">Semua Sumber</option>
                 {CHANNELS.map((ch) => (
                   <option key={ch} value={ch}>
-                    {ch}
+                    {CHANNEL_LABELS[ch] || ch}
                   </option>
                 ))}
               </select>
             </div>
 
             <select
-              aria-label="Filter Jenis Transaksi"
+              aria-label="Saring Jenis Catatan"
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="clay-inset px-3 py-1.5 text-xs font-bold text-clay-ink"
+              className="clay-inset px-3 py-2 text-xs font-bold text-clay-ink sm:text-sm"
             >
               <option value="SEMUA">Semua Jenis</option>
-              <option value="PEMASUKAN">Pemasukan</option>
-              <option value="PENGELUARAN">Pengeluaran</option>
+              <option value="PEMASUKAN">Uang Masuk</option>
+              <option value="PENGELUARAN">Uang Keluar</option>
             </select>
           </div>
         </div>

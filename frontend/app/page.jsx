@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -33,28 +34,309 @@ import {
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import { useTheme } from "@/context/ThemeContext";
-import InteractiveClayRobot from "@/components/InteractiveClayRobot";
 import CurlyScrollbar from "@/components/CurlyScrollbar";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import Magnet from "@/components/reactbits/Magnet";
 import { formatRupiah } from "@/utils/format";
 
-export default function LandingPage() {
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const { isLight } = useTheme();
-  const { kpis, pendingApprovalsCount, receivables } = useFinance();
+const InteractiveClayRobot = dynamic(
+  () => import("@/components/InteractiveClayRobot"),
+  { ssr: false }
+);
 
+const NAV_ITEMS = [
+  { id: "beranda", href: "#beranda", label: "BERANDA", isRoute: false },
+  { id: "alur", href: "#alur", label: "ALUR", isRoute: false },
+  { id: "ekosistem", href: "#ekosistem", label: "FITUR", isRoute: false },
+  { id: "kendali", href: "#kendali", label: "TENTANG", isRoute: false },
+  { id: "dashboard", href: "/dashboard", label: "DASBOR", isRoute: true },
+];
+
+const LandingNavbar = memo(function LandingNavbar({
+  isLight,
+  prefersReducedMotion,
+  lenisRef,
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [islandHovered, setIslandHovered] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("beranda");
+  const scrolledRef = useRef(false);
+  const activeSectionRef = useRef("beranda");
 
+  useEffect(() => {
+    let rafId = 0;
+    const sectionIds = ["kendali", "ekosistem", "alur", "beranda"];
+    let cachedSections = null;
+
+    const getSections = () => {
+      if (
+        cachedSections &&
+        cachedSections.every((item) => item.el && item.el.isConnected)
+      ) {
+        return cachedSections;
+      }
+      cachedSections = sectionIds.map((id) => ({
+        id,
+        el: document.getElementById(id),
+      }));
+      return cachedSections;
+    };
+
+    const updateOnScroll = () => {
+      rafId = 0;
+      const nextScrolled = window.scrollY > 48;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setIsScrolled(nextScrolled);
+      }
+
+      const sections = getSections();
+      let nextActive = "beranda";
+      for (let i = 0; i < sections.length; i++) {
+        const { id, el } = sections[i];
+        if (el && el.getBoundingClientRect().top <= 240) {
+          nextActive = id;
+          break;
+        }
+      }
+      if (nextActive !== activeSectionRef.current) {
+        activeSectionRef.current = nextActive;
+        setActiveSection(nextActive);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateOnScroll);
+    };
+    updateOnScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (mobileNavOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [mobileNavOpen, lenisRef]);
+
+  return (
+    <>
+      {/* ==================== DYNAMIC ISLAND GLASSMORPHISM NAVBAR ==================== */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3.5 sm:px-6 sm:pt-4">
+        <header
+          onMouseEnter={() => setIslandHovered(true)}
+          onMouseLeave={() => setIslandHovered(false)}
+          className={`pointer-events-auto flex items-center justify-between rounded-full [transform:translateZ(0)] backdrop-blur-sm transition-[max-width,padding,background-color,border-color,transform] duration-300 ease-out ${
+            !prefersReducedMotion && isScrolled && islandHovered
+              ? "translate-y-[2px] scale-[1.025]"
+              : ""
+          } ${
+            isScrolled
+              ? isLight
+                ? "w-full max-w-[250px] gap-3 border border-white/95 bg-white/88 px-3.5 py-2 shadow-[0_18px_42px_-10px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06),inset_0_1.5px_1px_rgba(255,255,255,1)] sm:max-w-[360px] sm:gap-5 sm:px-5 md:max-w-[700px]"
+                : "w-full max-w-[250px] gap-3 border border-white/30 bg-zinc-950/82 px-3.5 py-2 shadow-[0_22px_50px_-10px_rgba(0,0,0,0.75),inset_0_1.5px_1px_rgba(255,255,255,0.35)] sm:max-w-[360px] sm:gap-5 sm:px-5 md:max-w-[700px]"
+              : isLight
+              ? "w-full max-w-6xl gap-4 border border-white/90 bg-white/80 px-5 py-3 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.05),inset_0_1.5px_1px_rgba(255,255,255,0.96)] sm:px-7"
+              : "w-full max-w-6xl gap-4 border border-white/25 bg-zinc-950/72 px-5 py-3 shadow-[0_16px_38px_-12px_rgba(0,0,0,0.6),inset_0_1.5px_1px_rgba(255,255,255,0.32)] sm:px-7"
+          }`}
+        >
+          {/* Brand */}
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.22em] text-stone-100 sm:text-base"
+          >
+            <span
+              className={`inline-block rounded-full transition-all duration-300 ${
+                isScrolled
+                  ? isLight
+                    ? "h-2 w-2 bg-[#0D9488]"
+                    : "h-2 w-2 bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.95)]"
+                  : "h-0 w-0 opacity-0"
+              }`}
+            />
+            <span>finUMKM</span>
+          </Link>
+
+          {/* Menu Navigasi Tengah */}
+          <nav
+            aria-label="Navigasi Landing Page"
+            className={`hidden items-center font-semibold tracking-wider text-stone-200 transition-all duration-300 md:flex ${
+              isScrolled ? "gap-1 text-[11px]" : "gap-4 text-xs"
+            }`}
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = !item.isRoute && activeSection === item.id;
+              const cls = `rounded-full px-3 py-1 transition-all duration-300 ${
+                isActive
+                  ? isLight
+                    ? "bg-black/10 text-black"
+                    : "bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+                  : isLight
+                  ? "hover:bg-black/5 hover:text-black"
+                  : "hover:bg-white/10 hover:text-white"
+              }`;
+              return item.isRoute ? (
+                <Link key={item.id} href={item.href} className={cls}>
+                  {item.label}
+                </Link>
+              ) : (
+                <a key={item.id} href={item.href} className={cls}>
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Aksi Kanan */}
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/login"
+              className={`hidden items-center justify-center gap-1.5 rounded-full border font-semibold backdrop-blur-md transition-all duration-300 sm:inline-flex ${
+                isLight
+                  ? "border-[#1E3A5F] bg-[#1E3A5F] px-4 py-1.5 text-xs text-white hover:bg-[#152B47]"
+                  : "border-white/35 bg-white/15 px-4 py-1.5 text-xs text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white/25"
+              }`}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Masuk</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label={mobileNavOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileNavOpen}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 md:hidden ${
+                isLight
+                  ? "border-black/15 bg-white/80 text-black hover:bg-white"
+                  : "border-white/35 bg-white/15 text-white hover:bg-white/25"
+              }`}
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
+      </div>
+
+      {/* Dropdown Hamburger Mobile */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[3px] md:hidden"
+            />
+            <motion.div
+              initial={
+                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.94 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.95 }
+              }
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              className={`fixed inset-x-3 top-20 z-50 mx-auto max-w-md rounded-3xl p-4 backdrop-blur-md md:hidden ${
+                isLight
+                  ? "border border-white/95 bg-white/90 shadow-[0_22px_48px_-12px_rgba(15,23,42,0.22)]"
+                  : "border border-white/30 bg-zinc-950/90 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.8)]"
+              }`}
+            >
+              <nav aria-label="Menu Mobile Landing Page" className="flex flex-col gap-1.5">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = !item.isRoute && activeSection === item.id;
+                  const cls = `flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                    isActive
+                      ? isLight
+                        ? "bg-black/10 text-black"
+                        : "bg-white/20 text-white"
+                      : isLight
+                      ? "text-stone-800 hover:bg-black/5"
+                      : "text-white/90 hover:bg-white/10"
+                  }`;
+                  return item.isRoute ? (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={cls}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight className="h-3.5 w-3.5 opacity-70" />
+                    </Link>
+                  ) : (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={cls}
+                    >
+                      <span>{item.label}</span>
+                    </a>
+                  );
+                })}
+                <div className={`my-1.5 h-px ${isLight ? "bg-black/10" : "bg-white/15"}`} />
+                <Link
+                  href="/login"
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition ${
+                    isLight
+                      ? "bg-black text-white hover:bg-black/90"
+                      : "border border-white/35 bg-white/20 text-white hover:bg-white/30"
+                  }`}
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>Masuk ke Aplikasi</span>
+                </Link>
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+});
+
+const LandingPageContent = memo(function LandingPageContent({
+  isLight,
+  prefersReducedMotion,
+  displayNetProfit,
+  displayPendingCount,
+  displayUnpaidTotal,
+}) {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
+  const marqueeWrapRef = useRef(null);
+  const marqueeTrackRef = useRef(null);
   const horizontalPinRef = useRef(null);
   const horizontalTrackRef = useRef(null);
   const horizontalProgressRef = useRef(null);
   const commandPinRef = useRef(null);
+
+  useEffect(() => {
+    const wrap = marqueeWrapRef.current;
+    const track = marqueeTrackRef.current;
+    if (!wrap || !track) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        track.style.animationPlayState = visible ? "" : "paused";
+      },
+      { threshold: 0 }
+    );
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
 
   // ==================== LENIS + GSAP SCROLLTRIGGER SYNC ====================
   useEffect(() => {
@@ -63,8 +345,9 @@ export default function LandingPage() {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.135,
       smoothWheel: true,
+      wheelMultiplier: 1,
       anchors: { offset: -96 },
       stopInertiaOnNavigate: true,
     });
@@ -88,6 +371,7 @@ export default function LandingPage() {
           opacity: 0,
           duration: 0.7,
           stagger: 0.08,
+          clearProps: "transform,opacity",
         })
         .from(
           ".hero-char",
@@ -97,6 +381,7 @@ export default function LandingPage() {
             opacity: 0,
             duration: 0.95,
             stagger: 0.055,
+            clearProps: "transform,opacity",
           },
           "-=0.45"
         )
@@ -107,6 +392,7 @@ export default function LandingPage() {
             opacity: 0,
             duration: 0.75,
             stagger: 0.1,
+            clearProps: "transform,opacity",
           },
           "-=0.55"
         )
@@ -118,6 +404,7 @@ export default function LandingPage() {
             opacity: 0,
             duration: 1.0,
             ease: "back.out(1.45)",
+            clearProps: "transform,opacity",
           },
           "-=0.7"
         );
@@ -138,7 +425,8 @@ export default function LandingPage() {
             end: () => `+=${getScrollAmount() + 180}`,
             pin: true,
             pinSpacing: true,
-            scrub: 1,
+            scrub: true,
+            fastScrollEnd: true,
             invalidateOnRefresh: true,
             anticipatePin: 1,
             onUpdate: (self) => {
@@ -163,7 +451,7 @@ export default function LandingPage() {
           scrollTrigger: {
             trigger: el,
             start: "top 85%",
-            toggleActions: "play none none reverse",
+            once: true,
           },
         });
       });
@@ -179,7 +467,7 @@ export default function LandingPage() {
         scrollTrigger: {
           trigger: ".bento-grid",
           start: "top 82%",
-          toggleActions: "play none none reverse",
+          once: true,
         },
       });
 
@@ -194,7 +482,7 @@ export default function LandingPage() {
             scrollTrigger: {
               trigger: bar,
               start: "top 88%",
-              toggleActions: "play none none reverse",
+              once: true,
             },
           }
         );
@@ -213,7 +501,7 @@ export default function LandingPage() {
             scrollTrigger: {
               trigger: ".kanal-svg",
               start: "top 82%",
-              toggleActions: "play none none reverse",
+              once: true,
             },
           }
         );
@@ -240,7 +528,8 @@ export default function LandingPage() {
             trigger: cmdSection,
             start: "top 78%",
             end: "center 45%",
-            scrub: 1,
+            scrub: true,
+            fastScrollEnd: true,
             invalidateOnRefresh: true,
           },
         });
@@ -293,7 +582,7 @@ export default function LandingPage() {
           trigger: ".footer-wordmark-wrap",
           start: "top bottom",
           end: "bottom bottom",
-          scrub: 1,
+          scrub: true,
         },
       });
     }, rootRef);
@@ -316,48 +605,6 @@ export default function LandingPage() {
     };
   }, [prefersReducedMotion]);
 
-  useEffect(() => {
-    const lenis = lenisRef.current;
-    if (!lenis) return;
-    if (mobileNavOpen) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
-  }, [mobileNavOpen]);
-
-  // Active section detection compatible with GSAP pin spacers
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 48);
-
-      const sections = ["kendali", "ekosistem", "alur", "beranda"];
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 240) {
-            setActiveSection(id);
-            break;
-          }
-        }
-      }
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const unpaidTotalRaw = receivables
-    .filter((r) => r.status !== "LUNAS")
-    .reduce((sum, r) => sum + r.remainingAmount, 0);
-
-  const displayNetProfit = kpis.netProfit > 0 ? kpis.netProfit : 14850000;
-  const displayPendingCount = pendingApprovalsCount > 0 ? pendingApprovalsCount : 3;
-  const displayUnpaidTotal = unpaidTotalRaw > 0 ? unpaidTotalRaw : 1250000;
-
   const marqueeItems = [
     "CATAT CEPAT HARIAN",
     "KOMISI APLIKASI GOFOOD • GRABFOOD • SHOPEEFOOD",
@@ -378,14 +625,6 @@ export default function LandingPage() {
     { char: "M", shift: "translate-y-2 sm:translate-y-4 scale-95" },
     { char: "K", shift: "-translate-y-1 sm:-translate-y-2" },
     { char: "M", shift: "translate-y-1 sm:translate-y-2" },
-  ];
-
-  const navItems = [
-    { id: "beranda", href: "#beranda", label: "BERANDA", isRoute: false },
-    { id: "alur", href: "#alur", label: "ALUR", isRoute: false },
-    { id: "ekosistem", href: "#ekosistem", label: "FITUR", isRoute: false },
-    { id: "kendali", href: "#kendali", label: "TENTANG", isRoute: false },
-    { id: "dashboard", href: "/dashboard", label: "DASBOR", isRoute: true },
   ];
 
   const workflowCards = [
@@ -488,189 +727,11 @@ export default function LandingPage() {
       {/* Custom Hand-Drawn Loop-de-Loop Scrollbar (Desktop/Tablet) */}
       <CurlyScrollbar lenisRef={lenisRef} />
 
-      {/* ==================== DYNAMIC ISLAND GLASSMORPHISM NAVBAR ==================== */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3.5 sm:px-6 sm:pt-4">
-        <motion.header
-          layout
-          onMouseEnter={() => setIslandHovered(true)}
-          onMouseLeave={() => setIslandHovered(false)}
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scale: isScrolled && islandHovered ? 1.025 : 1,
-                  y: isScrolled ? 2 : 0,
-                }
-          }
-          transition={{
-            layout: { type: "spring", stiffness: 280, damping: 28, mass: 0.9 },
-            scale: { type: "spring", stiffness: 360, damping: 24 },
-            y: { type: "spring", stiffness: 300, damping: 26 },
-          }}
-          className={`pointer-events-auto flex items-center justify-between rounded-full backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow,padding,gap] duration-500 ${
-            isScrolled
-              ? isLight
-                ? "w-auto gap-4 border border-white/95 bg-white/75 px-3.5 py-2 shadow-[0_18px_42px_-10px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06),inset_0_1.5px_1px_rgba(255,255,255,1)] sm:gap-6 sm:px-5"
-                : "w-auto gap-4 border border-white/30 bg-zinc-950/65 px-3.5 py-2 shadow-[0_22px_50px_-10px_rgba(0,0,0,0.75),inset_0_1.5px_1px_rgba(255,255,255,0.35)] sm:gap-6 sm:px-5"
-              : isLight
-              ? "w-full max-w-6xl gap-4 border border-white/90 bg-white/60 px-5 py-3 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.05),inset_0_1.5px_1px_rgba(255,255,255,0.96)] sm:px-7"
-              : "w-full max-w-6xl gap-4 border border-white/25 bg-zinc-950/50 px-5 py-3 shadow-[0_16px_38px_-12px_rgba(0,0,0,0.6),inset_0_1.5px_1px_rgba(255,255,255,0.32)] sm:px-7"
-          }`}
-        >
-          {/* Brand */}
-          <Link
-            href="/"
-            className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.22em] text-stone-100 sm:text-base"
-          >
-            <span
-              className={`inline-block rounded-full transition-all duration-300 ${
-                isScrolled
-                  ? isLight
-                    ? "h-2 w-2 bg-[#0D9488]"
-                    : "h-2 w-2 bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.95)]"
-                  : "h-0 w-0 opacity-0"
-              }`}
-            />
-            <span>finUMKM</span>
-          </Link>
-
-          {/* Menu Navigasi Tengah */}
-          <nav
-            aria-label="Navigasi Landing Page"
-            className={`hidden items-center font-semibold tracking-wider text-stone-200 transition-all duration-300 md:flex ${
-              isScrolled ? "gap-1 text-[11px]" : "gap-4 text-xs"
-            }`}
-          >
-            {navItems.map((item) => {
-              const isActive = !item.isRoute && activeSection === item.id;
-              const cls = `rounded-full px-3 py-1 transition-all duration-300 ${
-                isActive
-                  ? isLight
-                    ? "bg-black/10 text-black"
-                    : "bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
-                  : isLight
-                  ? "hover:bg-black/5 hover:text-black"
-                  : "hover:bg-white/10 hover:text-white"
-              }`;
-              return item.isRoute ? (
-                <Link key={item.id} href={item.href} className={cls}>
-                  {item.label}
-                </Link>
-              ) : (
-                <a key={item.id} href={item.href} className={cls}>
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Aksi Kanan */}
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/login"
-              className={`hidden items-center justify-center gap-1.5 rounded-full border font-semibold backdrop-blur-md transition-all duration-300 sm:inline-flex ${
-                isLight
-                  ? "border-[#1E3A5F] bg-[#1E3A5F] px-4 py-1.5 text-xs text-white hover:bg-[#152B47]"
-                  : "border-white/35 bg-white/15 px-4 py-1.5 text-xs text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:bg-white/25"
-              }`}
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              <span>Masuk</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              aria-label={mobileNavOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-              aria-expanded={mobileNavOpen}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 md:hidden ${
-                isLight
-                  ? "border-black/15 bg-white/80 text-black hover:bg-white"
-                  : "border-white/35 bg-white/15 text-white hover:bg-white/25"
-              }`}
-            >
-              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
-        </motion.header>
-      </div>
-
-      {/* Dropdown Hamburger Mobile */}
-      <AnimatePresence>
-        {mobileNavOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileNavOpen(false)}
-              className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[3px] md:hidden"
-            />
-            <motion.div
-              initial={
-                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.94 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.95 }
-              }
-              transition={{ type: "spring", stiffness: 320, damping: 26 }}
-              className={`fixed inset-x-3 top-20 z-50 mx-auto max-w-md rounded-3xl p-4 backdrop-blur-2xl backdrop-saturate-150 md:hidden ${
-                isLight
-                  ? "border border-white/95 bg-white/85 shadow-[0_22px_48px_-12px_rgba(15,23,42,0.22)]"
-                  : "border border-white/30 bg-zinc-950/85 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.8)]"
-              }`}
-            >
-              <nav aria-label="Menu Mobile Landing Page" className="flex flex-col gap-1.5">
-                {navItems.map((item) => {
-                  const isActive = !item.isRoute && activeSection === item.id;
-                  const cls = `flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
-                    isActive
-                      ? isLight
-                        ? "bg-black/10 text-black"
-                        : "bg-white/20 text-white"
-                      : isLight
-                      ? "text-stone-800 hover:bg-black/5"
-                      : "text-white/90 hover:bg-white/10"
-                  }`;
-                  return item.isRoute ? (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      onClick={() => setMobileNavOpen(false)}
-                      className={cls}
-                    >
-                      <span>{item.label}</span>
-                      <ArrowRight className="h-3.5 w-3.5 opacity-70" />
-                    </Link>
-                  ) : (
-                    <a
-                      key={item.id}
-                      href={item.href}
-                      onClick={() => setMobileNavOpen(false)}
-                      className={cls}
-                    >
-                      <span>{item.label}</span>
-                    </a>
-                  );
-                })}
-                <div className={`my-1.5 h-px ${isLight ? "bg-black/10" : "bg-white/15"}`} />
-                <Link
-                  href="/login"
-                  onClick={() => setMobileNavOpen(false)}
-                  className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition ${
-                    isLight
-                      ? "bg-black text-white hover:bg-black/90"
-                      : "border border-white/35 bg-white/20 text-white hover:bg-white/30"
-                  }`}
-                >
-                  <LogIn className="h-4 w-4" />
-                  <span>Masuk ke Aplikasi</span>
-                </Link>
-              </nav>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <LandingNavbar
+        isLight={isLight}
+        prefersReducedMotion={prefersReducedMotion}
+        lenisRef={lenisRef}
+      />
 
       <div className="relative mx-auto max-w-6xl">
         {/* ==================== 1. EDITORIAL POSTER HERO (FULL-WIDTH GIANT TYPOGRAPHY + 3D CENTER) ==================== */}
@@ -767,14 +828,16 @@ export default function LandingPage() {
                   {/* Layer 1 (z-10): Ayam 3D kecil di sisi kiri belakang huruf U — muka tampak jelas, hanya kepala ikut mouse & sayap melambai saat diklik */}
                   <div
                     title="Klik maskot 3D untuk melambai!"
-                    className="hero-robot-stage pointer-events-auto absolute bottom-[6%] -left-[4%] z-10 -translate-x-1/2 -rotate-[6deg]"
+                    className="pointer-events-none absolute bottom-[6%] -left-[4%] z-10 -translate-x-1/2 -rotate-[6deg]"
                   >
-                    <InteractiveClayRobot
-                      size="xl"
-                      peekPose
-                      interactivePoke
-                      className="!h-[22vw] !w-[22vw] max-h-[300px] max-w-[300px] min-h-[110px] min-w-[110px] sm:!h-[min(19vw,31vh)] sm:!w-[min(19vw,31vh)]"
-                    />
+                    <div className="hero-robot-stage pointer-events-auto h-[22vw] w-[22vw] max-h-[300px] max-w-[300px] min-h-[110px] min-w-[110px] sm:h-[min(19vw,31vh)] sm:w-[min(19vw,31vh)]">
+                      <InteractiveClayRobot
+                        size="xl"
+                        peekPose
+                        interactivePoke
+                        className="!h-full !w-full"
+                      />
+                    </div>
                   </div>
 
                   {/* Layer 2 (z-20): Huruf U utuh di depan */}
@@ -859,9 +922,12 @@ export default function LandingPage() {
 
           {/* Full-Bleed Kinetic Marquee Ribbon (Gaya Sobekan Kertas) */}
           <div className="-mx-4 mt-8 w-screen py-3 sm:-mx-8 sm:mt-3 lg:-mx-14">
-            <div className="torn-marquee py-3 text-white">
+            <div ref={marqueeWrapRef} className="torn-marquee py-3 text-white">
               <div className="overflow-hidden">
-                <div className="animate-marquee items-center whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.2em]">
+                <div
+                  ref={marqueeTrackRef}
+                  className="animate-marquee items-center whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[0.2em]"
+                >
                   {[0, 1].map((dup) => (
                     <div key={dup} className="flex shrink-0 items-center">
                       {marqueeItems.map((item, idx) => (
@@ -903,7 +969,7 @@ export default function LandingPage() {
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                 <div
                   ref={horizontalProgressRef}
-                  className="h-full w-full origin-left scale-x-[0.12] rounded-full bg-[#0D9488] transition-transform duration-75"
+                  className="h-full w-full origin-left scale-x-[0.12] rounded-full bg-[#0D9488] will-change-transform"
                 />
               </div>
             </div>
@@ -913,7 +979,7 @@ export default function LandingPage() {
           <div className="overflow-hidden py-2">
             <div
               ref={horizontalTrackRef}
-              className="flex w-max gap-4 pr-6 sm:gap-5 lg:gap-6 lg:pr-12"
+              className="flex w-max gap-4 pr-6 will-change-transform sm:gap-5 lg:gap-6 lg:pr-12"
             >
               {workflowCards.map((card) => (
                 <article
@@ -1626,5 +1692,29 @@ export default function LandingPage() {
         </footer>
       </div>
     </div>
+  );
+});
+
+export default function LandingPage() {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const { isLight } = useTheme();
+  const { kpis, pendingApprovalsCount, receivables } = useFinance();
+
+  const unpaidTotalRaw = receivables
+    .filter((r) => r.status !== "LUNAS")
+    .reduce((sum, r) => sum + r.remainingAmount, 0);
+
+  const displayNetProfit = kpis.netProfit > 0 ? kpis.netProfit : 14850000;
+  const displayPendingCount = pendingApprovalsCount > 0 ? pendingApprovalsCount : 3;
+  const displayUnpaidTotal = unpaidTotalRaw > 0 ? unpaidTotalRaw : 1250000;
+
+  return (
+    <LandingPageContent
+      isLight={isLight}
+      prefersReducedMotion={prefersReducedMotion}
+      displayNetProfit={displayNetProfit}
+      displayPendingCount={displayPendingCount}
+      displayUnpaidTotal={displayUnpaidTotal}
+    />
   );
 }

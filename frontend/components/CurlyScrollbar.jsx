@@ -30,21 +30,42 @@ export default function CurlyScrollbar({ lenisRef }) {
     pathLengthRef.current = totalLen;
     pathEl.style.strokeDasharray = `${totalLen}`;
 
-    const updateVisual = () => {
-      const maxScroll = Math.max(
+    const SAMPLES = 200;
+    const points = new Array(SAMPLES + 1);
+    for (let i = 0; i <= SAMPLES; i++) {
+      points[i] = pathEl.getPointAtLength((i / SAMPLES) * totalLen);
+    }
+
+    let maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
+    };
+
+    let lastDrawLen = -1;
+
+    const updateVisual = () => {
       const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
 
       // Sisakan sedikit awal garis (min 3%) agar tetap terlihat lucu di paling atas
       const drawLen = Math.max(totalLen * 0.03, totalLen * progress);
+      if (Math.abs(drawLen - lastDrawLen) < 0.35) return;
+      lastDrawLen = drawLen;
       pathEl.style.strokeDashoffset = `${totalLen - drawLen}`;
 
       if (dotRef.current) {
-        const pt = pathEl.getPointAtLength(drawLen);
-        dotRef.current.setAttribute("cx", `${pt.x}`);
-        dotRef.current.setAttribute("cy", `${pt.y}`);
+        const idx = Math.max(
+          0,
+          Math.min(SAMPLES, Math.round((drawLen / totalLen) * SAMPLES))
+        );
+        const pt = points[idx];
+        dotRef.current.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
       }
     };
 
@@ -59,13 +80,22 @@ export default function CurlyScrollbar({ lenisRef }) {
       });
     };
 
+    const onResize = () => {
+      updateMaxScroll();
+      updateVisual();
+    };
+
+    const ro = new ResizeObserver(onResize);
+    ro.observe(document.documentElement);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateVisual, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateVisual);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -119,6 +149,7 @@ export default function CurlyScrollbar({ lenisRef }) {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       title="Klik atau geser untuk scroll"
+      style={{ contain: "layout paint", willChange: "transform" }}
       className={`fixed right-1 top-16 bottom-4 z-40 hidden w-14 select-none items-center justify-center touch-none md:flex lg:right-2.5 lg:w-16 ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
@@ -127,27 +158,9 @@ export default function CurlyScrollbar({ lenisRef }) {
         viewBox="0 0 84 820"
         fill="none"
         preserveAspectRatio="xMidYMid meet"
-        className="h-full w-full overflow-visible drop-shadow-[0_2px_4px_rgba(30,58,95,0.14)]"
+        className="h-full w-full"
       >
         <defs>
-          {/* Filter tekstur kuas/krayon organik ala goresan tangan */}
-          <filter id="crayonScrollTexture" x="-25%" y="-5%" width="150%" height="110%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.055"
-              numOctaves="3"
-              seed="11"
-              result="noise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale="3.6"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-
           <linearGradient id="curlyScrollGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1E3A5F" />
             <stop offset="55%" stopColor="#0D9488" />
@@ -163,7 +176,6 @@ export default function CurlyScrollbar({ lenisRef }) {
           strokeWidth="6"
           strokeLinecap="round"
           strokeLinejoin="round"
-          filter="url(#crayonScrollTexture)"
         />
 
         {/* Jalur aktif yang tergambar seiring scroll */}
@@ -174,19 +186,22 @@ export default function CurlyScrollbar({ lenisRef }) {
           strokeWidth="7"
           strokeLinecap="round"
           strokeLinejoin="round"
-          filter="url(#crayonScrollTexture)"
         />
 
         {/* Titik penanda di ujung garis */}
-        <circle
+        <g
           ref={dotRef}
-          cx="40"
-          cy="12"
-          r="5.5"
-          fill="#FFFFFF"
-          stroke="#1E3A5F"
-          strokeWidth="3"
-        />
+          style={{ transform: "translate3d(40px, 12px, 0)" }}
+        >
+          <circle
+            cx="0"
+            cy="0"
+            r="5.5"
+            fill="#FFFFFF"
+            stroke="#1E3A5F"
+            strokeWidth="3"
+          />
+        </g>
       </svg>
     </div>
   );

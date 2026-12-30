@@ -50,6 +50,8 @@ export default function RekapKeuanganPdfPage() {
   const [chartMounted, setChartMounted] = useState(false);
   const [printedAt, setPrintedAt] = useState("");
   const [editMode, setEditMode] = useState(false);
+  const [draftEdits, setDraftEdits] = useState({});
+  const [isSavingEdits, setIsSavingEdits] = useState(false);
   const [pdfPreviewModal, setPdfPreviewModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -66,6 +68,83 @@ export default function RekapKeuanganPdfPage() {
 
   const { rows, totals, avgMonthlyNet, safeInstallmentLimit, ratio } =
     threeMonthSummary;
+
+  const displayRows = editMode
+    ? rows.map((r) => {
+        const draft = draftEdits[r.id];
+        if (!draft) return r;
+        const gross = Math.max(0, Math.round(Number(draft.grossRevenue) || 0));
+        const cut = Math.max(0, Math.round(Number(draft.appCommissionCut) || 0));
+        const exp = Math.max(0, Math.round(Number(draft.operationalExpenses) || 0));
+        return {
+          ...r,
+          grossRevenue: draft.grossRevenue,
+          appCommissionCut: draft.appCommissionCut,
+          operationalExpenses: draft.operationalExpenses,
+          netProfit: gross - cut - exp,
+        };
+      })
+    : rows;
+
+  const displayTotals = editMode
+    ? displayRows.reduce(
+        (acc, r) => ({
+          grossRevenue: acc.grossRevenue + Math.max(0, Math.round(Number(r.grossRevenue) || 0)),
+          appCommissionCut:
+            acc.appCommissionCut + Math.max(0, Math.round(Number(r.appCommissionCut) || 0)),
+          operationalExpenses:
+            acc.operationalExpenses + Math.max(0, Math.round(Number(r.operationalExpenses) || 0)),
+          netProfit: acc.netProfit + (Number(r.netProfit) || 0),
+        }),
+        { grossRevenue: 0, appCommissionCut: 0, operationalExpenses: 0, netProfit: 0 },
+      )
+    : totals;
+
+  const handleStartEditMode = () => {
+    const initial = {};
+    rows.forEach((r) => {
+      initial[r.id] = {
+        grossRevenue: r.grossRevenue,
+        appCommissionCut: r.appCommissionCut,
+        operationalExpenses: r.operationalExpenses,
+      };
+    });
+    setDraftEdits(initial);
+    setEditMode(true);
+  };
+
+  const handleSaveCorrections = async () => {
+    setIsSavingEdits(true);
+    try {
+      let changedCount = 0;
+      for (const r of rows) {
+        const d = draftEdits[r.id];
+        if (!d) continue;
+        const gross = Math.max(0, Math.round(Number(d.grossRevenue) || 0));
+        const cut = Math.max(0, Math.round(Number(d.appCommissionCut) || 0));
+        const exp = Math.max(0, Math.round(Number(d.operationalExpenses) || 0));
+        if (
+          gross !== r.grossRevenue ||
+          cut !== r.appCommissionCut ||
+          exp !== r.operationalExpenses
+        ) {
+          changedCount += 1;
+          await updateMonthlyReportRow(r.id, {
+            grossRevenue: gross,
+            appCommissionCut: cut,
+            operationalExpenses: exp,
+          });
+        }
+      }
+      setEditMode(false);
+      setDraftEdits({});
+      if (changedCount === 0) {
+        showToast("Tidak ada angka yang diubah.", "info");
+      }
+    } finally {
+      setIsSavingEdits(false);
+    }
+  };
 
   const activeInstallmentTotal = recurringExpenses
     .filter((r) => r.category.toLowerCase().includes("cicilan"))
@@ -113,9 +192,9 @@ export default function RekapKeuanganPdfPage() {
       y += 12;
       pdf.setFontSize(10);
       pdf.text("Bulan", 14, y);
-      pdf.text("Omzet", 74, y);
-      pdf.text("Komisi", 111, y);
-      pdf.text("Pengeluaran", 145, y);
+      pdf.text("Penjualan", 74, y);
+      pdf.text("Potongan", 111, y);
+      pdf.text("Belanja", 145, y);
       pdf.text("Untung Bersih", 184, y, { align: "right" });
       y += 6;
       pdf.line(14, y - 3, 196, y - 3);
@@ -139,10 +218,10 @@ export default function RekapKeuanganPdfPage() {
       y += 10;
       pdf.setFontSize(9);
       pdf.text("Data laporan berasal dari pencatatan mandiri pemilik usaha.", 14, y);
-      pdf.save(`Rekap-Laba-Rugi-${snapshot.profile.businessName.replace(/\s+/g, "-")}.pdf`);
+      pdf.save(`Laporan-Untung-Rugi-${snapshot.profile.businessName.replace(/\s+/g, "-")}.pdf`);
       setPdfPreviewModal(false);
       setPrintedAt(printed);
-      showToast("File PDF berhasil diunduh dan snapshot laporan tersimpan.");
+      showToast("File PDF laporan berhasil diunduh.");
     } catch (error) {
       showToast(error.message || "PDF gagal dibuat.", "info");
     } finally {
@@ -193,41 +272,52 @@ export default function RekapKeuanganPdfPage() {
       <section className="no-print clay-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-lg font-bold text-[#1E2438] sm:text-xl">
-            Rekap Keuangan & PDF
+            Laporan Keuangan &amp; Unduh PDF
           </h2>
-          <p className="mt-0.5 text-xs font-medium text-[#6E7791]">
-            Ringkasan Laba Rugi 3 bulan terakhir dan estimasi cicilan aman usaha.
+          <p className="mt-1 text-sm font-medium text-[#6E7791]">
+            Ringkasan untung-rugi 3 bulan terakhir dan perkiraan cicilan aman usaha.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setEditMode((v) => !v)}
-            className={`px-3.5 py-2.5 text-xs ${
-              editMode
-                ? "clay-button-mint"
-                : "clay-button-secondary text-clay-ink"
-            }`}
-          >
-            {editMode ? (
-              <>
+          {editMode ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditMode(false);
+                  setDraftEdits({});
+                }}
+                className="clay-button-secondary min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isSavingEdits}
+                onClick={handleSaveCorrections}
+                className="clay-button-mint min-h-[42px] px-4 py-2.5 text-xs sm:text-sm"
+              >
                 <CheckCircle2 className="h-4 w-4" />
-                Selesai Koreksi
-              </>
-            ) : (
-              <>
-                <Pencil className="h-3.5 w-3.5" />
-                Mode Cek / Koreksi
-              </>
-            )}
-          </button>
+                {isSavingEdits ? "Menyimpan..." : "Simpan Koreksi"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleStartEditMode}
+              className="clay-button-secondary min-h-[42px] px-4 py-2.5 text-xs text-clay-ink sm:text-sm"
+            >
+              <Pencil className="h-4 w-4" />
+              Koreksi Angka
+            </button>
+          )}
 
           <ClickSpark sparkColor="#6C63FF">
             <button
               type="button"
               onClick={handleSimulateDownloadPdf}
-              className="clay-button-primary px-4 py-2.5 text-xs"
+              className="clay-button-primary min-h-[42px] px-5 py-2.5 text-xs sm:text-sm"
             >
               <Download className="h-4 w-4" />
               Unduh PDF
@@ -287,11 +377,11 @@ export default function RekapKeuanganPdfPage() {
 
         {/* Grafik Batang Recharts 3 Bulan Terakhir */}
         <div className="clay-card p-5 lg:col-span-7">
-          <h2 className="text-base font-extrabold text-clay-ink">
+          <h2 className="text-base font-extrabold text-clay-ink sm:text-lg">
             Grafik Perbandingan 3 Bulan Terakhir
           </h2>
-          <p className="text-xs font-medium text-clay-muted">
-            Omzet Kotor vs Potongan Aplikasi vs Pengeluaran vs Untung Bersih
+          <p className="text-xs font-medium text-clay-muted sm:text-sm">
+            Total Penjualan vs Potongan Aplikasi vs Belanja &amp; Biaya vs Untung Bersih
           </p>
 
           <div className="mt-3 h-64 w-full">
@@ -301,61 +391,61 @@ export default function RekapKeuanganPdfPage() {
                   data={rows}
                   margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 5" stroke="rgba(255,245,235,0.08)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 5" stroke="rgba(30,58,95,0.1)" vertical={false} />
                   <XAxis
                     dataKey="shortLabel"
-                    tick={{ fontSize: 12, fill: "#F8F7FC", fontWeight: 600 }}
+                    tick={{ fontSize: 13, fill: "#1E293B", fontWeight: 700 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     tickFormatter={(v) => `${(v / 1000000).toFixed(0)}jt`}
-                    tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
+                    tick={{ fontSize: 12, fill: "#475569", fontWeight: 600 }}
                     axisLine={false}
                     tickLine={false}
-                    width={44}
+                    width={46}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(255, 245, 235, 0.05)" }}
+                    cursor={{ fill: "rgba(30, 58, 95, 0.06)" }}
                     formatter={(val) => formatRupiah(val)}
                     contentStyle={{
-                      backgroundColor: "rgba(22, 17, 14, 0.95)",
+                      backgroundColor: "rgba(15, 23, 42, 0.96)",
                       borderRadius: "14px",
                       border: "1px solid rgba(191,219,254,0.2)",
                       color: "#F8F7FC",
-                      fontSize: "12px",
+                      fontSize: "13px",
                       fontWeight: 600,
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: "11px", fontWeight: 600, color: "#D6CEC7" }} />
+                  <Legend wrapperStyle={{ fontSize: "12px", fontWeight: 700, color: "#1E293B" }} />
                   <Bar
                     dataKey="grossRevenue"
-                    name="Omzet Kotor"
-                    fill="#3B82F6"
+                    name="Total Penjualan"
+                    fill="#2563EB"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar
                     dataKey="appCommissionCut"
                     name="Potongan Aplikasi"
-                    fill="#EFF6FF"
+                    fill="#F59E0B"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar
                     dataKey="operationalExpenses"
-                    name="Pengeluaran"
-                    fill="#FB7185"
+                    name="Belanja & Biaya"
+                    fill="#EF4444"
                     radius={[7, 7, 0, 0]}
                   />
                   <Bar
                     dataKey="netProfit"
                     name="Untung Bersih"
-                    fill="#34D399"
+                    fill="#10B981"
                     radius={[7, 7, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="clay-inset flex h-full items-center justify-center text-xs font-bold text-clay-muted">
+              <div className="clay-inset flex h-full items-center justify-center text-sm font-bold text-clay-muted">
                 Memuat grafik rekap 3 bulan...
               </div>
             )}
@@ -368,119 +458,131 @@ export default function RekapKeuanganPdfPage() {
         {/* Kop Dokumen Profil Usaha */}
         <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-5 sm:flex-row sm:items-start">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-clay-indigoSoft px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-clay-indigo">
-              Rekap Keuangan Resmi UMKM Kuliner • FinUMKM v0.3
+            <div className="inline-flex items-center gap-2 rounded-full bg-clay-indigoSoft px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-clay-indigo">
+              Laporan Resmi Usaha Kuliner • FinUMKM
             </div>
             <h2 className="mt-2 text-xl font-extrabold text-clay-ink sm:text-2xl">
               {profile.businessName}
             </h2>
-            <p className="text-xs font-bold text-clay-muted">
+            <p className="text-sm font-bold text-clay-muted">
               {profile.culinaryType} • Pemilik: {profile.ownerName}
             </p>
-            <p className="text-xs font-medium text-clay-muted">
+            <p className="text-xs font-medium text-clay-muted sm:text-sm">
               Lokasi: {profile.location} • Mulai Usaha:{" "}
               {formatTanggalIndo(profile.startDate)}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#F6F8FD] p-3.5 text-xs tabular-nums sm:text-right">
+          <div className="rounded-2xl bg-[#F6F8FD] p-3.5 text-xs tabular-nums sm:text-right sm:text-sm">
             <p className="font-extrabold text-clay-ink">
-              LAPORAN LABA RUGI 3 BULAN TERAKHIR
+              LAPORAN UNTUNG RUGI 3 BULAN TERAKHIR
             </p>
             <p className="mt-0.5 font-semibold text-clay-muted">
               Periode: {periodLabel}
             </p>
-            <p className="mt-1 text-[11px] font-bold text-clay-indigo">
+            <p className="mt-1 text-xs font-bold text-clay-indigo">
               Waktu Cetak: {printedAt}
             </p>
           </div>
         </div>
 
         {editMode && (
-          <div className="no-print mt-4 rounded-2xl border border-clay-amber/40 bg-clay-amberSoft/50 px-4 py-2.5 text-xs font-bold text-clay-amberDark">
-            Mode Cek & Koreksi Aktif: Ubah angka pada kolom di bawah ini bila ada nota fisik yang perlu disesuaikan sebelum diunduh menjadi PDF.
+          <div className="no-print mt-4 rounded-2xl border border-clay-amber/40 bg-clay-amberSoft/50 px-4 py-3 text-sm font-bold text-clay-amberDark">
+            Mode Koreksi Aktif: Ubah angka pada kolom di bawah sesuai nota fisik, lalu tekan tombol &ldquo;Simpan Koreksi&rdquo; di atas.
           </div>
         )}
 
-        {/* Tabel Laba Rugi 3 Bulan Terakhir */}
+        {/* Tabel Untung Rugi 3 Bulan Terakhir */}
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[540px] border-collapse text-left text-xs tabular-nums sm:text-sm">
             <thead>
-              <tr className="border-b-2 border-slate-200 bg-[#F5F7FD] text-[11px] font-extrabold uppercase tracking-wider text-clay-muted">
-                <th className="rounded-tl-xl px-3.5 py-3">Bulan</th>
-                <th className="px-3.5 py-3 text-right">Omzet Kotor</th>
-                <th className="px-3.5 py-3 text-right">Potongan Aplikasi</th>
-                <th className="px-3.5 py-3 text-right">Pengeluaran</th>
-                <th className="rounded-tr-xl px-3.5 py-3 text-right">
+              <tr className="border-b-2 border-slate-200 bg-[#F5F7FD] text-xs font-extrabold uppercase tracking-wider text-clay-muted">
+                <th className="rounded-tl-xl px-3.5 py-3.5">Bulan</th>
+                <th className="px-3.5 py-3.5 text-right">Total Penjualan</th>
+                <th className="px-3.5 py-3.5 text-right">Potongan Aplikasi</th>
+                <th className="px-3.5 py-3.5 text-right">Belanja &amp; Biaya</th>
+                <th className="rounded-tr-xl px-3.5 py-3.5 text-right">
                   Untung Bersih
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((r) => (
+              {displayRows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50/70">
-                  <td className="px-3.5 py-3 font-extrabold text-clay-ink">
+                  <td className="px-3.5 py-3.5 font-extrabold text-clay-ink">
                     {r.monthLabel}
-                    <span className="block text-[11px] font-medium text-clay-muted">
+                    <span className="block text-xs font-medium text-clay-muted">
                       {r.notes}
                     </span>
                   </td>
 
-                  <td className="px-3.5 py-3 text-right font-bold text-clay-ink">
+                  <td className="px-3.5 py-3.5 text-right font-bold text-clay-ink">
                     {editMode ? (
                       <input
                         type="number"
                         step="10000"
                         value={r.grossRevenue}
                         onChange={(e) =>
-                          updateMonthlyReportRow(r.id, {
-                            grossRevenue: e.target.value,
-                          })
+                          setDraftEdits((prev) => ({
+                            ...prev,
+                            [r.id]: {
+                              ...prev[r.id],
+                              grossRevenue: e.target.value,
+                            },
+                          }))
                         }
-                        className="clay-inset w-32 px-2 py-1 text-right text-xs font-extrabold"
+                        className="clay-inset w-36 px-2.5 py-1.5 text-right text-sm font-extrabold"
                       />
                     ) : (
                       formatRupiah(r.grossRevenue)
                     )}
                   </td>
 
-                  <td className="px-3.5 py-3 text-right font-bold text-clay-amberDark">
+                  <td className="px-3.5 py-3.5 text-right font-bold text-clay-amberDark">
                     {editMode ? (
                       <input
                         type="number"
                         step="10000"
                         value={r.appCommissionCut}
                         onChange={(e) =>
-                          updateMonthlyReportRow(r.id, {
-                            appCommissionCut: e.target.value,
-                          })
+                          setDraftEdits((prev) => ({
+                            ...prev,
+                            [r.id]: {
+                              ...prev[r.id],
+                              appCommissionCut: e.target.value,
+                            },
+                          }))
                         }
-                        className="clay-inset w-28 px-2 py-1 text-right text-xs font-extrabold"
+                        className="clay-inset w-32 px-2.5 py-1.5 text-right text-sm font-extrabold"
                       />
                     ) : (
                       `-${formatRupiah(r.appCommissionCut)}`
                     )}
                   </td>
 
-                  <td className="px-3.5 py-3 text-right font-bold text-clay-coralDark">
+                  <td className="px-3.5 py-3.5 text-right font-bold text-clay-coralDark">
                     {editMode ? (
                       <input
                         type="number"
                         step="10000"
                         value={r.operationalExpenses}
                         onChange={(e) =>
-                          updateMonthlyReportRow(r.id, {
-                            operationalExpenses: e.target.value,
-                          })
+                          setDraftEdits((prev) => ({
+                            ...prev,
+                            [r.id]: {
+                              ...prev[r.id],
+                              operationalExpenses: e.target.value,
+                            },
+                          }))
                         }
-                        className="clay-inset w-32 px-2 py-1 text-right text-xs font-extrabold"
+                        className="clay-inset w-36 px-2.5 py-1.5 text-right text-sm font-extrabold"
                       />
                     ) : (
                       `-${formatRupiah(r.operationalExpenses)}`
                     )}
                   </td>
 
-                  <td className="px-3.5 py-3 text-right font-extrabold text-clay-mintDark">
+                  <td className="px-3.5 py-3.5 text-right font-extrabold text-clay-mintDark">
                     {formatRupiah(r.netProfit)}
                   </td>
                 </tr>
@@ -492,16 +594,16 @@ export default function RekapKeuanganPdfPage() {
                   TOTAL 3 BULAN
                 </td>
                 <td className="px-3.5 py-3.5 text-right text-clay-ink">
-                  {formatRupiah(totals.grossRevenue)}
+                  {formatRupiah(displayTotals.grossRevenue)}
                 </td>
                 <td className="px-3.5 py-3.5 text-right text-clay-amberDark">
-                  -{formatRupiah(totals.appCommissionCut)}
+                  -{formatRupiah(displayTotals.appCommissionCut)}
                 </td>
                 <td className="px-3.5 py-3.5 text-right text-clay-coralDark">
-                  -{formatRupiah(totals.operationalExpenses)}
+                  -{formatRupiah(displayTotals.operationalExpenses)}
                 </td>
                 <td className="rounded-br-xl px-3.5 py-3.5 text-right text-clay-mintDark">
-                  {formatRupiah(totals.netProfit)}
+                  {formatRupiah(displayTotals.netProfit)}
                 </td>
               </tr>
             </tfoot>
@@ -510,11 +612,11 @@ export default function RekapKeuanganPdfPage() {
 
         {/* Ringkasan Kapasitas Cicilan & Keterangan Sumber Pencatatan Pemilik Usaha */}
         <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
-          <div className="rounded-2xl bg-[#F6F8FD] p-4 text-xs tabular-nums">
+          <div className="rounded-2xl bg-[#F6F8FD] p-4 text-sm tabular-nums">
             <p className="font-extrabold text-clay-ink">
-              Ringkasan Kemampuan Arus Kas Bulanan
+              Ringkasan Kemampuan Kas Bulanan
             </p>
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-clay-muted">Rata-rata Untung Bersih / Bulan:</span>
                 <span className="font-extrabold text-clay-ink">
@@ -523,7 +625,7 @@ export default function RekapKeuanganPdfPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-clay-muted">
-                  Estimasi Cicilan Aman ({ratio}%):
+                  Batas Cicilan Aman ({ratio}%):
                 </span>
                 <span className="font-extrabold text-clay-mintDark">
                   {formatRupiah(safeInstallmentLimit)} / bulan
@@ -532,27 +634,27 @@ export default function RekapKeuanganPdfPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-[11px] leading-relaxed text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-xs leading-relaxed text-slate-300">
             <p className="font-extrabold text-clay-ink">
               Keterangan Sumber Pencatatan:
             </p>
             <p className="mt-1">
-              Dokumen rekap keuangan ini disusun berdasarkan{" "}
+              Laporan keuangan ini disusun berdasarkan{" "}
               <strong>pencatatan mandiri pemilik usaha ({profile.ownerName})</strong>{" "}
-              melalui aplikasi FinUMKM dengan pemisahan otomatis komisi platform pesan-antar (GoFood, GrabFood, ShopeeFood) serta verifikasi Human-in-the-Loop. Dicetak pada{" "}
+              di FinUMKM dengan perhitungan potongan aplikasi pesan-antar (GoFood, GrabFood, ShopeeFood) yang telah diperiksa langsung oleh pemilik usaha. Dicetak pada{" "}
               <strong>{printedAt}</strong>.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Modal Simulasi Unduh / Cetak PDF */}
+      {/* Modal Unduh / Cetak PDF */}
       {pdfPreviewModal && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-clay-ink/35 p-4 backdrop-blur-[2px]">
           <div className="clay-card w-full max-w-md p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-clay-ink">
-                Dokumen PDF Siap Diunduh
+                Laporan PDF Siap Diunduh
               </h3>
               <button
                 type="button"
@@ -563,11 +665,11 @@ export default function RekapKeuanganPdfPage() {
               </button>
             </div>
 
-            <div className="mt-3 rounded-2xl bg-[#F6F8FD] p-3.5 text-xs tabular-nums">
+            <div className="mt-3 rounded-2xl bg-[#F6F8FD] p-3.5 text-sm tabular-nums">
               <p className="font-extrabold text-clay-ink">
-                Rekap-Laba-Rugi-{profile.businessName.replace(/\s+/g, "-")}.pdf
+                Laporan-Untung-Rugi-{profile.businessName.replace(/\s+/g, "-")}.pdf
               </p>
-              <p className="mt-1 text-clay-muted">
+              <p className="mt-1 text-xs text-clay-muted">
                 Waktu Cetak: <strong>{printedAt}</strong>
               </p>
               <p className="mt-1 text-clay-mintDark font-bold">
@@ -575,8 +677,8 @@ export default function RekapKeuanganPdfPage() {
               </p>
             </div>
 
-            <p className="mt-3 text-xs font-medium text-clay-muted">
-              Anda dapat membuka dialog cetak PDF browser (`Simpan sebagai PDF`) atau menyelesaikan simulasi unduhan langsung.
+            <p className="mt-3 text-xs font-medium text-clay-muted sm:text-sm">
+              Bapak/Ibu bisa langsung mencetak laporan ini atau mengunduh file PDF langsung ke perangkat Bapak/Ibu.
             </p>
 
             <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -588,19 +690,19 @@ export default function RekapKeuanganPdfPage() {
                     window.print();
                   }
                 }}
-                className="clay-button-secondary px-4 py-2 text-xs"
+                className="clay-button-secondary min-h-[42px] px-4 py-2 text-xs sm:text-sm"
               >
                 <Printer className="h-4 w-4" />
-                Cetak / Save as PDF
+                Cetak Laporan
               </button>
               <button
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isExporting}
-                className="clay-button-primary px-4 py-2 text-xs"
+                className="clay-button-primary min-h-[42px] px-4 py-2 text-xs sm:text-sm"
               >
                 <Download className="h-4 w-4" />
-                {isExporting ? "Membuat PDF..." : "Simpan PDF Sekarang"}
+                {isExporting ? "Menyiapkan PDF..." : "Unduh File PDF"}
               </button>
             </div>
           </div>

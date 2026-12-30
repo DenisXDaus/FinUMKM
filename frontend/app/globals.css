@@ -107,17 +107,17 @@ html[data-theme="light"] .editorial-grid-bg {
 
 .editorial-card {
   position: relative;
+  contain: layout paint;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  background: linear-gradient(180deg, rgba(20, 21, 28, 0.86) 0%, rgba(12, 13, 18, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(20, 21, 28, 0.94) 0%, rgba(12, 13, 18, 0.97) 100%);
   box-shadow:
     0 24px 54px -26px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(16px);
 }
 
 html[data-theme="light"] .editorial-card {
   border: 1px solid rgba(15, 23, 42, 0.11);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.98) 100%);
   box-shadow:
     0 22px 46px -26px rgba(15, 23, 42, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 1);
@@ -160,7 +160,6 @@ html[data-theme="light"] .editorial-card {
 .torn-marquee {
   position: relative;
   background-color: #1E3A5F;
-  filter: drop-shadow(0 6px 10px rgba(30, 58, 95, 0.16));
 }
 
 .torn-marquee::before,
@@ -641,10 +640,24 @@ html[data-theme="light"] .clay-alert-warm {
   color: #92400E;
 }
 
+html[data-theme="light"] .clay-alert-warm .text-white,
+html[data-theme="light"] .clay-alert-warm .text-sky-100 {
+  color: #78350F !important;
+}
+
+html[data-theme="light"] .clay-alert-warm .text-sky-200\/80 {
+  color: #92400E !important;
+}
+
 html[data-theme="light"] .clay-alert-rose {
   background: #FEF2F2;
   border: 1px solid #FECACA;
   color: #B91C1C;
+}
+
+html[data-theme="light"] .clay-alert-rose .text-white,
+html[data-theme="light"] .clay-alert-rose .text-rose-200 {
+  color: #991B1B !important;
 }
 
 /* Penyesuaian warna teks & sub-panel untuk Light Mode */
