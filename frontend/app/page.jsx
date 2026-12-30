@@ -122,19 +122,6 @@ export default function LandingPage() {
           "-=0.7"
         );
 
-      // HERO SCROLL-SCRUBBED PARALLAX
-      gsap.to(".hero-parallax-text", {
-        yPercent: -12,
-        opacity: 0.35,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#beranda",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-
       // 2. PINNED HORIZONTAL SHOWCASE (#alur) — AKTIF DI SEMUA UKURAN LAYAR (MOBILE, TABLET & DESKTOP)
       const pinSection = horizontalPinRef.current;
       const track = horizontalTrackRef.current;
@@ -496,25 +483,8 @@ export default function LandingPage() {
   return (
     <div
       ref={rootRef}
-      className="editorial-grid-bg relative min-h-screen overflow-x-clip px-3 pt-0 pb-0 sm:px-6 lg:px-10"
+      className="editorial-grid-bg relative min-h-screen overflow-x-clip bg-[#F8FAFC] px-3 pt-0 pb-0 sm:px-6 lg:px-10"
     >
-      {/* Ambient Editorial Glow Orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className={`absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full blur-[130px] ${
-            isLight ? "bg-blue-400/15" : "bg-blue-600/15"
-          }`}
-        />
-        <div
-          className={`absolute top-1/2 -right-32 h-[440px] w-[440px] rounded-full blur-[130px] ${
-            isLight ? "bg-emerald-400/10" : "bg-emerald-500/10"
-          }`}
-        />
-      </div>
-
       {/* Custom Hand-Drawn Loop-de-Loop Scrollbar (Desktop/Tablet) */}
       <CurlyScrollbar lenisRef={lenisRef} />
 
@@ -714,14 +684,6 @@ export default function LandingPage() {
             <div className="relative my-auto flex w-full flex-col items-start justify-center py-4 sm:items-center sm:py-2">
               {/* Center Stage: Adaptif terhadap lebar & tinggi layar (pas di HP, laptop, maupun monitor besar) */}
               <div className="relative flex w-full items-center justify-start pt-16 pb-6 sm:justify-center sm:pt-14 sm:pb-4">
-              {/* Subtle Radial Halo Behind U & Mascot */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:h-80 sm:w-80 ${
-                  isLight ? "bg-blue-400/20" : "bg-blue-500/25"
-                }`}
-              />
-
               {/* Giant Full-Width Poster Wordmark: fin + U(with 3D Rooster inside) + MKM */}
               <h1
                 aria-label="finUMKM"

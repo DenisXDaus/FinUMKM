@@ -78,16 +78,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="editorial-grid-bg relative flex min-h-screen flex-col justify-between overflow-x-clip text-[#0F172A]">
-      {/* Ambient Editorial Glow Orbs (sama dengan Landing Page) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-blue-400/15 blur-[130px]" />
-        <div className="absolute top-1/2 -right-32 h-[440px] w-[440px] rounded-full bg-emerald-400/10 blur-[130px]" />
-      </div>
-
+    <div className="editorial-grid-bg relative flex min-h-screen flex-col justify-between overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
       {/* Top Navigation */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-5 sm:px-8 sm:pt-7">
         <Link

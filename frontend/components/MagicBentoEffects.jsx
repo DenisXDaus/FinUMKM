@@ -222,8 +222,8 @@ export default function MagicBentoEffects() {
     };
 
     const onScrollOrResize = () => {
+      // Cukup tandai dirty tanpa memicu reflow/repaint spotlight di setiap frame scroll
       dirty = true;
-      if (pointer.inside || wave.t >= 0) wake();
     };
 
     collectCards();

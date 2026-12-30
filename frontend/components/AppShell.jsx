@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -23,12 +24,15 @@ import {
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import Dock from "@/components/reactbits/Dock";
-import FloatingAiCopilot from "@/components/FloatingAiCopilot";
-import MagicBentoEffects from "@/components/MagicBentoEffects";
 import {
   ClayBowlLogo,
   ClayOwnerAvatar,
 } from "@/components/ClayIllustrations";
+
+const FloatingAiCopilot = dynamic(
+  () => import("@/components/FloatingAiCopilot"),
+  { ssr: false }
+);
 
 export default function AppShell({ children }) {
   const pathname = usePathname();
@@ -160,32 +164,58 @@ export default function AppShell({ children }) {
   const toastOverlay = (
     <div
       aria-live="polite"
-      className="no-print pointer-events-none fixed right-3 top-3 z-[60] flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2 sm:right-5 sm:top-5"
+      className="no-print pointer-events-none fixed right-3 top-4 z-[60] flex w-[calc(100%-1.5rem)] max-w-md flex-col gap-2.5 sm:right-5 sm:top-5 lg:inset-0 lg:right-0 lg:top-0 lg:w-auto lg:max-w-none lg:items-center lg:justify-center"
     >
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
             key={t.id}
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
+            initial={{ opacity: 0, y: -14, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            className="pointer-events-auto clay-card-sm flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-stone-100"
+            exit={{ opacity: 0, y: -8, scale: 0.94 }}
+            className="pointer-events-auto relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-[#0F172A] shadow-[0_18px_42px_-10px_rgba(15,23,42,0.22)] lg:min-h-[240px] lg:w-[290px] lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:rounded-3xl lg:p-6 lg:text-center lg:shadow-[0_28px_70px_-14px_rgba(15,23,42,0.28)]"
           >
-            <div className="flex items-center gap-2">
-              {t.variant === "info" ? (
-                <Info className="h-4 w-4 shrink-0 text-blue-300" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-              )}
-              <span>{t.message}</span>
+            <div className="flex min-w-0 items-center gap-2.5 lg:flex-col lg:gap-3">
+              <span
+                className={`flex shrink-0 items-center justify-center lg:h-14 lg:w-14 lg:rounded-2xl ${
+                  t.variant === "info"
+                    ? "lg:bg-teal-50"
+                    : "lg:bg-emerald-50"
+                }`}
+              >
+                {t.variant === "info" ? (
+                  <Info className="h-5 w-5 text-[#0D9488] lg:h-7 lg:w-7" />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5 text-[#15803D] lg:h-7 lg:w-7" />
+                )}
+              </span>
+              <span className="leading-snug text-[#0F172A] lg:text-base lg:font-bold">
+                {t.message}
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={() => dismissToast(t.id)}
-              className="rounded-lg p-1 text-stone-400 hover:text-white"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+
+            <div className="flex shrink-0 items-center gap-2 lg:w-full lg:justify-center">
+              {t.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissToast(t.id);
+                    t.action.onClick?.();
+                  }}
+                  className="rounded-full bg-[#1E3A5F] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#152B47] active:scale-95 lg:w-full lg:py-2.5 lg:text-sm"
+                >
+                  {t.action.label || "Urungkan"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => dismissToast(t.id)}
+                aria-label="Tutup notifikasi"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:absolute lg:right-3.5 lg:top-3.5"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </motion.div>
         ))}
       </AnimatePresence>
@@ -216,8 +246,7 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen" data-magic-bento-scope>
-      <MagicBentoEffects />
+    <div className="min-h-screen">
       {toastOverlay}
 
       <div className="flex w-full flex-col px-3.5 pb-28 pt-3.5 sm:px-5 lg:px-8 lg:pb-28 lg:pt-6">

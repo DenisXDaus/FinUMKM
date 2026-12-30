@@ -102,12 +102,15 @@ export function FinanceProvider({ children }) {
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [copilotMessages, setCopilotMessages] = useState([]);
 
-  const showToast = useCallback((message, variant = "success") => {
+  const showToast = useCallback((message, variant = "success", action = null) => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((previous) => [...previous.slice(-2), { id, message, variant }]);
+    setToasts((previous) => [
+      ...previous.slice(-2),
+      { id, message, variant, action },
+    ]);
     setTimeout(() => {
       setToasts((previous) => previous.filter((toast) => toast.id !== id));
-    }, 3600);
+    }, action ? 6000 : 4000);
   }, []);
 
   const dismissToast = useCallback((id) => {
@@ -256,13 +259,45 @@ export function FinanceProvider({ children }) {
   );
 
   const deleteTransaction = useCallback(
-    (id) =>
-      mutate(
+    async (id) => {
+      const removed = finance.transactions.find((t) => t.id === id);
+      const result = await mutate(
         `/api/transactions/${encodeURIComponent(id)}`,
         { method: "DELETE" },
-        "Catatan transaksi berhasil dihapus.",
-      ),
-    [mutate],
+        null,
+      );
+      if (result) {
+        showToast(
+          "Catatan transaksi berhasil dihapus.",
+          "success",
+          removed
+            ? {
+                label: "Urungkan",
+                onClick: () =>
+                  mutate(
+                    "/api/transactions",
+                    {
+                      method: "POST",
+                      body: {
+                        title: removed.title,
+                        type: removed.type,
+                        channel: removed.channel,
+                        grossAmount: removed.grossAmount,
+                        commissionCut: removed.commissionCut,
+                        netAmount: removed.netAmount,
+                        date: removed.date,
+                        notes: removed.notes,
+                      },
+                    },
+                    "Catatan transaksi berhasil dikembalikan.",
+                  ),
+              }
+            : null,
+        );
+      }
+      return result;
+    },
+    [finance.transactions, mutate, showToast],
   );
 
   const parseQuickNoteToDrafts = useCallback(
@@ -313,13 +348,42 @@ export function FinanceProvider({ children }) {
   }, []);
 
   const deleteMenu = useCallback(
-    (id) =>
-      mutate(
+    async (id) => {
+      const removed = finance.menus.find((m) => m.id === id);
+      const result = await mutate(
         `/api/menus/${encodeURIComponent(id)}`,
         { method: "DELETE" },
-        "Menu berhasil dihapus.",
-      ),
-    [mutate],
+        null,
+      );
+      if (result) {
+        showToast(
+          "Menu berhasil dihapus.",
+          "success",
+          removed
+            ? {
+                label: "Urungkan",
+                onClick: () =>
+                  mutate(
+                    "/api/menus",
+                    {
+                      method: "POST",
+                      body: {
+                        name: removed.name,
+                        category: removed.category,
+                        basePrice: removed.basePrice,
+                        appPrices: removed.appPrices,
+                        recipes: removed.recipes,
+                      },
+                    },
+                    "Menu berhasil dikembalikan.",
+                  ),
+              }
+            : null,
+        );
+      }
+      return result;
+    },
+    [finance.menus, mutate, showToast],
   );
 
   const addIngredient = useCallback(

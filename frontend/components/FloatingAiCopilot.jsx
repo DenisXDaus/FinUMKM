@@ -136,14 +136,14 @@ export default function FloatingAiCopilot() {
         <div className="no-print fixed bottom-[84px] right-3 z-40 lg:bottom-5 lg:right-6">
           <button
             type="button"
-            aria-label="Buka AI Copilot FinUMKM"
+            aria-label="Buka Fin AI"
             onClick={() => setCopilotOpen(true)}
             className="clay-card group relative flex items-center gap-2 overflow-visible rounded-full px-2.5 py-1.5 transition-transform duration-150 hover:scale-[1.03] active:scale-95 focus:outline-none lg:pl-2.5 lg:pr-4"
           >
             <InteractiveClayRobot size="sm" headOnly still className="h-10 w-10 shrink-0" />
             <div className="hidden text-left lg:block">
               <span className="block text-xs font-bold text-slate-100">
-                AI Copilot
+                Fin AI
               </span>
               <span className="flex items-center gap-1 text-[10px] font-medium text-slate-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -174,7 +174,7 @@ export default function FloatingAiCopilot() {
 
             <motion.aside
               role="dialog"
-              aria-label="AI Copilot FinUMKM"
+              aria-label="Fin AI"
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
@@ -214,7 +214,7 @@ export default function FloatingAiCopilot() {
                     <InteractiveClayRobot size="sm" headOnly still className="h-9 w-9 shrink-0" />
                     <div>
                       <h2 className="text-xs font-bold text-slate-100 sm:text-sm">
-                        AI Copilot FinUMKM
+                        Fin AI
                       </h2>
                       <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
                         <span
@@ -420,7 +420,7 @@ export default function FloatingAiCopilot() {
                       type="text"
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
-                      placeholder="Tanya AI Copilot..."
+                      placeholder="Tanya Fin AI..."
                       className="clay-inset flex-1 rounded-full px-3.5 py-2 text-xs font-medium text-slate-100 placeholder:text-slate-400"
                     />
                     <button

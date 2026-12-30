@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const MODEL_URL = "/models/rooster-ai-assistant.glb";
+const stillSnapshotCache = new Map();
 
 /**
  * InteractiveClayRobot — Viewer 3D WebGL (Three.js) untuk rooster-ai-assistant.glb
@@ -25,7 +26,11 @@ export default function InteractiveClayRobot({
   className = "",
 }) {
   const containerRef = useRef(null);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const cacheKey = `${headOnly}-${halfBody}-${peekPose}`;
+  const [stillSrc, setStillSrc] = useState(() =>
+    still ? stillSnapshotCache.get(cacheKey) || null : null
+  );
+  const [isLoaded, setIsLoaded] = useState(() => Boolean(still && stillSnapshotCache.get(cacheKey)));
 
   const moodRef = useRef(mood);
   moodRef.current = mood;
@@ -50,6 +55,11 @@ export default function InteractiveClayRobot({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
+    if (still && stillSnapshotCache.has(cacheKey)) {
+      setStillSrc(stillSnapshotCache.get(cacheKey));
+      setIsLoaded(true);
+      return undefined;
+    }
 
     let disposed = false;
     let rafId = 0;
@@ -69,6 +79,7 @@ export default function InteractiveClayRobot({
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
+      preserveDrawingBuffer: still,
       powerPreference: "high-performance",
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -255,6 +266,18 @@ export default function InteractiveClayRobot({
 
         if (still) {
           renderer.render(scene, camera);
+          try {
+            const dataUrl = renderer.domElement.toDataURL("image/png");
+            stillSnapshotCache.set(cacheKey, dataUrl);
+            setStillSrc(dataUrl);
+            if (renderer.domElement.parentNode === container) {
+              container.removeChild(renderer.domElement);
+            }
+            envRT.dispose();
+            renderer.dispose();
+          } catch {
+            // fallback: keep rendered canvas
+          }
         }
 
         setIsLoaded(true);
@@ -416,7 +439,7 @@ export default function InteractiveClayRobot({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [headOnly, halfBody, peekPose, still]);
+  }, [headOnly, halfBody, peekPose, still, cacheKey]);
 
   const handleClick = () => {
     if (!interactivePoke) return;
@@ -438,6 +461,14 @@ export default function InteractiveClayRobot({
         interactivePoke ? "cursor-pointer" : ""
       } ${className}`}
     >
+      {stillSrc && (
+        <img
+          src={stillSrc}
+          alt=""
+          draggable={false}
+          className="pointer-events-none h-full w-full object-contain"
+        />
+      )}
       {!isLoaded && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span className="h-8 w-8 animate-pulse rounded-full bg-blue-400/25" />

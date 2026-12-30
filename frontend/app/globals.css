@@ -36,6 +36,9 @@
     background-color: #0A0A0C;
     color: #FAFAFA;
     color-scheme: dark;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
   }
@@ -61,17 +64,29 @@
 
   body {
     min-height: 100vh;
+    font-family: inherit;
     font-size: 16px;
     color: #FAFAFA;
     overflow-x: hidden;
     background-color: #0A0A0C;
   }
 
-  /* SRS 5.1: Form input minimal 16px untuk mencegah auto-zoom di perangkat mobile */
+  button,
   input,
   select,
   textarea {
-    font-size: max(16px, 1rem);
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* SRS 5.1: Form input minimal 16px di mobile untuk mencegah auto-zoom HP */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1rem);
+    }
   }
 }
 
@@ -172,72 +187,25 @@ html[data-theme="light"] .editorial-card {
 }
 
 @layer components {
-  /* Kartu Utama gaya React Bits <MagicBento /> (surface, border glow, spotlight & click wave) */
+  /* Kartu Utama bersih & ringan (tanpa mask-composite berat agar scroll 60fps mulus) */
   .clay-card,
   .glass-card {
     position: relative;
     overflow: hidden;
-    isolation: isolate;
     background: var(--mb-surface);
     border-radius: 20px;
     border: 1px solid var(--mb-edge);
     box-shadow:
       var(--mb-shadow),
       inset 0 1px 0 var(--mb-highlight);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  }
-
-  /* MagicBento Inner Cursor Spotlight */
-  .clay-card::before,
-  .glass-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    background: radial-gradient(
-      var(--mb-spot-size) circle at var(--mb-x, -999px) var(--mb-y, -999px),
-      rgba(var(--mb-glow-rgb), calc(var(--mb-spot-alpha) * var(--mb-hot, 0))),
-      transparent 72%
-    );
-  }
-
-  /* MagicBento Masked Border Glow (across neighboring cards) + Click Wave Ring */
-  .clay-card::after,
-  .glass-card::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1.5px;
-    pointer-events: none;
-    z-index: 20;
-    background:
-      radial-gradient(
-        calc(var(--mb-spot-size) * 0.95) circle at var(--mb-x, -999px) var(--mb-y, -999px),
-        rgba(var(--mb-glow-rgb), calc(var(--mb-glow-alpha) * var(--mb-near, 0))),
-        transparent 68%
-      ),
-      radial-gradient(
-        circle at var(--mb-wx, -999px) var(--mb-wy, -999px),
-        transparent calc(var(--mb-wr, 0px) - 70px),
-        rgba(var(--mb-glow-rgb), calc(var(--mb-glow-alpha) * 0.65 * var(--mb-wa, 0))) var(--mb-wr, 0px),
-        transparent calc(var(--mb-wr, 0px) + 70px)
-      );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   /* Kartu Kecil Nested Well gaya MagicBento (--mb-well) */
   .clay-card-sm {
     position: relative;
     overflow: hidden;
+    contain: layout paint;
     background: var(--mb-well);
     border-radius: 14px;
     border: 1px solid var(--mb-well-edge);

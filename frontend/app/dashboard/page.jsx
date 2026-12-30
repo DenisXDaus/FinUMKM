@@ -116,7 +116,7 @@ export default function DashboardPage() {
             </div>
             <div className="min-w-0">
               <span className="block text-[11px] font-medium text-stone-300">
-                Saldo Kas Saat Iniaa
+                Saldo Kas Saat Ini
               </span>
               <div className="truncate text-base font-bold text-white sm:text-lg">
                 {formatRupiah(kpis.currentCash)}
@@ -165,22 +165,22 @@ export default function DashboardPage() {
                 onClick={() => setChartMode("30H")}
                 className={`rounded-full px-3 py-0.5 transition ${
                   chartMode === "30H"
-                    ? "bg-blue-500 text-white"
+                    ? "bg-[#1E3A5F] text-white"
                     : "text-stone-300 hover:text-white"
                 }`}
               >
-                Prediksi 30 Hari
+                30 Hari
               </button>
               <button
                 type="button"
                 onClick={() => setChartMode("7H")}
                 className={`rounded-full px-3 py-0.5 transition ${
                   chartMode === "7H"
-                    ? "bg-blue-500 text-white"
+                    ? "bg-[#1E3A5F] text-white"
                     : "text-stone-300 hover:text-white"
                 }`}
               >
-                Tren 7 Hari
+                7 Hari
               </button>
             </div>
           </div>
@@ -190,11 +190,13 @@ export default function DashboardPage() {
               <div>
                 <h3 className="text-sm font-bold text-stone-100">
                   {chartMode === "30H"
-                    ? "Proyeksi Saldo Kas Desember 2026"
-                    : "Pergerakan Kas 7 Hari Terakhir"}
+                    ? "Pergerakan Saldo Kas 30 Hari"
+                    : "Pergerakan Saldo Kas 7 Hari"}
                 </h3>
-                <p className="text-[11px] font-medium text-stone-400">
-                  Perbandingan arus kas dasar vs proyeksi setelah tagihan lunas
+                <p className="text-xs font-medium text-stone-400">
+                  {chartMode === "30H"
+                    ? "Perkiraan saldo kas dasar vs jika tagihan lunas"
+                    : "Riwayat saldo kas harian 7 hari terakhir"}
                 </p>
               </div>
 
