@@ -2278,3 +2278,5 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   console.error("Permintaan backend gagal:", error);
   res.status(500).json({ error: "Terjadi kesalahan pada backend." });
 });
+
+export default app;

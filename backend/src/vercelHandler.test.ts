@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { app } from "./server.js";
+import app from "./server.js";
 
 test("serves same-origin requests through the exported Express app", async () => {
   const server = app.listen(0);
