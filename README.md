@@ -49,3 +49,9 @@ The seeded demo login is `demo@finumkm.local` with password `FinUMKM-demo-2026`.
 Set `NEXT_PUBLIC_API_URL` if the API is hosted somewhere other than `http://localhost:4000`. Set `CORS_ORIGIN` to the frontend origin(s), separated by commas.
 
 `GEMINI_API_KEY` is optional. Without it, chat uses deterministic app guidance and database-backed financial responses. With it, Gemini can answer how-to questions for the documented app pages; these requests do not receive financial context or financial-action tools. Financial questions use summarized business figures supplied by the backend; customer names, phone numbers, and email addresses are excluded. Gemini may create a price-change proposal, but amounts are calculated by the backend and changes require owner approval.
+
+## Vercel deployment
+
+Deploy the monorepo as one Vercel project with the project root directory set to `frontend`. Enable **Include source files outside of the Root Directory in the Build Step**, since the API function imports the Express app from `backend/`. The frontend Vercel build command generates Prisma Client and builds the backend before building Next.js; it does not migrate or seed the database.
+
+Configure `DATABASE_URL` and `SESSION_SECRET` in the Vercel project environment. `NEXT_PUBLIC_API_URL` can remain unset so the frontend calls the same-origin `/api` function; set `CORS_ORIGIN` only when allowing additional frontend origins. `GEMINI_API_KEY` remains optional. The deployment settings and environment variables must be configured in the Vercel dashboard; no deployment is performed by the local build.

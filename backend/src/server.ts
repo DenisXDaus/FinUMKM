@@ -21,22 +21,36 @@ const backendDir = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(backendDir, "../../.env") });
 dotenv.config();
 
-const app = express();
-const port = Number(process.env.PORT || 4000);
+export const app = express();
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000")
   .split(",")
   .map((origin) => origin.trim());
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    const forwardedHost = req.headers["x-forwarded-host"];
+    const requestHost =
+      typeof forwardedHost === "string"
+        ? forwardedHost.split(",")[0].trim()
+        : req.headers.host;
+
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, { origin: true, credentials: true });
+      return;
+    }
+
+    try {
+      if (requestHost && new URL(origin).host === requestHost) {
+        callback(null, { origin: false, credentials: true });
         return;
       }
+    } catch {
       callback(new Error("Origin tidak diizinkan oleh kebijakan CORS."));
-    },
-    credentials: true,
+      return;
+    }
+
+    callback(new Error("Origin tidak diizinkan oleh kebijakan CORS."));
   }),
 );
 app.use(express.json({ limit: "1mb" }));
@@ -2263,8 +2277,4 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   }
   console.error("Permintaan backend gagal:", error);
   res.status(500).json({ error: "Terjadi kesalahan pada backend." });
-});
-
-app.listen(port, () => {
-  console.log(`FinUMKM backend berjalan di http://localhost:${port}`);
 });

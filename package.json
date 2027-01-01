@@ -14,7 +14,7 @@
     "dev:frontend": "npm run dev --workspace=finumkm-frontend",
     "db:setup": "npm run db:generate --workspace=finumkm-backend && npm run db:migrate --workspace=finumkm-backend && npm run db:seed --workspace=finumkm-backend",
     "db:generate": "npm run db:generate --workspace=finumkm-backend",
-    "build": "npm run build --workspace=finumkm-backend && npm run build --workspace=finumkm-frontend"
+    "build": "npm run build --workspace=finumkm-backend && npm run typecheck:vercel-handler --workspace=finumkm-backend && npm run build --workspace=finumkm-frontend"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
