@@ -151,7 +151,7 @@ const LandingNavbar = memo(function LandingNavbar({
           {/* Brand */}
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.22em] text-stone-100 sm:text-base"
+            className="flex shrink-0 items-center gap-2 text-sm font-bold tracking-[0.06em] text-stone-100 sm:text-base sm:tracking-[0.14em]"
           >
             <span
               className={`inline-block rounded-full transition-all duration-300 ${
@@ -162,7 +162,7 @@ const LandingNavbar = memo(function LandingNavbar({
                   : "h-0 w-0 opacity-0"
               }`}
             />
-            <span>finUMKM</span>
+            <span>LabaUMKM</span>
           </Link>
 
           {/* Menu Navigasi Tengah */}
@@ -616,9 +616,10 @@ const LandingPageContent = memo(function LandingPageContent({
   ];
 
   const leftLetters = [
-    { char: "f", shift: "-translate-y-1 sm:-translate-y-2" },
-    { char: "i", shift: "translate-y-2 sm:translate-y-4 scale-90" },
-    { char: "n", shift: "-translate-y-0.5 sm:-translate-y-1" },
+    { char: "L", shift: "-translate-y-0.5 sm:-translate-y-2" },
+    { char: "a", shift: "translate-y-1 sm:translate-y-4 scale-95 sm:scale-90" },
+    { char: "b", shift: "-translate-y-0.5 sm:-translate-y-1" },
+    { char: "a", shift: "translate-y-0.5 sm:translate-y-2 scale-95" },
   ];
 
   const rightLetters = [
@@ -652,7 +653,7 @@ const LandingPageContent = memo(function LandingPageContent({
       step: "03",
       tag: "PERLU PERSETUJUAN",
       title: "Deteksi Modal Bahan Naik",
-      desc: "Saat harga telur naik +21,4%, finUMKM menyiapkan 3 opsi solusi modal bahan & harga jual. Anda tetap memegang kendali penuh: Setujui, Ubah, atau Tolak.",
+      desc: "Saat harga telur naik +21,4%, LabaUMKM menyiapkan 3 opsi solusi modal bahan & harga jual. Anda tetap memegang kendali penuh: Setujui, Ubah, atau Tolak.",
       metricLabel: "USULAN MENUNGGU",
       metricValue: `${displayPendingCount} Perlu Dicek`,
       badge: "Kendali Penuh Anda",
@@ -737,25 +738,25 @@ const LandingPageContent = memo(function LandingPageContent({
         {/* ==================== 1. EDITORIAL POSTER HERO (FULL-WIDTH GIANT TYPOGRAPHY + 3D CENTER) ==================== */}
         <section
           id="beranda"
-          className="relative mx-[calc(50%-50vw)] flex min-h-[100svh] w-screen flex-col justify-between px-4 pt-24 pb-0 sm:px-8 sm:pt-[76px] lg:px-14"
+          className="relative mx-[calc(50%-50vw)] flex min-h-[100svh] w-screen flex-col justify-between px-4 pt-20 pb-0 sm:px-8 sm:pt-[76px] lg:px-14"
         >
           {/* Main Poster Stage */}
-          <div className="relative flex w-full flex-1 flex-col justify-between py-4 sm:py-3">
-            {/* Center Group: finUMKM + Ayam 3D + Callout Panah */}
-            <div className="relative my-auto flex w-full flex-col items-start justify-center py-4 sm:items-center sm:py-2">
+          <div className="relative flex w-full flex-1 flex-col justify-center gap-7 py-2 sm:justify-between sm:gap-0 sm:py-3">
+            {/* Center Group: LabaUMKM + Ayam 3D + Callout Panah */}
+            <div className="relative flex w-full flex-col items-start justify-center py-0 sm:my-auto sm:items-center sm:py-2">
               {/* Center Stage: Adaptif terhadap lebar & tinggi layar (pas di HP, laptop, maupun monitor besar) */}
-              <div className="relative flex w-full items-center justify-start pt-16 pb-6 sm:justify-center sm:pt-14 sm:pb-4">
-              {/* Giant Full-Width Poster Wordmark: fin + U(with 3D Rooster inside) + MKM */}
+              <div className="relative flex w-full items-center justify-start pt-12 pb-2 sm:justify-center sm:pt-14 sm:pb-4">
+              {/* Giant Full-Width Poster Wordmark: Laba + U(with 3D Rooster inside) + MKM */}
               <h1
-                aria-label="finUMKM"
+                aria-label="LabaUMKM"
                 className="hero-parallax-text relative z-10 flex w-full select-none items-baseline justify-start leading-[0.82] sm:justify-center"
               >
-                {/* Kiri: f i n */}
+                {/* Kiri: L a b a */}
                 <span className="pointer-events-none flex shrink-0 items-baseline overflow-visible">
                   {leftLetters.map((item, idx) => (
                     <span
                       key={`l-${item.char}-${idx}`}
-                      className={`hero-char inline-block origin-center scale-y-[1.18] text-[18.5vw] font-black tracking-[-0.055em] sm:scale-y-[1.22] sm:text-[min(15.5vw,25vh)] ${
+                      className={`hero-char inline-block origin-center scale-y-[1.18] text-[15vw] font-black tracking-[-0.03em] sm:scale-y-[1.22] sm:text-[min(13.5vw,23vh)] sm:tracking-[-0.055em] ${
                         item.shift
                       } ${isLight ? "text-[#1E3A5F]" : "text-teal-300"}`}
                       style={{
@@ -772,7 +773,7 @@ const LandingPageContent = memo(function LandingPageContent({
                 {/* Tengah: Ayam 3D mengintip di sisi kiri belakang huruf U */}
                 <span className="relative mx-[0.6vw] inline-flex shrink-0 items-end justify-center overflow-visible">
                   {/* Callout + Panah Mobile (di kanan atas ayam, panah melengkung ke kiri bawah menunjuk ayam) */}
-                  <div className="hero-meta pointer-events-none absolute -top-[48%] left-[14%] z-30 flex items-center gap-1.5 whitespace-nowrap sm:hidden">
+                  <div className="hero-meta pointer-events-none absolute -top-[58%] left-[18%] z-30 flex items-center gap-1.5 whitespace-nowrap sm:hidden">
                     <svg
                       viewBox="0 0 64 28"
                       fill="none"
@@ -842,7 +843,7 @@ const LandingPageContent = memo(function LandingPageContent({
 
                   {/* Layer 2 (z-20): Huruf U utuh di depan */}
                   <span
-                    className={`hero-char pointer-events-none relative z-20 inline-block origin-center scale-y-[1.18] text-[20vw] font-black tracking-[-0.05em] sm:scale-y-[1.22] sm:text-[min(17vw,27vh)] ${
+                    className={`hero-char pointer-events-none relative z-20 inline-block origin-center scale-y-[1.18] text-[16.8vw] font-black tracking-[-0.05em] sm:scale-y-[1.22] sm:text-[min(14.8vw,25vh)] ${
                       isLight ? "text-[#1E3A5F]" : "text-teal-300"
                     }`}
                     style={{
@@ -860,7 +861,7 @@ const LandingPageContent = memo(function LandingPageContent({
                   {rightLetters.map((item, idx) => (
                     <span
                       key={`r-${item.char}-${idx}`}
-                      className={`hero-char inline-block origin-center scale-y-[1.18] text-[18vw] font-black tracking-[-0.055em] sm:scale-y-[1.22] sm:text-[min(15vw,24.5vh)] ${
+                      className={`hero-char inline-block origin-center scale-y-[1.18] text-[15vw] font-black tracking-[-0.055em] sm:scale-y-[1.22] sm:text-[min(13vw,22.5vh)] ${
                         item.shift
                       } ${isLight ? "text-[#1E3A5F]" : "text-teal-300"}`}
                       style={{
@@ -878,10 +879,14 @@ const LandingPageContent = memo(function LandingPageContent({
             </div>
 
             {/* Bottom Row: Left Editorial Credit/Copy + Right CTA Buttons */}
-            <div className="hero-copy relative z-30 mt-4 flex w-full flex-col items-start justify-between gap-6 sm:mt-1 sm:gap-5 md:flex-row md:items-end">
+            <div className="hero-copy relative z-30 mt-0 flex w-full flex-col items-start justify-between gap-5 sm:mt-1 md:flex-row md:items-end">
               <div className="max-w-lg">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-400">
-                  ASISTEN KEUANGAN HARIAN UNTUK
+                <p
+                  className={`text-lg font-bold tracking-tight sm:text-xl lg:text-2xl ${
+                    isLight ? "text-[#1E3A5F]" : "text-stone-50"
+                  }`}
+                >
+                  Asisten Keuangan Harian Untuk
                 </p>
                 <p
                   className={`mt-1 text-lg font-bold tracking-tight sm:text-xl lg:text-2xl ${
@@ -921,7 +926,7 @@ const LandingPageContent = memo(function LandingPageContent({
           </div>
 
           {/* Full-Bleed Kinetic Marquee Ribbon (Gaya Sobekan Kertas) */}
-          <div className="-mx-4 mt-8 w-screen py-3 sm:-mx-8 sm:mt-3 lg:-mx-14">
+          <div className="-mx-4 mt-4 w-screen py-2 sm:-mx-8 sm:mt-3 sm:py-3 lg:-mx-14">
             <div ref={marqueeWrapRef} className="torn-marquee py-3 text-white">
               <div className="overflow-hidden">
                 <div
@@ -1203,10 +1208,10 @@ const LandingPageContent = memo(function LandingPageContent({
                     y="99"
                     textAnchor="middle"
                     fill="#FFFFFF"
-                    fontSize="11"
+                    fontSize="10"
                     fontWeight="700"
                   >
-                    finUMKM
+                    LabaUMKM
                   </text>
 
                   {[
@@ -1350,7 +1355,7 @@ const LandingPageContent = memo(function LandingPageContent({
               </h3>
 
               <p className="text-xs leading-relaxed text-stone-300 sm:text-sm">
-                Bangun kebiasaan pencatatan yang ringan setiap tutup warung. finUMKM
+                Bangun kebiasaan pencatatan yang ringan setiap tutup warung. LabaUMKM
                 merangkum riwayat transaksi, menandai bahan yang naik harga, dan
                 mengingatkan tagihan pelanggan sebelum sewa jatuh tempo.
               </p>
@@ -1405,7 +1410,7 @@ const LandingPageContent = memo(function LandingPageContent({
                     </span>
                     <div>
                       <p className="text-xs font-bold text-stone-100">
-                        Pusat Kendali finUMKM
+                        Pusat Kendali LabaUMKM
                       </p>
                       <p className="flex items-center gap-1.5 text-[11px] text-emerald-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -1546,7 +1551,7 @@ const LandingPageContent = memo(function LandingPageContent({
 
               <div className="max-w-xs space-y-2">
                 <p className="text-base font-bold tracking-tight text-stone-50">
-                  finUMKM
+                  LabaUMKM
                 </p>
                 <p className="text-xs leading-relaxed text-stone-400">
                   Asisten keuangan harian untuk UMKM kuliner. Pantau omzet,
@@ -1613,7 +1618,7 @@ const LandingPageContent = memo(function LandingPageContent({
               <ul className="space-y-2 text-xs text-stone-400">
                 <li>
                   <a
-                    href="mailto:halo@finumkm.id"
+                    href="mailto:halo@labaumkm.id"
                     className="transition hover:text-blue-300"
                   >
                     Email
@@ -1632,7 +1637,7 @@ const LandingPageContent = memo(function LandingPageContent({
           </div>
 
           <div className="mt-12 flex flex-wrap items-center gap-4">
-            <p className="shrink-0 font-mono text-xs text-stone-400">© 2026 finUMKM</p>
+            <p className="shrink-0 font-mono text-xs text-stone-400">© 2026 LabaUMKM</p>
 
             <div
               aria-hidden="true"
@@ -1642,35 +1647,35 @@ const LandingPageContent = memo(function LandingPageContent({
             <div className="flex items-center gap-3 text-stone-300">
               <a
                 href="#beranda"
-                aria-label="Website finUMKM"
+                aria-label="Website LabaUMKM"
                 className="transition hover:text-blue-300"
               >
                 <Globe className="h-4 w-4" />
               </a>
               <a
-                href="mailto:halo@finumkm.id"
-                aria-label="Email finUMKM"
+                href="mailto:halo@labaumkm.id"
+                aria-label="Email LabaUMKM"
                 className="transition hover:text-blue-300"
               >
                 <Mail className="h-4 w-4" />
               </a>
               <Link
                 href="/tagihan"
-                aria-label="WhatsApp finUMKM"
+                aria-label="WhatsApp LabaUMKM"
                 className="transition hover:text-blue-300"
               >
                 <MessageCircle className="h-4 w-4" />
               </Link>
               <a
                 href="#ekosistem"
-                aria-label="LinkedIn finUMKM"
+                aria-label="LinkedIn LabaUMKM"
                 className="transition hover:text-blue-300"
               >
                 <Linkedin className="h-4 w-4" />
               </a>
               <a
                 href="#kendali"
-                aria-label="Instagram finUMKM"
+                aria-label="Instagram LabaUMKM"
                 className="transition hover:text-blue-300"
               >
                 <Instagram className="h-4 w-4" />
@@ -1682,11 +1687,11 @@ const LandingPageContent = memo(function LandingPageContent({
           <div className="footer-wordmark-wrap mt-10 overflow-hidden select-none">
             <p
               aria-hidden="true"
-              className={`footer-wordmark -mb-[0.14em] text-center text-[17.5vw] font-extrabold leading-[0.82] tracking-[-0.04em] lg:text-[185px] ${
+              className={`footer-wordmark -mb-[0.14em] text-center text-[15vw] font-extrabold leading-[0.82] tracking-[-0.04em] lg:text-[160px] ${
                 isLight ? "text-slate-950" : "text-white"
               }`}
             >
-              finUMKM
+              LabaUMKM
             </p>
           </div>
         </footer>

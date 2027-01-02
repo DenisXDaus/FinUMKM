@@ -3,7 +3,7 @@
 /**
  * Custom 3D Clay Illustrations (Pure SVG dengan pencahayaan 3D Claymorphism lembut, tanpa WebGL berat)
  * 1. ClayRobotMascot — Maskot 3D Robot AI Copilot seperti di referensi Mobile & Desktop
- * 2. ClayBowlLogo — Ikon Mangkuk Mi Kuliner + Koin Emas 3D untuk brand FinUMKM
+ * 2. ClayBowlLogo — Ikon Mangkuk Mi Kuliner + Koin Emas 3D untuk brand LabaUMKM
  * 3. ClayOwnerAvatar — Avatar 3D Pemilik Warung (Bu Berkah) untuk footer sidebar
  * 4. ClayWalletIcon — Dompet 3D hangat untuk kartu Saldo Kas Mobile
  */

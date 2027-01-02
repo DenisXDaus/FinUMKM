@@ -5,7 +5,7 @@ import AppShell from "@/components/AppShell";
 import GlobalParticles from "@/components/GlobalParticles";
 
 export const metadata = {
-  title: "FinUMKM — Pengelola Keuangan UMKM Kuliner | Tech League 2026",
+  title: "LabaUMKM — Pengelola Keuangan UMKM Kuliner | Tech League 2026",
   description:
     "Aplikasi pengelola keuangan, potongan aplikasi pesan-antar, prediksi kas 30 hari, dan Copilot AI ramah pemilik usaha kuliner.",
 };

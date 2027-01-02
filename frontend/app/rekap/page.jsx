@@ -181,7 +181,7 @@ export default function RekapKeuanganPdfPage() {
       const printed = formatWaktuCetakWIB(new Date());
       let y = 18;
       pdf.setFontSize(18);
-      pdf.text("FinUMKM - Rekap Keuangan", 14, y);
+      pdf.text("LabaUMKM - Rekap Keuangan", 14, y);
       y += 9;
       pdf.setFontSize(11);
       pdf.text(snapshot.profile.businessName, 14, y);
@@ -459,7 +459,7 @@ export default function RekapKeuanganPdfPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-5 sm:flex-row sm:items-start">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-clay-indigoSoft px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-clay-indigo">
-              Laporan Resmi Usaha Kuliner • FinUMKM
+              Laporan Resmi Usaha Kuliner • LabaUMKM
             </div>
             <h2 className="mt-2 text-xl font-extrabold text-clay-ink sm:text-2xl">
               {profile.businessName}
@@ -641,7 +641,7 @@ export default function RekapKeuanganPdfPage() {
             <p className="mt-1">
               Laporan keuangan ini disusun berdasarkan{" "}
               <strong>pencatatan mandiri pemilik usaha ({profile.ownerName})</strong>{" "}
-              di FinUMKM dengan perhitungan potongan aplikasi pesan-antar (GoFood, GrabFood, ShopeeFood) yang telah diperiksa langsung oleh pemilik usaha. Dicetak pada{" "}
+              di LabaUMKM dengan perhitungan potongan aplikasi pesan-antar (GoFood, GrabFood, ShopeeFood) yang telah diperiksa langsung oleh pemilik usaha. Dicetak pada{" "}
               <strong>{printedAt}</strong>.
             </p>
           </div>

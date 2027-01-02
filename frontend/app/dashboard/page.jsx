@@ -167,11 +167,11 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Bagian Perkiraan Uang Kas */}
+        {/* Bagian Arus Kas */}
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <h2 className="text-base font-bold text-stone-100 sm:text-lg">
-              Perkiraan Uang Kas Warung
+              Arus Kas Warung
             </h2>
             <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/30 p-1 text-xs font-bold">
               <button
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                     : "text-stone-300 hover:text-white"
                 }`}
               >
-                30 Hari ke Depan
+                30 Hari Terakhir
               </button>
               <button
                 type="button"
@@ -204,7 +204,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="text-sm font-bold text-stone-100 sm:text-base">
                   {chartMode === "30H"
-                    ? "Perkiraan Uang Kas 30 Hari ke Depan"
+                    ? "Arus Kas 30 Hari Terakhir"
                     : "Catatan Uang Kas 7 Hari Terakhir"}
                 </h3>
                 <p className="text-xs font-medium text-stone-400 sm:text-sm">
@@ -217,7 +217,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-300">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-                  Perkiraan Saldo Kas
+                  Saldo Kas
                 </span>
               </div>
             </div>
@@ -336,35 +336,28 @@ export default function DashboardPage() {
             </div>
 
             {/* Peringatan Kas Kurang */}
-            <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              {deficit ? (
-                <>
-                  <div className="clay-alert-rose flex items-start gap-2.5 px-4 py-2.5 text-xs font-semibold tabular-nums sm:text-sm">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
-                    <span>
-                      Pada <strong>{deficit.dateLabel}</strong>, uang kas diperkirakan kurang{" "}
-                      <strong className="font-extrabold text-[#B91C1C]">
-                        {formatRupiah(Math.abs(deficit.saldo))}
-                      </strong>{" "}
-                      untuk bayar {deficit.dueNames.join(", ") || "biaya rutin"}.
-                    </span>
-                  </div>
-                  {primaryReceivable && (
-                    <Link
-                      href="/catat?tab=tagihan"
-                      className="clay-button-secondary min-h-[40px] shrink-0 rounded-full px-4 py-2 text-xs font-bold sm:text-sm"
-                    >
-                      Tagih Pesanan {primaryReceivable.customerName} →
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-300 sm:text-sm">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Alhamdulillah, perkiraan uang kas 30 hari ke depan aman.</span>
+            {deficit && (
+              <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="clay-alert-rose flex items-start gap-2.5 px-4 py-2.5 text-xs font-semibold tabular-nums sm:text-sm">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
+                  <span>
+                    Pada <strong>{deficit.dateLabel}</strong>, uang kas diperkirakan kurang{" "}
+                    <strong className="font-extrabold text-[#B91C1C]">
+                      {formatRupiah(Math.abs(deficit.saldo))}
+                    </strong>{" "}
+                    untuk bayar {deficit.dueNames.join(", ") || "biaya rutin"}.
+                  </span>
                 </div>
-              )}
-            </div>
+                {primaryReceivable && (
+                  <Link
+                    href="/catat?tab=tagihan"
+                    className="clay-button-secondary min-h-[40px] shrink-0 rounded-full px-4 py-2 text-xs font-bold sm:text-sm"
+                  >
+                    Tagih Pesanan {primaryReceivable.customerName} →
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
@@ -565,7 +558,7 @@ export default function DashboardPage() {
                 {profile.ownerName}
               </span>
               <span className="text-xs font-bold tracking-wide text-stone-400">
-                finUMKM
+                LabaUMKM
               </span>
             </div>
 

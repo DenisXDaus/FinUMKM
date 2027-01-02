@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 /**
- * React Bits - CountUp (JS-TW Variant adapted for FinUMKM Rupiah & tabular-nums)
+ * React Bits - CountUp (JS-TW Variant adapted for LabaUMKM Rupiah & tabular-nums)
  * Sumber katalog: reactbits.dev/text-animations/count-up
  */
 export default function CountUp({

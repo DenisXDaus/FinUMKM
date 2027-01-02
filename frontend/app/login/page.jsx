@@ -28,9 +28,10 @@ const MARQUEE_ITEMS = [
 ];
 
 const LEFT_LETTERS = [
-  { char: "f", shift: "-translate-y-1" },
-  { char: "i", shift: "translate-y-2 scale-90" },
-  { char: "n", shift: "-translate-y-0.5" },
+  { char: "L", shift: "-translate-y-1" },
+  { char: "a", shift: "translate-y-2 scale-90" },
+  { char: "b", shift: "-translate-y-0.5" },
+  { char: "a", shift: "translate-y-1 scale-95" },
 ];
 
 const RIGHT_LETTERS = [
@@ -92,20 +93,20 @@ export default function LoginPage() {
 
       {/* Main 2-Column Content */}
       <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-5 px-4 py-6 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-10">
-        {/* Kiri: Brand Poster finUMKM + 3D Rooster + Feature Pills */}
+        {/* Kiri: Brand Poster LabaUMKM + 3D Rooster + Feature Pills */}
         <div className="flex flex-col items-center lg:col-span-7 lg:items-start">
-          {/* Giant finUMKM Wordmark + 3D Rooster Peeking Left of U */}
+          {/* Giant LabaUMKM Wordmark + 3D Rooster Peeking Left of U */}
           <div className="relative pt-8 pb-2 sm:pt-10 lg:pt-12 lg:pb-4">
             <h1
-              aria-label="finUMKM"
+              aria-label="LabaUMKM"
               className="relative z-10 flex select-none items-baseline leading-[0.82]"
             >
-              {/* f i n */}
+              {/* L a b a */}
               <span className="pointer-events-none flex shrink-0 items-baseline overflow-visible">
                 {LEFT_LETTERS.map((item, idx) => (
                   <span
                     key={`login-l-${item.char}-${idx}`}
-                    className={`inline-block origin-center scale-y-[1.18] text-[15.5vw] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[11vw] lg:text-[96px] xl:text-[114px] ${item.shift}`}
+                    className={`inline-block origin-center scale-y-[1.18] text-[13vw] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[9.5vw] lg:text-[82px] xl:text-[98px] ${item.shift}`}
                     style={{
                       textShadow: "3px 5px 0px rgba(13, 148, 136, 0.9)",
                     }}
@@ -129,7 +130,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <span
-                  className="pointer-events-none relative z-20 inline-block origin-center scale-y-[1.18] text-[17vw] font-black tracking-[-0.05em] text-[#1E3A5F] sm:text-[12vw] lg:text-[106px] xl:text-[126px]"
+                  className="pointer-events-none relative z-20 inline-block origin-center scale-y-[1.18] text-[14.2vw] font-black tracking-[-0.05em] text-[#1E3A5F] sm:text-[10.5vw] lg:text-[92px] xl:text-[110px]"
                   style={{
                     textShadow: "3px 5px 0px rgba(13, 148, 136, 0.9)",
                   }}
@@ -143,7 +144,7 @@ export default function LoginPage() {
                 {RIGHT_LETTERS.map((item, idx) => (
                   <span
                     key={`login-r-${item.char}-${idx}`}
-                    className={`inline-block origin-center scale-y-[1.18] text-[15vw] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[10.8vw] lg:text-[94px] xl:text-[112px] ${item.shift}`}
+                    className={`inline-block origin-center scale-y-[1.18] text-[12.6vw] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[9.2vw] lg:text-[80px] xl:text-[96px] ${item.shift}`}
                     style={{
                       textShadow: "3px 5px 0px rgba(13, 148, 136, 0.9)",
                     }}

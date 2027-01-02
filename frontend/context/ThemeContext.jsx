@@ -9,7 +9,7 @@ const ThemeContext = createContext({
   setTheme: () => {},
 });
 
-const STORAGE_KEY = "finumkm_theme";
+const STORAGE_KEY = "labaumkm_theme";
 
 export function ThemeProvider({ children }) {
   useEffect(() => {

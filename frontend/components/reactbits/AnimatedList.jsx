@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 /**
- * React Bits - AnimatedList (JS-TW Variant adapted for FinUMKM Transaction & Bill Cards)
+ * React Bits - AnimatedList (JS-TW Variant adapted for LabaUMKM Transaction & Bill Cards)
  * Sumber katalog: reactbits.dev/components/animated-list
  */
 export default function AnimatedList({

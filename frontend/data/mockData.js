@@ -1,5 +1,5 @@
 /**
- * Data Dummy Awal FinUMKM v0.3 — "Warung Nusantara Berkah"
+ * Data Dummy Awal LabaUMKM v0.3 — "Warung Nusantara Berkah"
  * Dikalibrasi presisi dengan angka Dasbor referensi & skenario SRS v0.3
  */
 

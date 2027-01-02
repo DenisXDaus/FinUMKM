@@ -580,7 +580,7 @@ export default function CatatCepatPage() {
             Catat Penjualan &amp; Belanja Harian
           </h2>
           <p className="mt-1 text-sm font-medium text-[#6E7791]">
-            Bisa langsung ketik seperti catatan biasa di bawah, atau klik tombol isi formulir manual.
+            Klik tombol isi formulir manual untuk mencatat penjualan, belanja bahan, atau pesanan DP.
           </p>
         </div>
 
@@ -592,62 +592,6 @@ export default function CatatCepatPage() {
           <Plus className="h-4 w-4" />
           <span>Isi Formulir Manual</span>
         </button>
-      </section>
-
-      {/* Cara Cepat: Tulis Seperti Catatan Biasa (Ramah Pengguna Berumur) */}
-      <section className="clay-card p-5">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-base font-bold text-clay-ink">
-            Cara Cepat: Tulis Seperti Catatan Biasa
-          </h3>
-          <p className="text-sm font-medium text-clay-muted">
-            Tulis jualan atau belanja hari ini dengan kalimat sehari-hari, nanti potongan GoFood/Grab/Shopee dan sisa DP langsung dihitungkan.
-          </p>
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleAnalyzeNote();
-          }}
-          className="mt-3.5 space-y-3"
-        >
-          <textarea
-            rows={2}
-            value={rawNote}
-            onChange={(e) => setRawNote(e.target.value)}
-            placeholder="Contoh: Beli telur 5 kg 170rb, atau GoFood laku 15 nasi goreng..."
-            className="clay-inset w-full p-3.5 text-sm font-medium text-clay-ink sm:text-base"
-          />
-
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-clay-muted">Coba contoh:</span>
-              {QUICK_EXAMPLES.map((example, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setRawNote(example);
-                    handleAnalyzeNote(example);
-                  }}
-                  className="clay-button-secondary rounded-full px-3 py-1.5 text-xs font-semibold text-clay-ink"
-                >
-                  {example.length > 34 ? `${example.slice(0, 34)}...` : example}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="submit"
-              disabled={!rawNote.trim() || isParsing}
-              className="clay-button-primary min-h-[44px] shrink-0 px-5 py-2.5 text-sm font-bold"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>{isParsing ? "Sedang Menghitung..." : "Bantu Hitung Otomatis"}</span>
-            </button>
-          </div>
-        </form>
       </section>
 
       {/* Pop-up Modal Form Tambah Pesanan / Transaksi */}

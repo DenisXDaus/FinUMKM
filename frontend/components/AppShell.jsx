@@ -25,10 +25,21 @@ import {
 } from "lucide-react";
 import { useFinance } from "@/context/FinanceContext";
 import Dock from "@/components/reactbits/Dock";
-import {
-  ClayBowlLogo,
-  ClayOwnerAvatar,
-} from "@/components/ClayIllustrations";
+import { ClayOwnerAvatar } from "@/components/ClayIllustrations";
+import InteractiveClayRobot from "@/components/InteractiveClayRobot";
+
+const BRAND_LEFT_LETTERS = [
+  { char: "L", shift: "-translate-y-[1px]" },
+  { char: "a", shift: "translate-y-[1.5px] scale-90" },
+  { char: "b", shift: "-translate-y-[0.5px]" },
+  { char: "a", shift: "translate-y-[1px] scale-95" },
+];
+
+const BRAND_RIGHT_LETTERS = [
+  { char: "M", shift: "translate-y-[1px] scale-95" },
+  { char: "K", shift: "-translate-y-[1px]" },
+  { char: "M", shift: "translate-y-[0.5px]" },
+];
 
 const FloatingAiCopilot = dynamic(
   () => import("@/components/FloatingAiCopilot"),
@@ -228,17 +239,62 @@ export default function AppShell({ children }) {
             <div className="flex items-center justify-between gap-3">
               <Link
                 href="/dashboard"
-                className="flex items-center gap-2.5 rounded-2xl transition hover:opacity-95 sm:gap-3"
+                className="flex flex-col items-start rounded-2xl pt-3 transition hover:opacity-95 sm:pt-3.5"
               >
-                <ClayBowlLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
-                <div className="min-w-0">
-                  <span className="block text-base font-bold leading-tight tracking-tight text-stone-50 sm:text-[17px]">
-                    finUMKM
+                <span
+                  aria-label="LabaUMKM"
+                  className="relative z-10 flex select-none items-baseline leading-[0.82]"
+                >
+                  {/* L a b a */}
+                  <span className="pointer-events-none flex shrink-0 items-baseline overflow-visible">
+                    {BRAND_LEFT_LETTERS.map((item, idx) => (
+                      <span
+                        key={`nav-l-${item.char}-${idx}`}
+                        className={`inline-block origin-center scale-y-[1.18] text-[20px] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[24px] ${item.shift}`}
+                        style={{
+                          textShadow: "1.5px 2px 0px rgba(13, 148, 136, 0.9)",
+                        }}
+                      >
+                        {item.char}
+                      </span>
+                    ))}
                   </span>
-                  <span className="block truncate text-[11px] font-medium text-stone-400">
-                    {profile.businessName}
+
+                  {/* U + Maskot Ayam 3D Diam (Tidak Bergerak) */}
+                  <span className="relative mx-[1.5px] inline-flex shrink-0 items-end justify-center overflow-visible">
+                    <span className="pointer-events-none absolute bottom-[6%] -left-[4%] z-10 -translate-x-1/2 -rotate-[6deg]">
+                      <InteractiveClayRobot
+                        size="sm"
+                        peekPose
+                        still
+                        className="!h-10 !w-10 sm:!h-12 sm:!w-12"
+                      />
+                    </span>
+                    <span
+                      className="pointer-events-none relative z-20 inline-block origin-center scale-y-[1.18] text-[22px] font-black tracking-[-0.05em] text-[#1E3A5F] sm:text-[26px]"
+                      style={{
+                        textShadow: "1.5px 2px 0px rgba(13, 148, 136, 0.9)",
+                      }}
+                    >
+                      U
+                    </span>
                   </span>
-                </div>
+
+                  {/* M K M */}
+                  <span className="pointer-events-none relative flex shrink-0 items-baseline overflow-visible">
+                    {BRAND_RIGHT_LETTERS.map((item, idx) => (
+                      <span
+                        key={`nav-r-${item.char}-${idx}`}
+                        className={`inline-block origin-center scale-y-[1.18] text-[19.5px] font-black tracking-[-0.055em] text-[#1E3A5F] sm:text-[23.5px] ${item.shift}`}
+                        style={{
+                          textShadow: "1.5px 2px 0px rgba(13, 148, 136, 0.9)",
+                        }}
+                      >
+                        {item.char}
+                      </span>
+                    ))}
+                  </span>
+                </span>
               </Link>
 
               <div className="flex items-center gap-2 sm:gap-2.5">
